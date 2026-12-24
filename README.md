@@ -3,7 +3,7 @@
 **Short description of SAM v2**:
 SUTD Assistive Maps, or SAM, is a Telegram bot that helps students and visitors find their way around the Singapore University of Technology and Design (SUTD). Ask it the way you'd ask a friend, such as "where is TT20?" or "I need a room for a group discussion". It is a rebuild of the original SAM bot, with a Large Language Model (LLM) agent added for questions that a simple search can't answer.
 
-Key features include finding rooms by name, code, nickname or typo, map pins, the places closest to you, food and printing on campus, live bus times, a rain forecast, and links to SUTD's own pages for professors.
+Key features include finding rooms by name, code, nickname or typo, map pins, the places closest to you, food and printing on campus, live bus times, MRT train times, a rain forecast, and links to SUTD's own pages for professors.
 
 SAM follows one rule: **facts come from a data source, never from the LLM**. A simple search answers first, which is free and instant. Only when it isn't sure does a LangGraph agent running on Google Gemini take over. The agent can only look things up with SAM's own tools, and a final check rejects any room number, link or place name that no tool returned.
 
@@ -26,6 +26,7 @@ SAM v2 also relies on open data from [modSUTD](https://github.com/modsutd-commun
 - SAM runs on Azure and sleeps when nobody is using it, so the first reply after a quiet spell takes a few seconds longer.
 - Most records have not been checked in person.
 - "Closest" means a straight line on the map, not a walking route.
+- Train times come from LTA's timetable, not from live trains. LTA doesn't publish live train arrivals, so SAM can only add its disruption notices.
 - Food information can't confirm halal certification. Please ask the outlet.
 
 <br>
@@ -58,6 +59,7 @@ Frameworks and tools used:
 + [Directory](#directory)
 + [Settings and API keys](#keys)
 + [For developers: run your own copy](#run)
++ [Licence](#licence)
 
 <br>
 
@@ -90,8 +92,8 @@ flowchart TB
     laptop -.-> assistant
     azure --> assistant
 
-    simple --> records[("<b>Records in data/</b><br/>Rooms, hostel, Food, printing, bus stops")]
-    simple --> live["<b>Live feeds</b><br/>LTA bus times<br/>NEA rain forecast"]
+    simple --> records[("<b>Records in data/</b><br/>Rooms, hostel, Food, printing,<br/>bus stops, train timetable")]
+    simple --> live["<b>Live feeds</b><br/>LTA bus times and<br/>train disruptions<br/>NEA rain forecast"]
     agent <--> gemini["Google Gemini API"]
     agent --> langsmith["<b>LangSmith</b><br/>A record of each step the agent took"]
     assistant --> table[("<b>Azure Table Storage</b><br/>Recent chat, daily limits, handled messages<br/>In memory on a laptop")]
@@ -135,7 +137,7 @@ flowchart TB
     check -->|yes| reply(["Reply"])
     check -->|still no| fallback(["The simple reply"])
 
-    run --> search_places & find_nearby & find_services & get_bus_times & get_rain_forecast
+    run --> search_places & find_nearby & find_services & get_bus_times & get_train_times & get_rain_forecast
 
     search_places --> places[("modSUTD venues<br/>+ hostel blocks")]
     find_nearby --> places
@@ -143,6 +145,8 @@ flowchart TB
     find_services --> services
     get_bus_times --> services
     get_bus_times --> lta["LTA DataMall"]
+    get_train_times --> lta
+    get_train_times --> timetable[("Train timetable")]
     get_rain_forecast --> nea["NEA, through<br/>data.gov.sg"]
 ```
 
@@ -152,6 +156,7 @@ flowchart TB
 | `find_nearby` | What is close to this place? |
 | `find_services` | Where can I eat or print? |
 | `get_bus_times` | When is the next bus? |
+| `get_train_times` | When is the next train, and the last one tonight? |
 | `get_rain_forecast` | Will it rain in the next two hours? |
 
 **Is the Model Context Protocol (MCP) used?** No. The tools are ordinary Python functions in `agent.py` that LangChain describes to Gemini. MCP is useful for sharing tools between separate programs, but only SAM uses these. All of them only read data.
@@ -167,6 +172,9 @@ flowchart TB
 | Food and printing | [SUTD's website](https://www.sutd.edu.sg/campus-life/fnb-and-services), with a source link and checked date for each. Food positions © OpenStreetMap contributors (ODbL) | `data/services.json` |
 | Bus stops and headings | [SUTD's website](https://www.sutd.edu.sg/contact-us/directions-to-sutd/), [BusRouter SG](https://busrouter.sg) and LTA DataMall | `data/bus_stops.json` |
 | Bus times | [LTA DataMall](https://datamall.lta.gov.sg), live | Not saved |
+| Train times at Upper Changi MRT | [LTA DataMall](https://datamall.lta.gov.sg)'s train timetable, copied on 25 December 2026. It covers the extension to Sungei Bedok, and ends on 31 December 2027 | `data/train_times.json` |
+| Train disruptions | LTA DataMall, live | Not saved |
+| Public holidays, when trains follow the Sunday timetable | [Ministry of Manpower](https://www.mom.gov.sg/employment-practices/public-holidays), up to the end of 2027 | `data/public_holidays.json` |
 | Rain forecast | NEA, through [data.gov.sg](https://data.gov.sg), live. It uses Tampines, the forecast area closest to SUTD | Not saved |
 | Professors | Links to [SUTD's faculty directory](https://www.sutd.edu.sg/about/people/faculty/) | Not saved |
 
@@ -234,11 +242,14 @@ LangGraph itself costs nothing. It is a library that runs inside SAM, so the onl
 │   ├── bus_stops.json              Bus stops beside SUTD, and where each bus goes
 │   ├── hostel_blocks.json          The five hostel blocks
 │   ├── professors.sample.json      Invented professors, for tests
-│   └── services.json               Food and printing
+│   ├── public_holidays.json        Days when trains follow the Sunday timetable
+│   ├── services.json               Food and printing
+│   └── train_times.json            Every train at Upper Changi MRT
 ├── evals/                          Measures how well SAM answers
 │   ├── holdout.json                25 separate questions
 │   ├── questions.json              The 100 main questions
-│   └── run.py                      Scores SAM, with or without the LLM
+│   ├── run.py                      Scores SAM, with or without the LLM
+│   └── trains.json                 9 questions about trains
 ├── infra/                          The Azure setup
 │   ├── alerts.bicep                Emails a warning about spending
 │   ├── live.bicepparam             Settings for the main bot
@@ -246,6 +257,7 @@ LangGraph itself costs nothing. It is a library that runs inside SAM, so the onl
 │   └── test.bicepparam             Settings for the test bot
 ├── scripts/
 │   ├── fetch_professors.py         Collects professors from SUTD's public directory
+│   ├── fetch_train_times.py        Copies the train timetable from LTA
 │   ├── release.py                  Releases a version to Azure, or goes back to the old one
 │   ├── set_webhook.py              Tells Telegram where SAM runs
 │   └── usage_report.py             Updates the usage table in this page
@@ -257,16 +269,17 @@ LangGraph itself costs nothing. It is a library that runs inside SAM, so the onl
 │       ├── cli.py                  Chat with SAM in a terminal
 │       ├── dialog.py               Turns a message into a reply
 │       ├── directory.py            Loads the rooms and places
-│       ├── live.py                 Fetches bus times and the rain forecast
+│       ├── live.py                 Fetches bus times, train disruptions and the rain forecast
 │       ├── nearby.py               Finds the places closest to a point
 │       ├── professors.py           Links to SUTD's page for a professor or pillar
 │       ├── search.py               Decides which place a message means
 │       ├── server.py               The FastAPI web server, for Azure
 │       ├── services.py             Loads food, printing and bus stops
 │       ├── store.py                Remembers recent chat and daily limits
-│       └── telegram_bot.py         Telegram commands, buttons and map pins
+│       ├── telegram_bot.py         Telegram commands, buttons and map pins
+│       └── trains.py               Finds the next, first and last trains
 ├── tests/                          All run without the internet or an LLM
-│   ├── fakes.py                    Pretend bus and rain feeds
+│   ├── fakes.py                    Pretend bus, train and rain feeds
 │   ├── test_connection.py          Trying again when Telegram or Gemini fails
 │   ├── test_faculty_links.py       Links to SUTD's pages for professors
 │   ├── test_hostel.py              Hostel blocks
@@ -279,6 +292,7 @@ LangGraph itself costs nothing. It is a library that runs inside SAM, so the onl
 │   ├── test_stage2.py              Near me and professor search
 │   ├── test_stage3.py              Rain, buses, food and printing
 │   ├── test_stage4.py              The agent's wiring and safety rules
+│   ├── test_trains.py              Train times and disruptions
 │   └── test_usage_report.py        The usage table
 ├── .dockerignore                   Keeps everything else, such as keys, out of the image
 ├── .env                            Your keys (not uploaded)
@@ -286,6 +300,7 @@ LangGraph itself costs nothing. It is a library that runs inside SAM, so the onl
 ├── .gitattributes                  Same line endings on Windows and Linux
 ├── .gitignore                      Files that must not be uploaded
 ├── Dockerfile                      How to build SAM's Docker image
+├── LICENSE                         MIT, for SAM's own code
 ├── PLAN.md                         Stages, decisions, results and known problems
 ├── pyproject.toml                  The libraries SAM uses, and tool settings
 ├── README.md                       This page
@@ -301,7 +316,7 @@ Keys live in `.env`, which is never uploaded.
 | Setting | What it is for | Where it comes from | Needed? |
 |---|---|---|---|
 | `TELEGRAM_BOT_TOKEN` | Controls the Telegram bot | [@BotFather](https://t.me/BotFather) | Yes |
-| `LTA_ACCOUNT_KEY` | Live bus times | [LTA DataMall](https://datamall.lta.gov.sg), free | Optional |
+| `LTA_ACCOUNT_KEY` | Live bus times and train disruptions | [LTA DataMall](https://datamall.lta.gov.sg), free | Optional |
 | `LLM_MODEL` | Chooses the LLM. This is a name, not a key | Such as `google_genai:gemini-3.5-flash-lite` | Optional |
 | `GOOGLE_API_KEY` | The agent, on Gemini | [Google AI Studio](https://aistudio.google.com), free tier | With Gemini |
 | `ANTHROPIC_API_KEY` | The agent, on Claude instead | Claude Console | Not used now |
@@ -341,3 +356,13 @@ docker build --platform linux/amd64 -t sam-bot .
 ```
 
 **On Windows:** keep the project in a short path such as `C:\Users\you\sam-bot`, because very long paths break the Telegram library's install. If you see "An Application Control policy has blocked this file", run `py -3.12 -m venv --clear .venv` once with Python from python.org, then try again.
+
+<br>
+
+## Licence <a name="licence"></a>
+
+SAM's own code is under the [MIT licence](LICENSE): anyone may use, change and share it, as long as they keep the copyright notice. It comes with no warranty.
+
+The licence doesn't cover the data SAM uses. modSUTD's records stay under [Apache 2.0](data/modsutd/LICENSE), OpenStreetMap's under the [ODbL](https://www.openstreetmap.org/copyright), and the rest belongs to the sources listed in [Where the information comes from](#data).
+
+Contains information from GTFS Schedule (Train), Bus Arrival and Train Service Alerts, accessed on 25 December 2026 from LTA DataMall, which is made available under the terms of the [Singapore Open Data Licence version 1.0](https://datamall.lta.gov.sg/content/datamall/en/SingaporeOpenDataLicence.html).

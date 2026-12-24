@@ -6,7 +6,7 @@ from collections import Counter
 from collections.abc import Callable, Iterable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 from sam.directory import Place, load_places
 from sam.live import (
@@ -15,6 +15,7 @@ from sam.live import (
     FeedError,
     RainForecast,
     StopTimes,
+    TrainAlerts,
     clock_time,
     now_in_singapore,
     wait_text,
@@ -29,6 +30,7 @@ from sam.professors import (
 )
 from sam.search import NEGATION, SERVICES, CampusSearch, Kind, tokenize
 from sam.services import BusStop, Service, ServiceSearch, load_bus_stops, load_services
+from sam.trains import TrainTimes
 
 MEMORY_SECONDS = 10 * 60
 MAX_BUTTONS = 8
@@ -41,7 +43,7 @@ HELP = (
     'After I find a place you can ask "which floor is it on?".\n\n'
     'Say "near me" or share your location to see what is close.\n'
     'Ask for "prof tan" or "ISTD professors" for SUTD\'s page about them.\n\n'
-    'I also answer "bus", "will it rain", "food" and "where can I print".'
+    'I also answer "bus", "train", "will it rain", "food" and "where can I print".'
 )
 
 # Only questions made entirely of these words count as follow-ups, so
@@ -71,6 +73,24 @@ BUS_STOP = "Bus stop"
 EXTRA_TYPES = (FOOD, BUS_STOP)  # not campus rooms, so they have their own records
 BUS = re.compile(r"\b(?:bus|buses|leaving campus|leave campus)\b")
 RAIN = re.compile(r"\b(?:rain|raining|rainy|weather|umbrella|forecast)\b")
+TRAIN = re.compile(r"\b(?:mrt|trains?|downtown line|dtl)\b")
+# Only messages made entirely of these words are about the trains themselves. "Lunch near the MRT"
+# isn't, and neither is a train to a station on another line.
+TRAIN_NAMES = re.compile(r"\b(?:downtown line|upper changi|bukit panjang|sungei bedok)\b")
+TRAIN_WORDS = set(
+    "mrt train trains dtl dt34 station stn sutd expo xilin next first last earliest latest when "
+    "whens what whats which time times timing timings timetable schedule is are the a an at in on "
+    "of for from to towards beside near nearest closest me how do does i we you get go can tell "
+    "show please there any another now today tonight tomorrow monday tuesday wednesday thursday "
+    "friday saturday sunday weekday weekdays weekend weekends public holiday holidays night late "
+    "where wheres down working running run delay delays delayed disruption disruptions disrupted "
+    "breakdown broken fault status still open close start end stop until and or it "
+    "often come comes coming frequency arrive arrives arriving arrival arrivals leave".split()
+)
+FIRST_LAST = re.compile(
+    r"\b(?:first|last|earliest|latest|start|end|open|close|until|tomorrow|weekdays?|weekends?|"
+    r"holidays?|\w+day(?<!today))\b"
+)
 HALAL_NOTE = "\nI can't confirm halal certification. Please ask the outlet."
 HEADINGS = {"food": "Places to eat on campus:", "printing": "Printing on campus:"}
 GREETING = re.compile(r"(?:hi|hello|hey|yo|good (?:morning|afternoon|evening))(?: there| sam)*")
@@ -136,6 +156,8 @@ class Dialog:
         stops: list[BusStop],
         rain: RainForecast,
         buses: BusArrivals,
+        trains: TrainTimes,
+        alerts: TrainAlerts,
         clock: Callable[[], float] = time.monotonic,
         now: Callable[[], datetime] = now_in_singapore,
     ):
@@ -145,6 +167,8 @@ class Dialog:
         self._stops = stops
         self._rain = rain
         self._buses = buses
+        self._trains = trains
+        self._alerts = alerts
         self._now = now
         self._types = [t for t, _ in Counter(p.type for p in search.places).most_common()]
         self._clock = clock
@@ -345,9 +369,58 @@ class Dialog:
             if other and not asked:
                 return Reply(f"I don't have bus {other[1].upper()} at the stops beside SUTD.")
             return self._bus_times(asked)
+        if TRAIN.search(text) and set(TRAIN_NAMES.sub(" ", text).split()) <= TRAIN_WORDS:
+            wants_hours = FIRST_LAST.search(text)
+            reply = Reply(self._train_hours() if wants_hours else self._next_trains())
+            if re.search(r"\b(?:wheres?|get|go|near|nearest|closest)\b", text):
+                t = self._trains
+                reply = replace(reply, pin=Pin(t.station, t.address, t.lat, t.lng))
+            return reply
         if RAIN.search(text):
             return Reply(self._rain_text())
         return None
+
+    def _next_trains(self) -> str:
+        now = self._now()
+        lines = [f"{self._trains.station}, at {clock_time(now)}\n"]
+        directions = self._trains.next_trains(now)
+        for trains in directions:
+            first = trains.times[0]
+            if first - now > timedelta(hours=1):  # between the last train and the first
+                day = "" if first.date() == now.date() else f"{first:%A}, "
+                lines.append(f"To {trains.to}: no trains now. The next is {day}{clock_time(first)}")
+            else:
+                times = ", ".join(clock_time(t) for t in trains.times)
+                lines.append(f"To {trains.to}: {times} (last train {clock_time(trains.last)})")
+        if not directions:
+            lines.append("I don't have a train timetable for today.")
+        return "\n".join([*lines, self._train_note()])
+
+    def _train_hours(self) -> str:
+        lines = [f"First and last trains, {self._trains.station}"]
+        for name, directions in self._trains.first_and_last(self._now().date()).items():
+            lines.append(f"\n{name}")
+            for to, first, last in directions:
+                lines.append(f"To {to}: {clock_time(first)} to {clock_time(last)}")
+        if len(lines) == 1:
+            lines.append("\nI don't have a current train timetable.")
+        return "\n".join([*lines, self._train_note()])
+
+    def _train_note(self) -> str:
+        try:
+            notice = self._alerts.current()
+            status = (
+                f"LTA notice: {notice}" if notice else "LTA reports no Downtown Line disruption."
+            )
+        except FeedError:
+            status = "I couldn't check for disruptions."
+        if self._trains.may_run_later(self._now()):
+            status += "\nTomorrow is a public holiday, so trains may run later than this tonight."
+        day = self._trains.published
+        return (
+            f"\n{status}\n\nThese are planned times, not live ones. "
+            f"Source: LTA timetable, {day.day} {day:%b %Y}."
+        )
 
     def _rain_text(self) -> str:
         try:
@@ -544,6 +617,9 @@ class Dialog:
             return f"Bus {service} does not stop beside SUTD."
         return self._bus_times(service).text
 
+    def train_text(self) -> str:
+        return f"{self._next_trains()}\n\n{self._train_hours()}"
+
     def rain_text(self) -> str:
         return self._rain_text()
 
@@ -605,5 +681,7 @@ def build_dialog(lta_key: str | None, clock: Callable[[], float] = time.monotoni
         load_bus_stops(),
         RainForecast(),
         BusArrivals(lta_key),
+        TrainTimes(),
+        TrainAlerts(lta_key),
         clock=clock,
     )

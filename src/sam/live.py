@@ -1,9 +1,10 @@
-"""Live data: rain forecast (NEA, via data.gov.sg) and bus arrivals (LTA DataMall).
+"""Live data: rain forecast (NEA, via data.gov.sg), and bus arrivals and train disruptions (LTA).
 
-Either feed can fail or go stale. Both raise FeedError then, so the reply can say so.
+Any feed can fail or go stale. It raises FeedError then, so the reply can say so.
 """
 
 import logging
+import re
 import threading
 import time
 from collections.abc import Callable
@@ -19,6 +20,7 @@ FORECAST_URL = "https://api-open.data.gov.sg/v2/real-time/api/two-hr-forecast"
 # The forecast has no SUTD area. Tampines is the closest of its reference points.
 FORECAST_AREA = "Tampines"
 BUS_URL = "https://datamall2.mytransport.sg/ltaodataservice/v3/BusArrival"
+TRAIN_ALERTS_URL = "https://datamall2.mytransport.sg/ltaodataservice/TrainServiceAlerts"
 TIMEOUT_SECONDS = 5
 
 
@@ -146,6 +148,40 @@ class BusArrivals:
             return StopTimes(self._now(), services)
         except (KeyError, TypeError, ValueError, AttributeError) as error:
             raise FeedError("Unexpected bus format") from error
+
+
+class TrainAlerts:
+    """Disruptions on the Downtown Line, the one beside SUTD."""
+
+    def __init__(self, key: str | None, fetch=fetch_json):
+        self._key = key
+        self._fetch = fetch
+        self._cache = _Cache(seconds=60)
+
+    def current(self) -> str | None:
+        """LTA's latest notice, or None when the line is running normally."""
+        if not self._key:
+            raise FeedError("No LTA key")
+        return self._cache.get("alerts", self._load)
+
+    def _load(self) -> str | None:
+        data = self._fetch(TRAIN_ALERTS_URL, headers={"AccountKey": self._key})
+        try:
+            value = data["value"]
+            affected = [s for s in value["AffectedSegments"] if s["Line"] == "DTL"]
+            notices = sorted(
+                (m["CreatedDate"], m["Content"])
+                for m in value["Message"]
+                if re.search(r"\bDTL\b|\bDowntown Line\b", m["Content"])
+            )
+            if notices:  # small delays have a notice but no affected stations
+                return " ".join(notices[-1][1].split())[:500]
+            if affected:
+                parts = (f"{s['Stations']}, direction: {s['Direction']}" for s in affected)
+                return "No train service at " + "; ".join(parts)
+            return None
+        except (KeyError, TypeError, AttributeError) as error:
+            raise FeedError("Unexpected train alert format") from error
 
 
 def wait_text(arrival: Arrival, now: datetime) -> str | None:

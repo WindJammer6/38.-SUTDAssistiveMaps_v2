@@ -72,6 +72,14 @@ or a live bus feed. An LLM may interpret a question, never supply a fact.
 - If a feed is down or old, SAM says so instead of guessing.
 - Each answer says where the bus is heading, because the same service stops on both
   sides of the road.
+- **Trains** (added 25 Dec 2026): next, first and last trains at Upper Changi MRT, both ways, from
+  LTA's timetable, plus LTA's disruption notices. LTA doesn't publish live arrivals: the Ministry
+  of Transport [said so in January 2026](https://www.mot.gov.sg/news-resources/newsroom/proposal-to-publish-real-time-train-arrival-data-on-lta-datamall/).
+  Every reply says the times are planned.
+- The timetable is copied into `data/` because the original is 29 MB for every line and changes
+  rarely. It ends on 31 Dec 2027. Run `scripts/fetch_train_times.py` when LTA changes it, and add
+  the 2028 public holidays by then. LTA adds late trains for some holiday eves, such as Christmas
+  Eve 2026, so run it before those too. Until then SAM warns that trains may run later. Past its end date, SAM says it has no timetable.
 - **Still to do:** check a reply while buses are running. The LTA key was accepted at
   3 am on 23 Dec 2026, when there were none.
 
@@ -112,6 +120,10 @@ or a live bus feed. An LLM may interpret a question, never supply a fact.
   never sees a shared location. Tell users this before the pilot.
 - `evals/questions.json` has 100 questions. Before the agent, the simple search got 60
   right, was unsure on 38 and wrong on 2; both wrong ones asked what was near a room.
+- **Check on 25 Dec 2026, after adding trains:** 96 correct, 2 unsure, 2 wrong. Gemini gave a route to
+  Simei from memory, so the prompt now forbids that. In the rerun, 87 questions were all correct,
+  but the other 13 hit Gemini's limit of 500 requests a day, so they weren't rechecked. Tests and
+  both bots share that limit: a full run uses about 150.
 - **Results, 23 Dec 2026**, `gemini-3.5-flash-lite` on the free tier:
 
   | | Correct | Unsure | Wrong |
@@ -212,7 +224,7 @@ Decisions:
 | `search_places` | Where is it, and what fits my needs? | Stage 1 data |
 | `find_nearby` | What's close to this room? | Stage 2 |
 | `find_services` | Where can I eat or print? | Stage 3 |
-| `get_bus_times`, `get_rain_forecast` | Should I leave now? | Stage 3 |
+| `get_bus_times`, `get_train_times`, `get_rain_forecast` | Should I leave now? | Stage 3 |
 | `get_next_class` | Where do I go next? | Added in stage 6 |
 
 All tools only read data. `get_next_class` can only see the timetable of the person
@@ -226,6 +238,8 @@ asking; the program sets whose it is, not the LLM.
 
 ## Decisions
 
+- **MIT licence** for SAM's own code: anyone may use it if they keep the notice. It doesn't cover
+  modSUTD's data (Apache 2.0) or OpenStreetMap's (ODbL), which keep their own terms.
 - **Search first, LLM second.** Exact lookups stay free, instant and testable, and
   still work when an LLM quota runs out.
 - **JSON files for campus data.** The places fit in memory. Azure's table holds only what

@@ -33,7 +33,8 @@ log = logging.getLogger("sam")
 WELCOME = """Hi, I'm SAM v2. Welcome!
 
 SAM stands for SUTD Assistive Maps. I'm here to help you find your way around: rooms, labs, \
-lecture theatres and the nearest lift. I can also check buses, rain, food and printing.
+lecture theatres and the nearest lift. I can also check buses, trains, rain, food and \
+printing.
 
 Just ask the way you'd ask a friend, like "where is the library?"
 
@@ -47,6 +48,7 @@ COMMANDS = {
     "help": "All commands, with example questions",
     "buses": "All buses around SUTD and arrival times",
     "busstops": "Pick a bus stop for its times and map pin",
+    "trains": "Upper Changi MRT train times",
     "food": "Places to eat on campus",
     "printing": "Where to print on campus",
 }
@@ -116,6 +118,9 @@ def build_app(token: str, sam: Assistant) -> Application:
     async def on_buses(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         await answer(update, context, " ".join(["bus", *context.args]))
 
+    async def on_trains(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+        await answer(update, context, " ".join(["train", *context.args]))
+
     async def on_food(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         await answer(update, context, " ".join(["food", *context.args]))
 
@@ -151,6 +156,7 @@ def build_app(token: str, sam: Assistant) -> Application:
     app.add_handler(CommandHandler("help", on_help))
     app.add_handler(CommandHandler("buses", on_buses))
     app.add_handler(CommandHandler("busstops", on_busstops))
+    app.add_handler(CommandHandler("trains", on_trains))
     app.add_handler(CommandHandler("food", on_food))
     app.add_handler(CommandHandler("printing", on_printing))
     app.add_handler(MessageHandler(filters.COMMAND, on_help))  # unknown commands

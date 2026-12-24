@@ -6,7 +6,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
-from fakes import bus, bus_feed, make_dialog
+from fakes import alerts_feed, bus, bus_feed, make_dialog
 from telegram import Chat, Message, MessageEntity, Update, User
 from telegram.error import NetworkError
 
@@ -23,7 +23,7 @@ class NoAgent:
 def run(text):
     """Send a command through the real handlers and return what SAM sends back."""
     feed = bus_feed({"96449": {"20": [bus(120)]}, "96049": {"24": [bus(300)], "5": [bus(60)]}})
-    sam = Assistant(make_dialog(buses=feed), NoAgent())
+    sam = Assistant(make_dialog(buses=feed, alerts=alerts_feed()), NoAgent())
     app = build_app("123:fake", sam)
     command = MessageEntity(MessageEntity.BOT_COMMAND, 0, len(text.split()[0]))
     message = Message(
@@ -78,6 +78,11 @@ def test_busstops_offers_a_button_per_stop():
 def test_food_and_printing(command, heading):
     assert heading in run(command)[0]
     assert heading in run(f"{command}@sam_test_bot")[0]  # how groups send it
+
+
+def test_trains_shows_the_next_trains_or_the_first_and_last():
+    assert "To Bukit Panjang: 2:" in run("/trains")[0]
+    assert "Mon-Fri" in run("/trains last")[0]
 
 
 def test_unknown_commands_get_help():

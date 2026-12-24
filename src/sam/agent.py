@@ -46,8 +46,10 @@ about that, say so, and offer places of the right type.
 - Never name an office, team or service from memory. Pick the closest one in the list below and \
 look it up with search_places.
 - You can't see the user's location. For "near me", tell them to send: near me
-- Write room codes, numbers and times exactly as the tools give them. Don't add up or convert \
-them, and write counts as words ("three rooms").
+- Write room codes, capacities, numbers and times exactly as the tools give them, in digits. \
+Don't add up or convert them. Only when you count the results yourself, use a word ("three rooms").
+- To get somewhere off campus, look up the buses and trains, and give only the services, headings \
+and times they return. Never give a route, a line to change to or a travel time from memory.
 - You have no staff records. To find someone who teaches at SUTD, tell the user to send "prof" \
 and the name.
 - If the question isn't about campus life at SUTD, say what you can help with instead.
@@ -195,6 +197,12 @@ def make_tools(dialog: Dialog, search: CampusSearch) -> list:
         return dialog.bus_text(service)
 
     @tool
+    def get_train_times() -> str:
+        """Upper Changi MRT, the station beside SUTD on the Downtown Line: the next trains each way,
+        first and last trains, and any disruption. Has no other stations or lines."""
+        return dialog.train_text()
+
+    @tool
     def get_rain_forecast() -> str:
         """The official rain forecast for the next two hours around SUTD."""
         return dialog.rain_text()
@@ -204,6 +212,7 @@ def make_tools(dialog: Dialog, search: CampusSearch) -> list:
         find_nearby,
         find_services,
         get_bus_times,
+        get_train_times,
         get_rain_forecast,
     ]
 

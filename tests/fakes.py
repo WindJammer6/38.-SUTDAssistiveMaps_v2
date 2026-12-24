@@ -5,10 +5,11 @@ from datetime import datetime, timedelta
 
 from sam.dialog import Dialog
 from sam.directory import load_places
-from sam.live import SINGAPORE, BusArrivals, FeedError, RainForecast
+from sam.live import SINGAPORE, BusArrivals, FeedError, RainForecast, TrainAlerts
 from sam.professors import ProfessorSearch, load_professors
 from sam.search import CampusSearch
 from sam.services import ServiceSearch, load_bus_stops, load_services
+from sam.trains import TrainTimes
 
 NOW = datetime(2026, 12, 23, 14, 0, tzinfo=SINGAPORE)
 
@@ -57,7 +58,23 @@ def bus_feed(stops):
     return fetch
 
 
-def make_dialog(professors=None, rain=down, buses=down, key="test-key", clock=time.monotonic):
+def alerts_feed(*messages, segments=()):
+    """LTA's train alerts. With no arguments, everything is running normally."""
+    notices = [{"Content": text, "CreatedDate": f"2026-12-23 13:{n:02}:00"} for n, text in messages]
+    value = {"Status": 2 if segments else 1, "AffectedSegments": list(segments), "Message": notices}
+    return lambda url, **kwargs: {"value": value}
+
+
+def make_dialog(
+    professors=None,
+    rain=down,
+    buses=down,
+    trains=None,
+    alerts=down,
+    key="test-key",
+    clock=time.monotonic,
+    now=NOW,
+):
     return Dialog(
         CampusSearch(load_places()),
         professors or ProfessorSearch(load_professors()),
@@ -65,6 +82,8 @@ def make_dialog(professors=None, rain=down, buses=down, key="test-key", clock=ti
         load_bus_stops(),
         RainForecast(fetch=rain, now=lambda: NOW),
         BusArrivals(key, fetch=buses, now=lambda: NOW),
+        trains or TrainTimes(),
+        TrainAlerts(key, fetch=alerts),
         clock=clock,
-        now=lambda: NOW,
+        now=lambda: now,
     )

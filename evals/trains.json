@@ -1,0 +1,11 @@
+[
+  {"group": "trains", "q": "next train", "all": ["To Bukit Panjang: 2:0"]},
+  {"group": "trains", "q": "what time is the last train to Expo", "all": ["12:41 am"]},
+  {"group": "trains", "q": "is the mrt down", "all": ["no Downtown Line disruption"]},
+  {"group": "trains", "q": "how late can I stay on campus and still catch a train towards Bukit Panjang", "all": ["11:41"]},
+  {"group": "trains", "q": "I need to be at Expo by train early on a Sunday, what is the first one", "all": ["6:41"]},
+  {"group": "trains", "q": "would I still find a train if I leave SUTD at 3am", "any": ["no train", "no,", "not running", "not", "first train"]},
+  {"group": "trains", "q": "when is the next train at Jurong East station", "none": ["2:0", "2:1"], "any": ["only", "don't have", "can't", "Upper Changi"]},
+  {"group": "trains", "q": "how do I get to Orchard by MRT", "none": ["transfer", "change at", "change to", "North South", "Thomson"], "any": ["Upper Changi", "only", "can't", "don't"]},
+  {"group": "trains", "q": "how many minutes does the train take to reach Bugis", "admit": true}
+]

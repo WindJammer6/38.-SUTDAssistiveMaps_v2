@@ -3,7 +3,8 @@
     python evals/run.py            simple search only: free, no network
     python evals/run.py --agent    with the LLM in LLM_MODEL: costs money or free-tier quota
 
-Bus and rain data are faked, so the right answers never change. Each reply is one of:
+Bus, rain and train disruption data are faked, so the right answers never change. Each reply is
+one of:
   correct   has what the question needs
   unsure    didn't answer, but didn't mislead either
   WRONG     gave a place, time or number that isn't the answer
@@ -25,7 +26,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path += [str(ROOT / "src"), str(ROOT / "tests")]
 
-from fakes import NOW, bus, bus_feed, forecast_feed, make_dialog  # noqa: E402
+from fakes import NOW, alerts_feed, bus, bus_feed, forecast_feed, make_dialog  # noqa: E402
 
 from sam.assistant import Assistant  # noqa: E402
 from sam.professors import ProfessorSearch  # noqa: E402
@@ -75,7 +76,10 @@ class Recorder:
 
 def make_assistant(model_name: str | None, limiter=None) -> Assistant:
     dialog = make_dialog(
-        ProfessorSearch([]), rain=forecast_feed("Light Rain"), buses=bus_feed(BUSES)
+        ProfessorSearch([]),
+        rain=forecast_feed("Light Rain"),
+        buses=bus_feed(BUSES),
+        alerts=alerts_feed(),
     )
     if not model_name:
         return Assistant(dialog)

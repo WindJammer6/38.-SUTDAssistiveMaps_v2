@@ -124,6 +124,8 @@ def test_text_tools():
     assert "4 min" in named["get_bus_times"].invoke({"service": "bus 20"})
     assert "does not stop" in named["get_bus_times"].invoke({"service": "999"})
     assert "Showers" in named["get_rain_forecast"].invoke({})
+    trains = named["get_train_times"].invoke({})
+    assert "To Bukit Panjang: 2:" in trains and "Sun and public holidays" in trains
     assert "Gomgom" in named["find_services"].invoke({"kind": "food", "query": "halal"})
     assert not any("prof" in name for name in named)  # those questions get a link instead
 
