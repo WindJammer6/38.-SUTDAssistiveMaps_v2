@@ -3,6 +3,7 @@ SUTD Assistive Maps, or SAM, is a Telegram bot that helps students and visitors 
 
 **Features:**
 - Location finder in SUTD
+- Find nearest location to your current location
 - Professor finder in SUTD
 - Bus timings for bus stops near SUTD
 - Train timing for Upper Changi MRT (the closest MRT to SUTD)
