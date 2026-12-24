@@ -197,11 +197,11 @@ On Azure, SAM sleeps about five minutes after the last message, takes about six 
 | December 2026 so far | Used | Out of | |
 |---|---|---|---|
 | Azure bill | US$0.00 | US$20 alert | `░░░░░░░░░░` 0% |
-| Azure hours awake | 1.1 | 100 free | `░░░░░░░░░░` 1% |
-| Questions that needed Gemini | 0 | 0 asked | `░░░░░░░░░░` 0% |
-| Gemini tokens | 0 in, 0 out | Free tier | Would be US$0.0000 if paid |
+| Azure hours awake | 1.2 | 100 free | `░░░░░░░░░░` 1% |
+| Questions that needed Gemini | 1 | 4 asked | `██░░░░░░░░` 25% |
+| Gemini tokens | 8,503 in, 123 out | Free tier | Would be US$0.0029 if paid |
 
-*Updated 24 December 2026, 18:32, Singapore time. Covers Azure only, not the laptop.*
+*Updated 24 December 2026, 18:42, Singapore time. Covers Azure only, not the laptop.*
 <!-- usage:end -->
 
 `python scripts/usage_report.py` updates this table, after signing in with `az login`. The live numbers are on these pages, which only the project's owner can open:
@@ -262,7 +262,7 @@ LangGraph itself costs nothing. It is a library that runs inside SAM, so the onl
 │       └── telegram_bot.py         Telegram commands, buttons and map pins
 ├── tests/                          All run without the internet or an LLM
 │   ├── fakes.py                    Pretend bus and rain feeds
-│   ├── test_connection.py          Trying again when Telegram can't be reached
+│   ├── test_connection.py          Trying again when Telegram or Gemini fails
 │   ├── test_faculty_links.py       Links used when professor records are missing
 │   ├── test_hostel.py              Hostel blocks
 │   ├── test_menu.py                Telegram's command menu

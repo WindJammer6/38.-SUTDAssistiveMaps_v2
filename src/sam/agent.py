@@ -326,7 +326,9 @@ class CampusAgent:
 
 def load_model(name: str, **extra) -> BaseChatModel:
     """`name` is "provider:model", such as "anthropic:claude-haiku-5-5"."""
-    options = {"max_tokens": 2000, "timeout": 20, "max_retries": 1, **extra}
+    # One more try if the LLM is busy. Google's setting counts the first try as well.
+    tries = 2 if name.startswith("google_genai:") else 1
+    options = {"max_tokens": 2000, "timeout": 20, "max_retries": tries, **extra}
     if name.startswith("anthropic:"):
         options["output_config"] = {"effort": "low"}  # short lookups need little thinking
     return init_chat_model(name, **options)

@@ -178,6 +178,8 @@ Decisions:
 - Several chats are answered at once, but one message at a time within a chat.
 - If a connection to Telegram can't be opened, SAM tries again up to 3 times. In the first real
   chat on Azure one reply was lost this way. Nothing was sent yet, so nobody gets it twice.
+- If Gemini is busy, SAM tries once more before falling back to the simple reply. Google's library
+  counts the first try, so the earlier setting of 1 meant it never tried again.
 - Table Storage rather than Cosmos DB, because it is billed per use with no monthly fee. It
   can't delete old rows by itself, so SAM does when it wakes and every 10 minutes while awake.
 - A chat's last three exchanges are ignored after 10 minutes, but the row stays in the table
