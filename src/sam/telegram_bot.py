@@ -4,6 +4,7 @@ import asyncio
 import logging
 import os
 
+import httpx
 from telegram import (
     BotCommand,
     InlineKeyboardButton,
@@ -22,6 +23,7 @@ from telegram.ext import (
     MessageHandler,
     filters,
 )
+from telegram.request import HTTPXRequest
 
 from sam.assistant import Assistant, build_assistant
 from sam.dialog import HELP, Pin, Reply
@@ -142,7 +144,9 @@ def build_app(token: str, sam: Assistant) -> Application:
         if isinstance(update, Update) and update.effective_chat:
             await send(update, context, Reply("Something went wrong on my side. Please try again."))
 
-    app = Application.builder().token(token).post_init(set_menu).build()
+    # Tries again only if the connection never opened, so nothing can be sent twice.
+    request = HTTPXRequest(httpx_kwargs={"transport": httpx.AsyncHTTPTransport(retries=3)})
+    app = Application.builder().token(token).request(request).post_init(set_menu).build()
     app.add_handler(CommandHandler("start", on_start))
     app.add_handler(CommandHandler("help", on_help))
     app.add_handler(CommandHandler("buses", on_buses))

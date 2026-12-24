@@ -234,6 +234,7 @@ On Azure, SAM sleeps about five minutes after the last message, takes about six 
 │       └── telegram_bot.py         Telegram commands, buttons and map pins
 ├── tests/                          All run without the internet or an LLM
 │   ├── fakes.py                    Pretend bus and rain feeds
+│   ├── test_connection.py          Trying again when Telegram can't be reached
 │   ├── test_faculty_links.py       Links used when professor records are missing
 │   ├── test_hostel.py              Hostel blocks
 │   ├── test_menu.py                Telegram's command menu
