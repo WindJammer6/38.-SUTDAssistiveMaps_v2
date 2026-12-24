@@ -1,0 +1,13 @@
+# Keys. Only the empty example may be uploaded.
+.env
+.env.*
+!.env.example
+
+# SUTD's staff directory, until SUTD gives permission.
+data/professors.json
+
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.log

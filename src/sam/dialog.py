@@ -1,0 +1,614 @@
+"""Turns a message into a reply. Knows nothing about Telegram, so it is easy to test."""
+
+import re
+import time
+from collections import Counter
+from collections.abc import Callable, Iterable
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, replace
+from datetime import date, datetime
+
+from sam.directory import Place, load_places
+from sam.live import (
+    FORECAST_AREA,
+    BusArrivals,
+    FeedError,
+    RainForecast,
+    StopTimes,
+    clock_time,
+    now_in_singapore,
+    wait_text,
+)
+from sam.nearby import OFF_CAMPUS_METRES, distance, nearest
+from sam.professors import (
+    PILLARS,
+    Professor,
+    ProfessorSearch,
+    directory_link,
+    real_professors,
+)
+from sam.search import NEGATION, SERVICES, CampusSearch, Kind, tokenize
+from sam.services import BusStop, Service, ServiceSearch, load_bus_stops, load_services
+
+MEMORY_SECONDS = 10 * 60
+MAX_BUTTONS = 8
+
+HELP = (
+    "Send me a place, a room code or a type of room:\n"
+    "• Think Tank 20, or TT20\n"
+    "• 2.305\n"
+    "• think tanks in building 2\n\n"
+    'After I find a place you can ask "which floor is it on?".\n\n'
+    'Say "near me" or share your location to see what is close.\n'
+    'Ask for "prof tan" or "ISTD professors" to find someone\'s office and email.\n\n'
+    'I also answer "bus", "will it rain", "food" and "where can I print".'
+)
+
+# Only questions made entirely of these words count as follow-ups, so
+# "which floor is the library on" is still a normal search.
+FOLLOW_UP = re.compile(
+    r"^(?:and |so |ok |okay )?(?:what|whats|which|where|wheres|how|is|on|the|nearest|closest|many|"
+    r"people|does|do|can|it|its|that|there|in|at|to|room|number|code|"
+    r"floor|level|building|block|lift|lobby|capacity|fit|hold|seats|\s)+$"
+)
+TOPICS = {
+    "floor": r"\b(floor|level)\b",
+    "lift": r"\b(lift|lobby)\b",
+    "capacity": r"\b(capacity|many|fit|hold|seats)\b",
+    "building": r"\b(building|block)\b",
+    "code": r"\b(room number|room code|code|which room|what room)\b",
+}
+# "nearest lift to the library" is about the library, not about you.
+NEAR_ME = re.compile(
+    r"\b(?:near|around|close to) me\b|\bnearby$|\b(?:nearest|closest)\b(?!.* to (?!me\b))"
+)
+NEAR_BUTTON = re.compile(r"near:([^:]+):(-?\d+\.\d+),(-?\d+\.\d+)")
+# "think tanks near the library": about the surroundings, not the place itself.
+AROUND = re.compile(r"\b(?:near|nearby|nearest|closest|close|around|beside)\b")
+ANY_TYPE = "Anything"
+FOOD = "Food"
+BUS_STOP = "Bus stop"
+EXTRA_TYPES = (FOOD, BUS_STOP)  # not campus rooms, so they have their own records
+BUS = re.compile(r"\b(?:bus|buses|leaving campus|leave campus)\b")
+RAIN = re.compile(r"\b(?:rain|raining|rainy|weather|umbrella|forecast)\b")
+HALAL_NOTE = "\nI can't confirm halal certification. Please ask the outlet."
+HEADINGS = {"food": "Places to eat on campus:", "printing": "Printing on campus:"}
+GREETING = re.compile(r"(?:hi|hello|hey|yo|good (?:morning|afternoon|evening))(?: there| sam)*")
+
+
+@dataclass(frozen=True)
+class Choice:
+    label: str
+    data: str  # comes back through Dialog.pick; Telegram allows 64 bytes
+
+
+@dataclass(frozen=True)
+class Pin:
+    name: str
+    address: str
+    lat: float
+    lng: float
+
+
+@dataclass(frozen=True)
+class Reply:
+    text: str
+    place: Place | None = None  # send a map pin for this place
+    pin: Pin | None = None  # or for something that isn't a campus place
+    choices: tuple[Choice, ...] = ()  # show these as buttons
+    ask_location: bool = False  # offer a "share my location" button
+    sure: bool = True  # False: the simple search could not resolve the question
+
+
+def place_choices(places: Iterable[Place]) -> tuple[Choice, ...]:
+    return tuple(Choice(p.label, p.code) for p in places)
+
+
+def service_pin(service: Service) -> Pin:
+    return Pin(service.name, service.location, service.lat, service.lng)
+
+
+def plain(message: str) -> str:
+    text = re.sub(r"['’]", "", message.lower())
+    return re.sub(r"[^\w\s]", " ", text).strip()
+
+
+def describe(place: Place) -> str:
+    lines = [place.name]
+    if place.has_room_code:
+        lines.append(f"Room {place.code}")
+    lines.append(f"Building {place.building}, Level {place.floor}")
+    if place.lift_lobby:
+        lines.append(f"Nearest lift: {place.lift_lobby}")
+    if place.capacity:
+        lines.append(f"Capacity: {place.capacity}")
+    if place.approximate:
+        lines.append("The map pin is approximate.")
+    return "\n".join(lines)
+
+
+class Dialog:
+    def __init__(
+        self,
+        search: CampusSearch,
+        professors: ProfessorSearch,
+        services: ServiceSearch,
+        stops: list[BusStop],
+        rain: RainForecast,
+        buses: BusArrivals,
+        clock: Callable[[], float] = time.monotonic,
+        now: Callable[[], datetime] = now_in_singapore,
+    ):
+        self.search = search
+        self._professors = professors
+        self._services = services
+        self._stops = stops
+        self._rain = rain
+        self._buses = buses
+        self._now = now
+        self._types = [t for t, _ in Counter(p.type for p in search.places).most_common()]
+        self._clock = clock
+        self._last: dict[int, tuple[float, Place]] = {}
+
+    def pick(self, chat_id: int, data: str) -> Reply:
+        """The user pressed a button."""
+        near = NEAR_BUTTON.fullmatch(data)
+        if near:
+            return self._near(near[1], float(near[2]), float(near[3]))
+        if data.startswith("bus:"):
+            return self._bus_times(data.removeprefix("bus:"))
+        if data.startswith("stop:"):
+            stop = next((s for s in self._stops if data == f"stop:{s.code}"), None)
+            if stop:
+                self._last.pop(chat_id, None)
+                pin = Pin(stop.name, f"{stop.road}, bus stop {stop.code}", stop.lat, stop.lng)
+                return replace(self._bus_times(stop.code), pin=pin)
+        if data.startswith("food:"):
+            outlet = next((s for s in self._outlets() if data == f"food:{s.name}"), None)
+            if outlet:
+                self._last.pop(chat_id, None)
+                return self._service_reply([outlet], "")
+        if data.startswith("prof:"):
+            person = self._professors.get(data.removeprefix("prof:"))
+            if person:
+                self._last.pop(chat_id, None)
+                return self._person(person)
+        place = self.search.get(data)
+        if place is None:
+            return Reply("That option has expired. Please search again.")
+        return self._found(chat_id, place)
+
+    def answer(self, chat_id: int, message: str) -> Reply:
+        if GREETING.fullmatch(plain(message)):
+            return Reply("Hi, I'm Sam v2.\n\n" + HELP)
+        topic = self._follow_up_topic(message)
+        if topic:
+            return self._follow_up(chat_id, topic)
+        if not NEGATION.search(plain(message)):
+            live = self._food_or_stop_nearby(message) or self._live_answer(message)
+            if live:
+                self._last.pop(chat_id, None)
+                return live
+        if self._wants_near_me(message) and self.search.search(message).kind is not Kind.SERVICE:
+            return Reply(
+                "Share your location and I'll list what's close. On a phone, tap the button "
+                "below. I use it for that reply and don't store it.",
+                ask_location=True,
+            )
+        # A full name is clear enough on its own; a single word might be a place.
+        if self._professors.is_about_professors(message) or self._professors.is_named_in(
+            message, min_words=2
+        ):
+            return self._find_professor(chat_id, message)
+
+        result = self.search.search(message)
+        if result.kind is Kind.FOUND:
+            found = self._found(chat_id, result.places[0])
+            if AROUND.search(plain(message)):
+                text = f"I can't look around a place yet, but here it is:\n\n{found.text}"
+                return replace(found, text=text, sure=False)
+            return found
+
+        if result.kind in (Kind.NOT_FOUND, Kind.SUGGESTIONS) and self._professors.is_named_in(
+            message, min_words=1
+        ):
+            return self._find_professor(chat_id, message)
+
+        if result.kind in (Kind.NOT_FOUND, Kind.SUGGESTIONS):
+            outlets = self._services.mentioned(message)
+            if outlets:
+                self._last.pop(chat_id, None)
+                return self._service_reply(outlets, message)
+
+        # The last place is no longer clearly "it".
+        self._last.pop(chat_id, None)
+        choices = place_choices(result.places[:MAX_BUTTONS])
+        if result.kind is Kind.CHOICES:
+            text = f"I found {len(result.places)} matches. Which one?"
+            if len(result.places) > MAX_BUTTONS:
+                text = (
+                    f"I found {len(result.places)} matches; here are the first {MAX_BUTTONS}. "
+                    "Add a number, building or level to narrow it down."
+                )
+            return Reply(text, choices=choices)
+        if result.kind is Kind.SUGGESTIONS:
+            return Reply(
+                f"{result.detail or 'I am not sure.'} Did you mean:", choices=choices, sure=False
+            )
+        if result.kind is Kind.NEGATED:
+            return Reply("Which place do you want? Send me just its name or room code.", sure=False)
+        if result.kind is Kind.SERVICE:
+            services = self._services.of_kind(result.detail, message)
+            return self._service_reply(services, message, result.places)
+        return Reply(
+            f"{result.detail or 'I could not find that.'} "
+            "Try a room code like 2.305 or a name like Think Tank 20.",
+            sure=False,
+        )
+
+    def _outlets(self, message: str = "") -> list[Service]:
+        """Food outlets with a map position, narrowed by the message if it names a dish."""
+        return [s for s in self._services.of_kind("food", message) if s.lat is not None]
+
+    def _service_reply(
+        self, services: list[Service], message: str, places: Iterable[Place] = ()
+    ) -> Reply:
+        """The list, with a pin for a single outlet or a button for each of several."""
+        text, places = self._list_services(services, message), tuple(places)
+        mapped = [s for s in services if s.lat is not None]
+        pin, choices = None, ()
+        if len(services) == 1 and mapped:
+            pin = service_pin(services[0])
+            if services[0].approximate:
+                text += "\n\nThe map pin is approximate."
+        elif mapped:
+            choices = tuple(Choice(s.name, f"food:{s.name}") for s in mapped)
+            text += "\n\nTap one for its map pin."
+        if places:
+            text += "\n\nYou also mentioned: " + ", ".join(p.name for p in places) + "."
+        choices = (*choices, *place_choices(places))[:MAX_BUTTONS]
+        return Reply(text, pin=pin, choices=choices)
+
+    def _food_or_stop_nearby(self, message: str) -> Reply | None:
+        """ "food near the library", "nearest bus stop"."""
+        text = plain(message)
+        if not AROUND.search(text):
+            return None
+        if re.search(r"\bbus stops?\b", text):
+            kind = BUS_STOP
+        elif set(tokenize(message)) & set(SERVICES["food"]):
+            kind = FOOD
+        else:
+            return None
+        start = self.search.mentioned(message)
+        if len(start) == 1:
+            return self._extras_near(kind, start[0].lat, start[0].lng, start[0].name, message)
+        if not self._wants_near_me(message):
+            return None
+        text = f"Share your location, then tap {kind}, to see the closest first. "
+        text += "I use it for that reply and don't store it."
+        if kind == FOOD:
+            text += "\n\n" + self._list_services(self._outlets(message), message)
+        return Reply(text, ask_location=True)
+
+    def extras_by_distance(
+        self, kind: str, lat: float, lng: float, message: str = ""
+    ) -> list[tuple[float, Service | BusStop]]:
+        """Food outlets or bus stops as (metres, record), closest first."""
+        records = self._outlets(message) if kind == FOOD else self._stops
+        return sorted(((distance(lat, lng, r), r) for r in records), key=lambda pair: pair[0])
+
+    def _extras_near(
+        self, kind: str, lat: float, lng: float, start: str = "you", message: str = ""
+    ) -> Reply:
+        lines, choices = [f"Closest to {start} ({kind}):"], []
+        for number, (metres, item) in enumerate(
+            self.extras_by_distance(kind, lat, lng, message), 1
+        ):
+            if kind == FOOD:
+                where = item.location + (", position approximate" if item.approximate else "")
+                choices.append(Choice(item.name, f"food:{item.name}"))
+            else:
+                where = f"{item.road}, bus {', '.join(item.services)}"
+                choices.append(Choice(item.name, f"stop:{item.code}"))
+            lines.append(
+                f"{number}. {item.name}: about {max(10, round(metres, -1)):.0f} m. {where}"
+            )
+        lines.append(
+            "\nDistances are straight lines, so the walk is longer. Tap one for its map pin."
+        )
+        if "halal" in plain(message).split():
+            lines.append(HALAL_NOTE)
+        return Reply("\n".join(lines), choices=tuple(choices))
+
+    @staticmethod
+    def _list_services(services: list[Service], message: str) -> str:
+        lines = [HEADINGS[services[0].kind]]
+        for service in services:
+            lines.append(f"\n{service.name}\n{service.location}\n{service.about}")
+            if service.hours:
+                lines.append(f"Hours: {service.hours}")
+            if not service.confirmed:
+                lines.append("Not confirmed yet, so check with them first.")
+        if "halal" in plain(message).split():
+            lines.append(HALAL_NOTE)
+        oldest = date.fromisoformat(min(s.checked_on for s in services))
+        sources = "\n".join(dict.fromkeys(s.source for s in services))
+        lines.append(f"\nListed on {oldest.day} {oldest:%b %Y}; outlets can change.\n{sources}")
+        return "\n".join(lines)
+
+    def _live_answer(self, message: str) -> Reply | None:
+        text = plain(message)
+        if BUS.search(text):
+            known = {n for s in self._stops for n in (s.code, *s.services)}
+            asked = next((w for w in text.split() if w in known), "")
+            other = re.search(r"\bbus(?:es)?(?: service| number| no)? (\d{1,3}[a-z]?)\b", text)
+            if other and not asked:
+                return Reply(f"I don't have bus {other[1].upper()} at the stops beside SUTD.")
+            return self._bus_times(asked)
+        if RAIN.search(text):
+            return Reply(self._rain_text())
+        return None
+
+    def _rain_text(self) -> str:
+        try:
+            forecast = self._rain.current()
+        except FeedError:
+            return "I can't get the rain forecast right now, so I won't guess."
+        advice = "Bring an umbrella." if forecast.is_wet else "No rain is forecast."
+        return (
+            f"{forecast.text}, {clock_time(forecast.start)} to {clock_time(forecast.end)}. "
+            f"{advice}\n\nThis is for {FORECAST_AREA}, the forecast area closest to SUTD. "
+            f"NEA updated it at {clock_time(forecast.updated)}."
+        )
+
+    def _rain_line(self) -> str:
+        try:
+            forecast = self._rain.current()
+        except FeedError:
+            return "Rain: I couldn't check the forecast."
+        text = f"{forecast.text}, so bring an umbrella" if forecast.is_wet else "none forecast"
+        return f"Rain: {text} (until {clock_time(forecast.end)})."
+
+    def bus_stops(self) -> Reply:
+        """One button per stop; pressing it shows that stop's times and map pin."""
+        choices = tuple(
+            Choice(f"{s.name} (bus {', '.join(s.services)})", f"stop:{s.code}") for s in self._stops
+        )
+        return Reply("Which bus stop?", choices=choices)
+
+    def _bus_times(self, asked: str) -> Reply:
+        """`asked` is a service number, a stop code, or empty for everything."""
+        stops = [s for s in self._stops if not asked or asked == s.code or asked in s.services]
+        if not stops:
+            return Reply("That option has expired. Please ask again.")
+
+        def times(stop: BusStop) -> StopTimes | None:
+            try:
+                return self._buses.at_stop(stop.code)
+            except FeedError:
+                return None
+
+        with ThreadPoolExecutor(len(stops)) as pool:
+            found = list(pool.map(times, stops))
+
+        service = asked if any(asked in s.services for s in stops) else ""
+        now = self._now()
+        lines, notes = [], []
+        for stop, result in zip(stops, found, strict=True):
+            lines.append(f"{stop.name}, {stop.road} ({stop.code})")
+            if result is None:
+                lines += [
+                    f"  {number} to {heading}"
+                    for number, heading in stop.services.items()
+                    if service in ("", number)
+                ]
+            else:
+                lines += self._stop_lines(stop, result, service, now) or ["  No buses reported."]
+            lines.append("")
+        live = [r for r in found if r]
+        if live:
+            lines.insert(0, f"Bus times at {clock_time(min(r.fetched for r in live))}\n")
+            notes.append("Source: LTA.")
+            if not any(r.services for r in live):
+                notes.append("Buses may not be running at this hour.")
+            if any(line.endswith("*") or "*," in line for line in lines):
+                notes.append("* From the timetable, not the bus's position.")
+        else:
+            lines.insert(0, "I can't get live bus times right now. These are the stops:\n")
+            if not self._buses.is_set_up:
+                lines[0] = "Live bus times aren't set up yet. These are the stops:\n"
+        if live and len(live) < len(found):
+            notes.append("Some stops didn't answer, so they have no times.")
+        refresh = (Choice("Refresh", f"bus:{asked}"),) if self._buses.is_set_up else ()
+        return Reply("\n".join([*lines, self._rain_line(), *notes]), choices=refresh)
+
+    @staticmethod
+    def _stop_lines(stop: BusStop, result: StopTimes, service: str, now: datetime) -> list[str]:
+        lines = []
+        for number, arrivals in sorted(
+            result.services.items(), key=lambda item: (len(item[0]), item[0])
+        ):
+            waits = [w for w in (wait_text(a, now) for a in arrivals) if w]
+            if waits and service in ("", number):
+                heading = f" to {stop.services[number]}" if number in stop.services else ""
+                lines.append(f"  {number}{heading}: {', '.join(waits)}")
+        return lines
+
+    @staticmethod
+    def _wants_near_me(message: str) -> bool:
+        text = plain(message)
+        return bool(NEAR_ME.search(text)) and not NEGATION.search(text)
+
+    def locate(self, lat: float, lng: float) -> Reply:
+        """The user shared a location. It travels in the buttons, so nothing is stored here."""
+        metres = nearest(self.search.places, lat, lng, limit=1)[0][0]
+        if metres > OFF_CAMPUS_METRES:
+            return Reply(
+                f"You're about {metres / 1000:.1f} km from campus, so nothing is close yet. "
+                "Share your location again when you're there."
+            )
+        choices = tuple(
+            Choice(name, f"near:{name}:{lat:.5f},{lng:.5f}")
+            for name in [*EXTRA_TYPES, *self._types, ANY_TYPE]
+        )
+        return Reply("What are you looking for?", choices=choices)
+
+    def _near(self, kind: str, lat: float, lng: float) -> Reply:
+        if kind in EXTRA_TYPES:
+            return self._extras_near(kind, lat, lng)
+        found = nearest(self.search.places, lat, lng, None if kind == ANY_TYPE else kind)
+        if not found:
+            return Reply("That option has expired. Please share your location again.")
+        lines = [f"Closest to you ({kind}):" if kind != ANY_TYPE else "Closest to you:"]
+        for number, (metres, place) in enumerate(found, 1):
+            note = ", position approximate" if place.approximate else ""
+            lines.append(
+                f"{number}. {place.label}: Building {place.building}, Level {place.floor}, "
+                f"about {max(10, round(metres, -1)):.0f} m{note}"
+            )
+        lines.append(
+            "\nDistances are straight lines, so the walk is longer. I can't tell which floor "
+            "you're on."
+        )
+        return Reply("\n".join(lines), choices=place_choices(p for _, p in found))
+
+    def _find_professor(self, chat_id: int, message: str) -> Reply:
+        self._last.pop(chat_id, None)  # "it" must not mean an earlier room
+        if not self._professors.people:
+            return self._faculty_page(message)
+        result = self._professors.search(message)
+        if result.kind is Kind.NEGATED:
+            return Reply("Who do you want to find? Send me just their name.")
+        if result.kind is Kind.FOUND:
+            return self._person(result.people[0])
+        note = "Sample data: these people are invented.\n\n" if self._professors.is_sample else ""
+        if not result.asked_for:
+            return Reply(f"{note}Send me a professor's name, or a pillar: {', '.join(PILLARS)}.")
+        if result.kind is Kind.NOT_FOUND:
+            text = f"{note}I don't have a professor matching {result.asked_for}."
+            if not self._professors.is_sample:
+                text += f" Try SUTD's own search:\n{directory_link(message)[1]}"
+            return Reply(text)
+        text = f"I found {len(result.people)} for {result.asked_for}. Which one?"
+        if result.kind is Kind.SUGGESTIONS:
+            text = f"I don't have a professor matching {result.asked_for}. Did you mean:"
+        elif len(result.people) > MAX_BUTTONS:
+            text += f" Here are the first {MAX_BUTTONS}; add a name to narrow it down."
+            if not self._professors.is_sample:
+                text += f"\n\nSUTD's full list:\n{directory_link(message)[1]}"
+        choices = tuple(Choice(p.label, f"prof:{p.key}") for p in result.people[:MAX_BUTTONS])
+        return Reply(note + text, choices=choices)
+
+    @staticmethod
+    def _faculty_page(message: str) -> Reply:
+        if NEGATION.search(plain(message)):
+            return Reply("Who do you want to find? Send me just their name.")
+        asked_for, url = directory_link(message)
+        about = f" for {asked_for}" if asked_for else ""
+        return Reply(
+            f"I don't keep professors' details myself. SUTD's site has them{about}:\n{url}\n\n"
+            "Open a person's page for their office, then send me the room code and I'll show you "
+            "where it is."
+        )
+
+    def _person(self, person: Professor) -> Reply:
+        lines = ["Sample data: this person is invented.\n"] if person.is_sample else []
+        lines += [person.name, f"{person.title}, {', '.join(person.pillars)}"]
+        # 1.402.02 is in area 1.402, on level 4 of building 1.
+        code = re.match(r"(\d{1,2})\.(\d)\d\d", person.office or "")
+        where = f" (Building {code[1]}, Level {code[2]})" if code else ""
+        lines.append(f"Office: {person.office or 'not listed'}{where}")
+        if person.email:
+            lines.append(f"Email: {person.email}")
+        if not person.is_sample:
+            checked = date.fromisoformat(person.checked_on)
+            lines.append(f"\nFrom SUTD's site on {checked.day} {checked:%b %Y}:\n{person.source}")
+        place = self.search.get(person.office) if person.office else None
+        # Professors from several pillars share an area, though the campus data names it after
+        # one of them, so the pin uses only the area's number.
+        area, pin = self.search.get(code[0]) if code and not place else None, None
+        if area:
+            level = f"Building {code[1]}, Level {code[2]}"
+            pin = Pin(f"Office area {code[0]}", level, area.lat, area.lng)
+            lines.append(f"\nThe map pin is for office area {code[0]}, not the exact room.")
+        return Reply("\n".join(lines), place=place, pin=pin)
+
+    # Plain-text answers for the LLM agent's tools.
+
+    def professor_text(self, query: str) -> str:
+        reply = self._find_professor(-1, query)
+        return "\n".join([reply.text, *(c.label for c in reply.choices)])
+
+    def service_text(self, kind: str, query: str) -> str:
+        return self._list_services(self._services.of_kind(kind, query), query)
+
+    def bus_text(self, service: str) -> str:
+        service = service.upper().removeprefix("BUS").strip()
+        if service and not any(service in s.services for s in self._stops):
+            return f"Bus {service} does not stop beside SUTD."
+        return self._bus_times(service).text
+
+    def rain_text(self) -> str:
+        return self._rain_text()
+
+    def remember_place(self, chat_id: int, place: Place) -> None:
+        self._found(chat_id, place)
+
+    def last_place(self, chat_id: int) -> list | None:
+        saved_at, place = self._last.get(chat_id, (0.0, None))
+        return [saved_at, place.code] if place else None
+
+    def set_last_place(self, chat_id: int, saved: list | None) -> None:
+        place = self.search.get(saved[1]) if saved else None
+        self._last.pop(chat_id, None)
+        if place:
+            self._last[chat_id] = (saved[0], place)
+
+    def _found(self, chat_id: int, place: Place) -> Reply:
+        now = self._clock()
+        # Changed in place, because on a server several chats are answered at the same time.
+        for other, saved in list(self._last.items()):
+            if now - saved[0] > MEMORY_SECONDS:
+                self._last.pop(other, None)
+        self._last[chat_id] = (now, place)
+        return Reply(describe(place), place=place)
+
+    def _follow_up_topic(self, message: str) -> str | None:
+        text = plain(message)
+        # "Which ..." / "What ..." or a pronoun: otherwise "building" alone would qualify.
+        if not re.search(r"\b(it|its|that|there|which|what|whats|how|nearest|closest)\b", text):
+            return None
+        if not FOLLOW_UP.match(text):
+            return None
+        return next((name for name, pattern in TOPICS.items() if re.search(pattern, text)), None)
+
+    def _follow_up(self, chat_id: int, topic: str) -> Reply:
+        saved_at, place = self._last.get(chat_id, (0.0, None))
+        if place is None or self._clock() - saved_at > MEMORY_SECONDS:
+            return Reply(
+                "Which place do you mean? Send me its name or room code first.", sure=False
+            )
+        if topic == "floor":
+            return Reply(f"{place.name} is on Level {place.floor} of Building {place.building}.")
+        if topic == "building":
+            return Reply(f"{place.name} is in Building {place.building}.")
+        if topic == "code" and place.has_room_code:
+            return Reply(f"{place.name} is room {place.code}.")
+        if topic == "lift" and place.lift_lobby:
+            return Reply(f"The nearest lift to {place.name} is {place.lift_lobby}.")
+        if topic == "capacity" and place.capacity:
+            return Reply(f"{place.name} holds {place.capacity} people.")
+        return Reply(f"I don't have that detail for {place.name}.")
+
+
+def build_dialog(lta_key: str | None, clock: Callable[[], float] = time.monotonic) -> Dialog:
+    return Dialog(
+        CampusSearch(load_places()),
+        ProfessorSearch(real_professors()),
+        ServiceSearch(load_services()),
+        load_bus_stops(),
+        RainForecast(),
+        BusArrivals(lta_key),
+        clock=clock,
+    )

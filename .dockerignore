@@ -1,0 +1,7 @@
+# Only what the Dockerfile copies. Keys in .env must never end up in an image.
+*
+!pyproject.toml
+!uv.lock
+!src
+!data
+**/__pycache__

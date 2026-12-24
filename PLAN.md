@@ -1,0 +1,208 @@
+# Sam revamp: build plan
+
+**Goal:** a campus assistant that is right or says it isn't sure. The old Sam's
+worst habit is a confident wrong answer (`2.999` returns room 2.509).
+
+**Rule for every stage:** facts come from a data source, such as the campus directory
+or a live bus feed. An LLM may interpret a question, never supply a fact.
+
+| Stage | What gets built | Done when |
+|---|---|---|
+| **1. Lookup bot** (built) | Search over modSUTD data, "did you mean" choices, simple follow-ups, Telegram bot, tests | Sam's known failures pass as tests |
+| **2. Near me and professor search** (built) | Nearest places from a shared Telegram location; professor lookup from SUTD's directory | Both work in Telegram |
+| **3. Services, buses and rain** (built; live bus times need an LTA key) | Verified food and printing records, each with a source and a checked date; live bus times; rain warning | "Where can I print?" gives a sourced answer, and bus replies show when the data was fetched |
+| **4. LLM agent** (built, running on Gemini) | LangGraph agent that calls the features above as tools, for questions the simple search can't resolve | It beats stage 1 on a ~100-question test set, with no new confident wrong answers |
+| **5. Deployment** (in progress) | Azure Container Apps, FastAPI, Docker, webhook, automatic release and rollback, usage caps | It runs with your laptop off |
+| **6. My timetable** | Import classes, `/next`, reminders with the room's location, `/delete` | Reminders arrive on time, and `/delete` removes everything stored about you |
+| **7. Pilot** | 5-10 testers, tracing, failures turned into tests | You can explain any bad answer from its trace |
+| **8. MLOps** | Train a small router (TF-IDF, then your Transformer), compare it with the LLM router, track in MLflow | The choice is backed by accuracy, latency and cost |
+| **9. A/B test** | One controlled comparison, on the released bot | Results reported with sample size |
+
+## Feature details
+
+### Near me (stage 2)
+
+- You share a location in Telegram and pick a type of place. Sam lists the closest.
+- Uses the coordinates already in the directory, so it needs no new data.
+- Distances are straight lines, not walking routes, and the reply says so. Twelve
+  places have only approximate coordinates and are marked.
+- A GPS location doesn't reliably give the floor, so the reply always states it.
+- The location is used for that one reply and not stored.
+
+### Professor search (stage 2)
+
+- `scripts/fetch_professors.py` collected 185 people on 24 Dec 2026; 82 list an office.
+  Three who have left SUTD were skipped.
+- **Permission is still open.** SUTD's website terms ask for written permission before its
+  content is republished. The records stay out of git; delete `data/professors.json` and Sam
+  goes back to linking to SUTD's pages. Decide this before other people use the bot.
+- An office such as 1.402.02 has no position of its own, so the pin is for area 1.402 when
+  the campus data has it (68 of the 82).
+
+- Search by full or partial name, or by pillar (ASD, EPD, ESD, ISTD, DAI). If several
+  people match, or the name is misspelt, Sam asks which one.
+- One record per person; this is a sample one, used in tests:
+
+  ```json
+  {
+    "name": "Ada Sample",
+    "title": "Associate Professor",
+    "pillars": ["ISTD"],
+    "email": "ada.sample@example.com",
+    "office": "SAMPLE-01",
+    "source": "placeholder",
+    "checked_on": null
+  }
+  ```
+
+- The sample people are invented, and never mixed with real ones.
+- Every reply from a placeholder record starts with "Sample data".
+- Real records need a source and a checked date, and every reply shows both.
+
+### Leaving campus (stage 3)
+
+- Bus times from LTA DataMall, which needs a free account key. The key goes in
+  `.env`, like the bot token.
+- Rain warning from the data.gov.sg 2-hour forecast. Check its current access terms
+  first.
+- The forecast has no SUTD area, so Sam uses Tampines, the closest one, and says so.
+- Covers the four stops beside SUTD. Without a key, Sam lists the stops and services.
+- If a feed is down or old, Sam says so instead of guessing.
+- Each answer says where the bus is heading, because the same service stops on both
+  sides of the road.
+- **Still to do:** check a reply while buses are running. The LTA key was accepted at
+  3 am on 23 Dec 2026, when there were none.
+
+### Food and printing (stage 3)
+
+- Records live in `data/services.json`, each with a source link and a checked date.
+- Food outlets come from SUTD's website. Nobody has checked them in person yet.
+- The library printing record is marked unconfirmed: its page blocked our request, so
+  the details come from a search result. Check it with the library.
+
+### My timetable (stage 6)
+
+- You save the schedule page from SUTD's portal and send the file to Sam, as
+  [sutd-timetable](https://github.com/OpenSUTD/sutd-timetable) does. Its code is public
+  domain, so we can adapt its reader. Each detail sits in a named field on the page, which is
+  more reliable than plain text. It was last changed in 2020, so check a real page first.
+- Backup if saving the page doesn't work: paste the text of My Weekly Schedule (List View).
+  [SUTDCalendarConverter](https://github.com/Itsskiip/SUTDCalendarConverter) shows it can be
+  done, but it is GPL-3.0, so write our own reader.
+- Sam never asks for an SUTD password, keeps only the classes from what you send, and
+  doesn't send it to the LLM.
+- Idea for later, also from sutd-timetable: classmates share a class number, so once one
+  person agrees to share theirs, others could pick their class instead of sending a file.
+- modSUTD can't fill timetables in: only 47 of its 399 courses have schedules.
+- Comes after deployment because reminders need the bot running all the time.
+- Stores personal data, so it needs a short privacy notice before import, `/delete`,
+  and automatic removal at the end of term.
+
+### LLM agent (stage 4)
+
+- The simple search answers first. The agent only gets questions it isn't sure about.
+- `agent <-> tools`, then `check`. The check rejects any number, link or place name that
+  no tool returned, sends the answer back once, then falls back to the simple reply.
+  It can't catch every mistake, such as pairing a real room with the wrong purpose.
+- `LLM_MODEL` in `.env` picks the provider, so models can be compared on the same test.
+- Caps: 5 rounds of tools a question, 30 questions a day per chat, 200 a day in total.
+- The LLM provider sees the question and up to three recent exchanges in that chat. It
+  never sees a shared location. Tell users this before the pilot.
+- `evals/questions.json` has 100 questions. Before the agent, the simple search got 60
+  right, was unsure on 38 and wrong on 2; both wrong ones asked what was near a room.
+- **Results, 23 Dec 2026**, `gemini-3.5-flash-lite` on the free tier:
+
+  | | Correct | Unsure | Wrong |
+  |---|---|---|---|
+  | Simple search only | 60 | 40 | 0 |
+  | With Gemini, first run (regraded, approximate) | 82 | 17 | 1 |
+  | With Gemini, after the first fixes | 97 | 0 | 3 |
+  | With Gemini, after the second fixes | 98 | 1 | 1 |
+
+  The fixes were made after reading earlier failures, so 98 is optimistic. A fairer score
+  is 20 of 25 on `evals/holdout.json`, questions written before the second fixes were
+  tested (simple search: 8 of 25). Two of the other five were a rate limit and a network
+  failure. One fix came from that set, so it is now used up too: get new questions from
+  testers. Answers also vary between runs.
+- **Not met yet:** "no new confident wrong answers". The last run suggested the Tissue
+  Culture Room, a lab room filed under Meeting Room, for a discussion.
+- The fact check compares numbers, not pairs. It let through "2.302, Building 3" because
+  a 3 appeared elsewhere in the tool result.
+- "Closest" compares map positions only, so it can suggest a room on another floor.
+- The free tier allows 15 requests a minute, about 5 to 7 questions, and Google sometimes returned 503.
+  Sam then falls back to the simple reply. The median LLM reply took about 4 seconds.
+- One slow LLM reply holds up the next user when Sam runs on a laptop. The web server
+  answers several chats at once, so there it doesn't.
+
+### Deployment (stage 5)
+
+```
+Telegram -> Azure Container Apps (FastAPI + Sam in a Docker image) -> Gemini, LTA, NEA
+                  |
+                  +-> Azure Table Storage: recent chat, daily limits, updates already handled
+```
+
+- [x] Sam runs as a web server, tested against Microsoft's table emulator and a simulated Telegram
+- [x] Docker image (438 MB) and the Azure setup in `infra/main.bicep`, checked but not yet released
+- [x] Code on GitHub, private until SUTD replies about its content
+- [ ] First release with a separate test bot; spending alerts at US$5 and US$20
+- [ ] Time real wake-ups, and check that Container Apps costs US$0
+- [ ] Automatic test, release and rollback from GitHub
+- [ ] Move @sam_version2_bot over and stop the laptop copy
+
+Size and cost:
+
+- Region: Malaysia West. This subscription allows only India South Central, Korea Central,
+  Malaysia West, Japan East and Indonesia Central. Japan East is the fallback.
+- Half a processor and 1 GB, at most one copy. The free monthly allowance is then about 100
+  hours awake. Beyond it, an hour costs about 6.5 US cents from the US$100 yearly credit.
+- Sam sleeps 2 minutes after the last message (`cooldownPeriod`; Azure's default is 5).
+- On a laptop at this size, Sam wakes in about 4.5 seconds. The first question that needs the
+  LLM takes about 10 seconds more, because its libraries load only then. Azure isn't timed yet.
+- Azure for Students can't be renewed after graduation, so Sam moves to another host first.
+  Only `store.py` and `infra/` are specific to Azure.
+
+Decisions:
+
+- Only requests carrying Telegram's secret header are handled.
+- An update is marked as handled before Sam answers it. If Sam crashes halfway that
+  message goes unanswered, which is better than answering it twice.
+- Several chats are answered at once, but one message at a time within a chat.
+- Table Storage rather than Cosmos DB, because it is billed per use with no monthly fee. It
+  can't delete old rows by itself, so Sam does when it wakes and every 10 minutes while awake.
+- A chat's last three exchanges are ignored after 10 minutes, but the row stays in the table
+  until Sam is next awake. Shared locations are never saved.
+- If the table is down, Sam still answers but doesn't use the LLM, as it can't check limits.
+- The professor records aren't in git, so an image built by GitHub links to SUTD's pages
+  unless the build collects them. Decide when setting up the release.
+### Agent tools (stage 4)
+
+| Tool | Answers | Available from |
+|---|---|---|
+| `search_places` | Where is it, and what fits my needs? | Stage 1 data |
+| `find_nearby` | What's close to this room? | Stage 2 |
+| `find_professor` | Where is their office? | Stage 2 |
+| `find_services` | Where can I eat or print? | Stage 3 |
+| `get_bus_times`, `get_rain_forecast` | Should I leave now? | Stage 3 |
+| `get_next_class` | Where do I go next? | Added in stage 6 |
+
+All tools only read data. `get_next_class` can only see the timetable of the person
+asking; the program sets whose it is, not the LLM.
+
+## Not planned
+
+- **Free-room finder.** With so few schedules available, Sam would often call an
+  occupied room free.
+- **Anything that needs an SUTD login.**
+
+## Decisions
+
+- **Search first, LLM second.** Exact lookups stay free, instant and testable, and
+  still work when an LLM quota runs out.
+- **JSON files for campus data.** The places fit in memory. Azure's table holds only what
+  changes: recent chat and limits now, timetables in stage 6.
+- **Azure Container Apps.** Sam is idle most of the day and costs nothing while asleep. Azure
+  for Students needs no payment card, which AWS does once its free plan ends. On a laptop Sam
+  still uses long polling, which needs no public URL.
+- **FastAPI, not Kubernetes.** Container Apps needs a web server in the image. It also starts
+  and stops Sam, which is the part of Kubernetes Sam would use.

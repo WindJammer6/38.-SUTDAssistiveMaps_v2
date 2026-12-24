@@ -1,0 +1,40 @@
+{
+  "source": "https://www.sutd.edu.sg/contact-us/directions-to-sutd/",
+  "names_and_headings_source": "https://data.busrouter.sg/v1/ (stops.min.json, services.min.json)",
+  "positions_source": "LTA DataMall, BusStops",
+  "checked_on": "2026-12-23",
+  "stops": [
+    {
+      "code": "96449",
+      "name": "SUTD",
+      "road": "Somapah Rd",
+      "lat": 1.339802,
+      "lng": 103.963882,
+      "services": {"20": "Expo, then Tampines"}
+    },
+    {
+      "code": "96441",
+      "name": "Opp SUTD",
+      "road": "Somapah Rd",
+      "lat": 1.339543,
+      "lng": 103.962907,
+      "services": {"20": "Simei, then Tampines"}
+    },
+    {
+      "code": "96049",
+      "name": "Upp Changi Stn/SUTD",
+      "road": "Upp Changi Rd East",
+      "lat": 1.340874,
+      "lng": 103.961433,
+      "services": {"2": "Kampong Bahru", "5": "Simei, then Bukit Merah", "24": "Expo, then Ang Mo Kio"}
+    },
+    {
+      "code": "96041",
+      "name": "Upp Changi Stn/Opp SUTD",
+      "road": "Upp Changi Rd East",
+      "lat": 1.341533,
+      "lng": 103.961219,
+      "services": {"2": "Changi Village", "5": "Pasir Ris", "24": "Changi Airport, then Ang Mo Kio"}
+    }
+  ]
+}

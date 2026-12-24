@@ -1,0 +1,92 @@
+[
+  {
+    "kind": "food",
+    "name": "SUTD Canteen",
+    "location": "Building 2, Level 2 (#02-201)",
+    "lat": 1.341094,
+    "lng": 103.962913,
+    "about": "9 stalls, including chicken rice, vegetarian, noodles, mixed rice, coffee and fruit, and a Muslim food stall (Wish Padang)",
+    "hours": "Mon-Fri 7:30am-7pm, Sat 8am-2pm",
+    "keywords": ["drink", "japanese", "western", "halal"],
+    "source": "https://www.sutd.edu.sg/campus-life/fnb-and-services",
+    "checked_on": "2026-12-23",
+    "confirmed": true
+  },
+  {
+    "kind": "food",
+    "name": "Wok Paradise Food Court",
+    "location": "Building 2, Level 1 (#01-206), near the Auditorium",
+    "lat": 1.341211,
+    "lng": 103.962999,
+    "about": "noodles and dumplings, wok stir-fry, Korean hotplate",
+    "hours": null,
+    "keywords": ["chinese"],
+    "source": "https://www.sutd.edu.sg/campus-life/fnb-and-services",
+    "checked_on": "2026-12-23",
+    "confirmed": true
+  },
+  {
+    "kind": "food",
+    "name": "Gomgom",
+    "location": "Building 2, Level 1 (#01-202A), facing Lobby F",
+    "lat": 1.340731,
+    "lng": 103.96255,
+    "about": "sandwiches and subs; SUTD lists it as a halal option",
+    "hours": null,
+    "keywords": ["sandwich", "sub"],
+    "source": "https://www.sutd.edu.sg/campus-life/fnb-and-services",
+    "checked_on": "2026-12-23",
+    "confirmed": true
+  },
+  {
+    "kind": "food",
+    "name": "Luckin Coffee",
+    "location": "Building 2, Level 1 (#01-202), beside Gomgom",
+    "lat": 1.340731,
+    "lng": 103.96255,
+    "approximate": true,
+    "about": "coffee and drinks",
+    "hours": null,
+    "keywords": ["cafe", "latte"],
+    "source": "https://www.sutd.edu.sg/campus-life/fnb-and-services",
+    "checked_on": "2026-12-23",
+    "confirmed": true
+  },
+  {
+    "kind": "food",
+    "name": "Hafu",
+    "location": "Building 2, Level 1 (#01-203), facing the MRT entrance",
+    "lat": 1.340793,
+    "lng": 103.962179,
+    "about": "mala, claypot and rice bowls",
+    "hours": null,
+    "keywords": ["cafe", "chinese", "spicy"],
+    "source": "https://www.sutd.edu.sg/campus-life/fnb-and-services",
+    "checked_on": "2026-12-23",
+    "confirmed": true
+  },
+  {
+    "kind": "food",
+    "name": "Cayenne's by Daa.Gengs",
+    "location": "Building 2, Level 1 (#01-204), beside the MRT entrance",
+    "lat": 1.340894,
+    "lng": 103.961965,
+    "about": "Western and Asian fusion, build-your-own salads; Muslim-owned",
+    "hours": null,
+    "keywords": ["salad", "dessert", "kueh", "halal"],
+    "source": "https://www.sutd.edu.sg/campus-life/fnb-and-services",
+    "checked_on": "2026-12-23",
+    "confirmed": true
+  },
+  {
+    "kind": "printing",
+    "name": "Library",
+    "location": "Building 1",
+    "about": "printing and photocopying",
+    "hours": null,
+    "keywords": [],
+    "source": "https://mylibrary.sutd.edu.sg/self-help/faq",
+    "checked_on": "2026-12-23",
+    "confirmed": false
+  }
+]

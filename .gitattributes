@@ -1,0 +1,2 @@
+# The same line endings on Windows, GitHub and in the Docker image.
+* text=auto eol=lf

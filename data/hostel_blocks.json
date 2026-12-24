@@ -1,0 +1,52 @@
+[
+  {
+    "code": "Hostel Block 55",
+    "name": "Hostel Block 55",
+    "building": "55",
+    "floor": 1,
+    "type": "Hostel",
+    "altNames": ["Hostel", "Dorm", "Block 55", "Hostel 55"],
+    "lat": 1.342288,
+    "lng": 103.964469
+  },
+  {
+    "code": "Hostel Block 57",
+    "name": "Hostel Block 57",
+    "building": "57",
+    "floor": 1,
+    "type": "Hostel",
+    "altNames": ["Hostel", "Dorm", "Block 57", "Hostel 57"],
+    "lat": 1.34207,
+    "lng": 103.964269
+  },
+  {
+    "code": "Hostel Block 59",
+    "name": "Hostel Block 59",
+    "building": "59",
+    "floor": 1,
+    "type": "Hostel",
+    "altNames": ["Hostel", "Dorm", "Block 59", "Hostel 59"],
+    "lat": 1.34189,
+    "lng": 103.963945
+  },
+  {
+    "code": "Housing Block 51",
+    "name": "Housing Block 51",
+    "building": "51",
+    "floor": 1,
+    "type": "Hostel",
+    "altNames": ["Hostel", "Dorm", "Block 51", "Hostel 51", "Hostel Block 51", "Shared Apartments", "Staff Housing"],
+    "lat": 1.342248,
+    "lng": 103.963515
+  },
+  {
+    "code": "Housing Block 53",
+    "name": "Housing Block 53",
+    "building": "53",
+    "floor": 1,
+    "type": "Hostel",
+    "altNames": ["Hostel", "Dorm", "Block 53", "Hostel 53", "Hostel Block 53", "Shared Apartments", "Staff Housing"],
+    "lat": 1.342877,
+    "lng": 103.964116
+  }
+]

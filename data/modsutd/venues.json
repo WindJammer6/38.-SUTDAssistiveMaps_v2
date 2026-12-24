@@ -1,0 +1,4567 @@
+[
+  {
+    "code": "1.102",
+    "name": "Lecture Theatre 1 (Albert Hong)",
+    "building": "1",
+    "floor": 1,
+    "type": "Lecture Theatre",
+    "mapName": "Albert Hong Lecture Theatre 1 (LT 1) - 1.102",
+    "lat": 1.340284,
+    "lng": 103.962149,
+    "osmLevel": 0,
+    "osmKeys": [
+      "1.102"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 1",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.203",
+    "name": "Lecture Theatre 2",
+    "building": "1",
+    "floor": 2,
+    "type": "Lecture Theatre",
+    "mapName": "Lecture Theatre 2 Lv 2 - 1.203 (LT2)",
+    "lat": 1.340263,
+    "lng": 103.962432,
+    "osmLevel": 1,
+    "osmKeys": [
+      "1.203"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 2",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.302",
+    "name": "Engineering Product and Development (EPD) office",
+    "building": "1",
+    "floor": 3,
+    "type": "Facility",
+    "mapName": "Engineering Product and Development - 1.302",
+    "lat": 1.340036,
+    "lng": 103.962769,
+    "osmLevel": 2,
+    "osmKeys": [
+      "1.302"
+    ],
+    "liftLobby": "Lift Lobby A",
+    "landmarks": [
+      "Building 1, Level 3",
+      "Lift Lobby A"
+    ]
+  },
+  {
+    "code": "1.304",
+    "name": "Graduate Studies Cluster 1",
+    "building": "1",
+    "floor": 3,
+    "type": "Facility",
+    "mapName": "Graduate Studies Cluster 1 - 1.304",
+    "lat": 1.34,
+    "lng": 103.962111,
+    "osmLevel": 2,
+    "osmKeys": [
+      "1.304"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 3",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.308",
+    "name": "Think Tank 1",
+    "building": "1",
+    "floor": 3,
+    "type": "Think Tank",
+    "mapName": "Think Tank 1 - 1.308",
+    "lat": 1.340068,
+    "lng": 103.962269,
+    "osmLevel": 2,
+    "osmKeys": [
+      "1.308"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 3",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.309",
+    "name": "Think Tank 2 (Wee Hur)",
+    "building": "1",
+    "floor": 3,
+    "type": "Think Tank",
+    "mapName": "Think Tank 2.3 - 1.309/1.310",
+    "lat": 1.340093,
+    "lng": 103.962154,
+    "osmLevel": 2,
+    "osmKeys": [
+      "1.309"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 3",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.310",
+    "name": "Think Tank 3",
+    "building": "1",
+    "floor": 3,
+    "type": "Think Tank",
+    "mapName": "Think Tank 2.3 - 1.309/1.310",
+    "lat": 1.340095,
+    "lng": 103.962034,
+    "osmLevel": 2,
+    "osmKeys": [
+      "1.310"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 3",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.312",
+    "name": "Think Tank 4",
+    "building": "1",
+    "floor": 3,
+    "type": "Think Tank",
+    "mapName": "Think Tank 4 & Think Tank 5 - 1.312 & 1.313",
+    "lat": 1.340185,
+    "lng": 103.961911,
+    "osmLevel": 2,
+    "osmKeys": [
+      "1.312"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 3",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.313",
+    "name": "Think Tank 5",
+    "building": "1",
+    "floor": 3,
+    "type": "Think Tank",
+    "lat": 1.340263,
+    "lng": 103.961897,
+    "osmLevel": 2,
+    "osmKeys": [
+      "1.313"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 3",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.314",
+    "name": "Cohort Classroom 1",
+    "building": "1",
+    "floor": 3,
+    "type": "Cohort Classroom",
+    "capacity": 50,
+    "facilities": [
+      "Round Tables",
+      "Multiple Whiteboards",
+      "Projector",
+      "Air Conditioning"
+    ],
+    "panoScenes": [
+      {
+        "scene": "cohort_classroom",
+        "title": "Cohort Classroom"
+      }
+    ],
+    "mapName": "Cohort Classroom 1 - 1.314",
+    "lat": 1.340368,
+    "lng": 103.961873,
+    "osmLevel": 2,
+    "osmKeys": [
+      "1.314"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 3",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.315",
+    "name": "Cohort Classroom 2",
+    "building": "1",
+    "floor": 3,
+    "type": "Cohort Classroom",
+    "mapName": "Cohort Classroom 2 - 1.315",
+    "capacity": 50,
+    "facilities": [
+      "Round Tables",
+      "Multiple Whiteboards",
+      "Projector",
+      "Air Conditioning"
+    ],
+    "panoScenes": [
+      {
+        "scene": "cohort_classroom",
+        "title": "Cohort Classroom"
+      }
+    ],
+    "lat": 1.340385,
+    "lng": 103.962017,
+    "osmLevel": 2,
+    "osmKeys": [
+      "1.315"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 3",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.318",
+    "name": "Lecture Theatre 2",
+    "building": "1",
+    "floor": 3,
+    "type": "Lecture Theatre",
+    "mapName": "Lecture Theatre 2 Lv 3 - 1.318 (LT2)",
+    "lat": 1.340305,
+    "lng": 103.962411,
+    "osmLevel": 2,
+    "osmKeys": [
+      "1.318"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 3",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.401",
+    "name": "42SG",
+    "building": "1",
+    "floor": 4,
+    "type": "Facility",
+    "mapName": "SUTD 42 - 1.401",
+    "lat": 1.340356,
+    "lng": 103.962813,
+    "osmLevel": 3,
+    "osmKeys": [
+      "1.401"
+    ],
+    "liftLobby": "Lift Lobby A",
+    "landmarks": [
+      "Building 1, Level 4",
+      "Lift Lobby A"
+    ]
+  },
+  {
+    "code": "1.402",
+    "name": "Humanities, Arts and Social Sciences (HASS) office",
+    "building": "1",
+    "floor": 4,
+    "type": "Facility",
+    "mapName": "Humanities Arts and Social Sciences / Science, Mathematics and Technology - 1.402",
+    "lat": 1.340033,
+    "lng": 103.962791,
+    "osmLevel": 3,
+    "osmKeys": [
+      "1.402"
+    ],
+    "liftLobby": "Lift Lobby A",
+    "landmarks": [
+      "Building 1, Level 4",
+      "Lift Lobby A"
+    ]
+  },
+  {
+    "code": "1.404",
+    "name": "Sparks A / Sparks B / Staff Lounge",
+    "building": "1",
+    "floor": 4,
+    "type": "Facility",
+    "lat": 1.340008,
+    "lng": 103.962112,
+    "osmLevel": 3,
+    "osmKeys": [
+      "1.404B"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 4",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.407",
+    "name": "Capstone Conference Room 1",
+    "building": "1",
+    "floor": 4,
+    "type": "Cohort Classroom",
+    "lat": 1.340075,
+    "lng": 103.962294,
+    "osmLevel": 3,
+    "osmKeys": [
+      "1.407"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 4",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.408",
+    "name": "Think Tank 6",
+    "building": "1",
+    "floor": 4,
+    "type": "Think Tank",
+    "mapName": "Think Tank 6 - 1.408",
+    "lat": 1.340081,
+    "lng": 103.962229,
+    "osmLevel": 3,
+    "osmKeys": [
+      "1.408"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 4",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.409",
+    "name": "Think Tank 7",
+    "building": "1",
+    "floor": 4,
+    "type": "Think Tank",
+    "mapName": "Think Tank 7 & Think Tank 8 - 1.409 & 1.410",
+    "lat": 1.340106,
+    "lng": 103.962109,
+    "osmLevel": 3,
+    "osmKeys": [
+      "1.409"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 4",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.410",
+    "name": "Think Tank 8",
+    "building": "1",
+    "floor": 4,
+    "type": "Think Tank",
+    "mapName": "Think Tank 7 & Think Tank 8 - 1.409 & 1.410",
+    "lat": 1.340094,
+    "lng": 103.962004,
+    "osmLevel": 3,
+    "osmKeys": [
+      "1.410"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 4",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.410A",
+    "name": "Capstone 11",
+    "building": "1",
+    "floor": 4,
+    "type": "Cohort Classroom",
+    "lat": 1.340121,
+    "lng": 103.961948,
+    "osmLevel": 3,
+    "osmKeys": [
+      "1.410A"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 4",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.411",
+    "name": "Capstone 1",
+    "building": "1",
+    "floor": 4,
+    "type": "Cohort Classroom",
+    "mapName": "Capstone 1 - 1.411",
+    "lat": 1.340206,
+    "lng": 103.961903,
+    "osmLevel": 3,
+    "osmKeys": [
+      "1.411"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 4",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.412",
+    "name": "Capstone 2",
+    "building": "1",
+    "floor": 4,
+    "type": "Cohort Classroom",
+    "panoScenes": [
+      {
+        "scene": "cohort_classroom",
+        "title": "Cohort Classroom"
+      }
+    ],
+    "mapName": "Capstone 2 - 1.412",
+    "lat": 1.340262,
+    "lng": 103.961908,
+    "osmLevel": 3,
+    "osmKeys": [
+      "1.412"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 4",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.413",
+    "name": "Cohort Classroom 3",
+    "building": "1",
+    "floor": 4,
+    "type": "Cohort Classroom",
+    "mapName": "Cohort Classroom 3 - 1.413",
+    "capacity": 50,
+    "facilities": [
+      "Round Tables",
+      "Multiple Whiteboards",
+      "Projector",
+      "Air Conditioning"
+    ],
+    "panoScenes": [
+      {
+        "scene": "cohort_classroom",
+        "title": "Cohort Classroom"
+      }
+    ],
+    "lat": 1.340402,
+    "lng": 103.961851,
+    "osmLevel": 3,
+    "osmKeys": [
+      "1.413"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 4",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.414",
+    "name": "Cohort Classroom 4",
+    "building": "1",
+    "floor": 4,
+    "type": "Cohort Classroom",
+    "mapName": "Cohort Classroom 4 - 1.414",
+    "capacity": 50,
+    "facilities": [
+      "Round Tables",
+      "Multiple Whiteboards",
+      "Projector",
+      "Air Conditioning"
+    ],
+    "panoScenes": [
+      {
+        "scene": "cohort_classroom",
+        "title": "Cohort Classroom"
+      }
+    ],
+    "lat": 1.340434,
+    "lng": 103.962014,
+    "osmLevel": 3,
+    "osmKeys": [
+      "1.414"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 4",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.415",
+    "name": "Think Tank 9",
+    "building": "1",
+    "floor": 4,
+    "type": "Think Tank",
+    "mapName": "Think Tank 9 & Think Tank 10 - 1.415 & 1.416",
+    "lat": 1.340331,
+    "lng": 103.962382,
+    "osmLevel": 3,
+    "osmKeys": [
+      "1.415"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 4",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.416",
+    "name": "Think Tank 10",
+    "building": "1",
+    "floor": 4,
+    "type": "Think Tank",
+    "lat": 1.34033,
+    "lng": 103.962446,
+    "osmLevel": 3,
+    "osmKeys": [
+      "1.416"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 4",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.502",
+    "name": "Information Systems Technology and Design (ISTD) office",
+    "building": "1",
+    "floor": 5,
+    "type": "Facility",
+    "mapName": "Information System Technology and Design - 1.502",
+    "lat": 1.340065,
+    "lng": 103.962726,
+    "osmLevel": 4,
+    "osmKeys": [
+      "1.502"
+    ],
+    "liftLobby": "Lift Lobby A",
+    "landmarks": [
+      "Building 1, Level 5",
+      "Lift Lobby A"
+    ]
+  },
+  {
+    "code": "1.503",
+    "name": "Think Tank 11",
+    "building": "1",
+    "floor": 5,
+    "type": "Think Tank",
+    "mapName": "Sing Lun Think Tank/Think Tank 11 - 1.503 & 1.506",
+    "lat": 1.340249,
+    "lng": 103.962461,
+    "osmLevel": 4,
+    "osmKeys": [
+      "1.503"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 5",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.504",
+    "name": "iDer Studio",
+    "building": "1",
+    "floor": 5,
+    "type": "Studio",
+    "mapName": "IDer Studio - 1.504",
+    "lat": 1.340251,
+    "lng": 103.962376,
+    "osmLevel": 4,
+    "osmKeys": [
+      "1.504"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 5",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.505",
+    "name": "Pi lab",
+    "building": "1",
+    "floor": 5,
+    "type": "Lab",
+    "mapName": "Pi Lab - 1.505",
+    "lat": 1.34032,
+    "lng": 103.962406,
+    "osmLevel": 4,
+    "osmKeys": [
+      "1.505"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 5",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.506",
+    "name": "Think Tank 12 (Sing Lun)",
+    "building": "1",
+    "floor": 5,
+    "type": "Think Tank",
+    "lat": 1.340169,
+    "lng": 103.962407,
+    "osmLevel": 4,
+    "osmKeys": [
+      "1.506"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 5",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.507",
+    "name": "Executive Conference Room",
+    "building": "1",
+    "floor": 5,
+    "type": "Meeting Room",
+    "mapName": "Executive Conference Room - 1.507",
+    "lat": 1.340075,
+    "lng": 103.962278,
+    "osmLevel": 4,
+    "osmKeys": [
+      "1.507"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 5",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.508",
+    "name": "Think Tank 13 (Yangzheng Foundation)",
+    "building": "1",
+    "floor": 5,
+    "type": "Think Tank",
+    "mapName": "YangZheng Foundation Think Tank/Think Tank 13 - 1.508",
+    "lat": 1.340101,
+    "lng": 103.96223,
+    "osmLevel": 4,
+    "osmKeys": [
+      "1.508"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 5",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.509",
+    "name": "Think Tank 14",
+    "building": "1",
+    "floor": 5,
+    "type": "Think Tank",
+    "lat": 1.340107,
+    "lng": 103.962112,
+    "osmLevel": 4,
+    "osmKeys": [
+      "1.509"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 5",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.510",
+    "name": "Think Tank 15",
+    "building": "1",
+    "floor": 5,
+    "type": "Think Tank",
+    "mapName": "1.510",
+    "lat": 1.340108,
+    "lng": 103.962016,
+    "osmLevel": 4,
+    "osmKeys": [
+      "1.510"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 5",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.510A",
+    "name": "førm axioms",
+    "building": "1",
+    "floor": 5,
+    "type": "Facility",
+    "lat": 1.340113,
+    "lng": 103.961939,
+    "osmLevel": 4,
+    "osmKeys": [
+      "1.510A"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 5",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.511",
+    "name": "Capstone 3",
+    "building": "1",
+    "floor": 5,
+    "type": "Cohort Classroom",
+    "mapName": "Capstone 3 - 1.511",
+    "lat": 1.340199,
+    "lng": 103.961922,
+    "osmLevel": 4,
+    "osmKeys": [
+      "1.511"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 5",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.512",
+    "name": "Capstone 4",
+    "building": "1",
+    "floor": 5,
+    "type": "Cohort Classroom",
+    "panoScenes": [
+      {
+        "scene": "cohort_classroom",
+        "title": "Cohort Classroom"
+      }
+    ],
+    "mapName": "Capstone 4 - 1.512",
+    "lat": 1.34026,
+    "lng": 103.961901,
+    "osmLevel": 4,
+    "osmKeys": [
+      "1.512"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 5",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.513",
+    "name": "Cohort Classroom 5",
+    "building": "1",
+    "floor": 5,
+    "type": "Cohort Classroom",
+    "mapName": "Cohort Classroom 5 - 1.513",
+    "capacity": 50,
+    "facilities": [
+      "Round Tables",
+      "Multiple Whiteboards",
+      "Projector",
+      "Air Conditioning"
+    ],
+    "panoScenes": [
+      {
+        "scene": "cohort_classroom",
+        "title": "Cohort Classroom"
+      }
+    ],
+    "lat": 1.340401,
+    "lng": 103.961854,
+    "osmLevel": 4,
+    "osmKeys": [
+      "1.513"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 5",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.514",
+    "name": "Cohort Classroom 6",
+    "building": "1",
+    "floor": 5,
+    "type": "Cohort Classroom",
+    "mapName": "Cohort Classroom 6 - 1.514",
+    "capacity": 50,
+    "facilities": [
+      "Round Tables",
+      "Multiple Whiteboards",
+      "Projector",
+      "Air Conditioning"
+    ],
+    "panoScenes": [
+      {
+        "scene": "cohort_classroom",
+        "title": "Cohort Classroom"
+      }
+    ],
+    "lat": 1.340421,
+    "lng": 103.962017,
+    "osmLevel": 4,
+    "osmKeys": [
+      "1.514"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 5",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.517",
+    "name": "Wellbeing Services",
+    "building": "1",
+    "floor": 5,
+    "type": "Facility",
+    "mapName": "Wellbeing Services - 1.517",
+    "lat": 1.34042,
+    "lng": 103.962491,
+    "osmLevel": 4,
+    "osmKeys": [
+      "1.517"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 5",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.518",
+    "name": "Group Room",
+    "building": "1",
+    "floor": 5,
+    "type": "Meeting Room",
+    "mapName": "Group Room - 1.518",
+    "lat": 1.340475,
+    "lng": 103.962546,
+    "osmLevel": 4,
+    "osmKeys": [
+      "1.518"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 5",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.519",
+    "name": "Photo and Video Lab",
+    "building": "1",
+    "floor": 5,
+    "type": "Lab",
+    "mapName": "Photo and Video Lab - 1.519",
+    "lat": 1.340455,
+    "lng": 103.962643,
+    "osmLevel": 4,
+    "osmKeys": [
+      "1.519"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 5",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.521",
+    "name": "Studio 1",
+    "building": "1",
+    "floor": 5,
+    "type": "Studio",
+    "mapName": "Studio 1 - 1.521",
+    "lat": 1.340398,
+    "lng": 103.962888,
+    "osmLevel": 4,
+    "osmKeys": [
+      "1.521"
+    ],
+    "liftLobby": "Lift Lobby A",
+    "landmarks": [
+      "Building 1, Level 5",
+      "Lift Lobby A"
+    ]
+  },
+  {
+    "code": "1.602",
+    "name": "Architecture and Sustainable Design (ASD) office",
+    "building": "1",
+    "floor": 6,
+    "type": "Facility",
+    "mapName": "Architecture and Sustainable Design - 1.602",
+    "lat": 1.340053,
+    "lng": 103.962755,
+    "osmLevel": 5,
+    "osmKeys": [
+      "1.602"
+    ],
+    "liftLobby": "Lift Lobby A",
+    "landmarks": [
+      "Building 1, Level 6",
+      "Lift Lobby A"
+    ]
+  },
+  {
+    "code": "1.603",
+    "name": "Think Tank 27",
+    "building": "1",
+    "floor": 6,
+    "type": "Think Tank",
+    "lat": 1.340087,
+    "lng": 103.96225,
+    "osmLevel": 5,
+    "osmKeys": [
+      "1.603"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 6",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.604",
+    "name": "Think Tank 28",
+    "building": "1",
+    "floor": 6,
+    "type": "Think Tank",
+    "lat": 1.340102,
+    "lng": 103.962122,
+    "osmLevel": 5,
+    "osmKeys": [
+      "1.604"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 6",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.605",
+    "name": "Cyber5G Testbed",
+    "building": "1",
+    "floor": 6,
+    "type": "Lab",
+    "mapName": "Intelligence, Innovation and Interconnection (I3) Lab - 1.605",
+    "lat": 1.340101,
+    "lng": 103.962025,
+    "osmLevel": 5,
+    "osmKeys": [
+      "1.605"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 6",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.605A",
+    "name": "Incubation Room",
+    "building": "1",
+    "floor": 6,
+    "type": "Meeting Room",
+    "altNames": [
+      "Incubation Room / Launch Lab"
+    ],
+    "mapName": "Incubation Room Lv 6 - 1.605A",
+    "lat": 1.340096,
+    "lng": 103.961925,
+    "osmLevel": 5,
+    "osmKeys": [
+      "1.605A"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 6",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.606",
+    "name": "Capstone 5",
+    "building": "1",
+    "floor": 6,
+    "type": "Cohort Classroom",
+    "panoScenes": [
+      {
+        "scene": "cohort_classroom",
+        "title": "Cohort Classroom"
+      }
+    ],
+    "mapName": "Capstone 5 - 1.606",
+    "lat": 1.340206,
+    "lng": 103.961924,
+    "osmLevel": 5,
+    "osmKeys": [
+      "1.606"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 6",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.607",
+    "name": "Capstone 6",
+    "building": "1",
+    "floor": 6,
+    "type": "Cohort Classroom",
+    "mapName": "Capstone 6 - 1.607",
+    "lat": 1.340265,
+    "lng": 103.961901,
+    "osmLevel": 5,
+    "osmKeys": [
+      "1.607"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 6",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.608",
+    "name": "Cohort Classroom 7",
+    "building": "1",
+    "floor": 6,
+    "type": "Cohort Classroom",
+    "mapName": "Cohort Classroom 7 - 1.608",
+    "capacity": 50,
+    "facilities": [
+      "Round Tables",
+      "Multiple Whiteboards",
+      "Projector",
+      "Air Conditioning"
+    ],
+    "panoScenes": [
+      {
+        "scene": "cohort_classroom",
+        "title": "Cohort Classroom"
+      }
+    ],
+    "lat": 1.340386,
+    "lng": 103.961858,
+    "osmLevel": 5,
+    "osmKeys": [
+      "1.608"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 6",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.609",
+    "name": "Cohort Classroom 8",
+    "building": "1",
+    "floor": 6,
+    "type": "Cohort Classroom",
+    "mapName": "Cohort Classroom 8 - 1.609",
+    "capacity": 50,
+    "facilities": [
+      "Round Tables",
+      "Multiple Whiteboards",
+      "Projector",
+      "Air Conditioning"
+    ],
+    "panoScenes": [
+      {
+        "scene": "cohort_classroom",
+        "title": "Cohort Classroom"
+      }
+    ],
+    "lat": 1.340423,
+    "lng": 103.962016,
+    "osmLevel": 5,
+    "osmKeys": [
+      "1.609"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 6",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.610",
+    "name": "Data Analytics Lab",
+    "building": "1",
+    "floor": 6,
+    "type": "Lab",
+    "mapName": "Data Analytics Lab - 1.610",
+    "lat": 1.340346,
+    "lng": 103.962418,
+    "osmLevel": 5,
+    "osmKeys": [
+      "1.610"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 6",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.611",
+    "name": "Computer Lab",
+    "building": "1",
+    "floor": 6,
+    "type": "Lab",
+    "mapName": "Computer Lab - 1.611",
+    "lat": 1.340265,
+    "lng": 103.962406,
+    "osmLevel": 5,
+    "osmKeys": [
+      "1.611"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 6",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.612",
+    "name": "Leet Lab",
+    "building": "1",
+    "floor": 6,
+    "type": "Lab",
+    "mapName": "Leet Lab - 1.612",
+    "lat": 1.340185,
+    "lng": 103.962412,
+    "osmLevel": 5,
+    "osmKeys": [
+      "1.612"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 6",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.614",
+    "name": "SUTD-SMU Collaboration Office",
+    "building": "1",
+    "floor": 6,
+    "type": "Lab",
+    "mapName": "SUTD-SMU Collaboration Office (STEP Room) - 1.614",
+    "lat": 1.340464,
+    "lng": 103.962513,
+    "osmLevel": 5,
+    "osmKeys": [
+      "1.614"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 6",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.615",
+    "name": "Systems Design Studio",
+    "building": "1",
+    "floor": 6,
+    "type": "Studio",
+    "mapName": "System Design Studio - 1.615",
+    "lat": 1.340467,
+    "lng": 103.962602,
+    "osmLevel": 5,
+    "osmKeys": [
+      "1.615"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 6",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.616",
+    "name": "Architect-in-Residence (AiR)",
+    "building": "1",
+    "floor": 6,
+    "type": "Facility",
+    "mapName": "Architect-in Residence (AiR) - 1.616",
+    "lat": 1.34046,
+    "lng": 103.962695,
+    "osmLevel": 5,
+    "osmKeys": [
+      "1.616"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 6",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.617",
+    "name": "Studio 2",
+    "building": "1",
+    "floor": 6,
+    "type": "Studio",
+    "mapName": "Studio 2 - 1.617",
+    "lat": 1.340372,
+    "lng": 103.962874,
+    "osmLevel": 5,
+    "osmKeys": [
+      "1.617"
+    ],
+    "liftLobby": "Lift Lobby A",
+    "landmarks": [
+      "Building 1, Level 6",
+      "Lift Lobby A"
+    ]
+  },
+  {
+    "code": "1.702",
+    "name": "Engineering Systems and Design (ESD) office",
+    "building": "1",
+    "floor": 7,
+    "type": "Facility",
+    "mapName": "Engineering System and Design - 1.702",
+    "lat": 1.34005,
+    "lng": 103.962745,
+    "osmLevel": 6,
+    "osmKeys": [
+      "1.702"
+    ],
+    "liftLobby": "Lift Lobby A",
+    "landmarks": [
+      "Building 1, Level 7",
+      "Lift Lobby A"
+    ]
+  },
+  {
+    "code": "1.703",
+    "name": "Robotics Innovation Laboratory",
+    "building": "1",
+    "floor": 7,
+    "type": "Lab",
+    "altNames": [
+      "Robotics Innovation Lab"
+    ],
+    "mapName": "Robotics Innovation Laboratory - 1.703",
+    "lat": 1.340081,
+    "lng": 103.962254,
+    "osmLevel": 6,
+    "osmKeys": [
+      "1.703"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 7",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.704",
+    "name": "Robotics Innovation Laboratory",
+    "building": "1",
+    "floor": 7,
+    "type": "Lab",
+    "mapName": "Robotics Innovation Laboratory - 1.704",
+    "lat": 1.340109,
+    "lng": 103.962093,
+    "osmLevel": 6,
+    "osmKeys": [
+      "1.704"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 7",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.705",
+    "name": "Incubation Room",
+    "building": "1",
+    "floor": 7,
+    "type": "Meeting Room",
+    "mapName": "Incubation Room Lv 7 - 1.705",
+    "lat": 1.340123,
+    "lng": 103.961965,
+    "osmLevel": 6,
+    "osmKeys": [
+      "1.705"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 7",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.706",
+    "name": "Digital Manufacturing and Design (DManD) Centre",
+    "building": "1",
+    "floor": 7,
+    "type": "Facility",
+    "mapName": "Design Manufacturing and Design (DManD) Centre - 1.706",
+    "lat": 1.340245,
+    "lng": 103.961899,
+    "osmLevel": 6,
+    "osmKeys": [
+      "1.706"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 7",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.707",
+    "name": "Digital Manufacturing and Design (DManD) Research Studio",
+    "building": "1",
+    "floor": 7,
+    "type": "Lab",
+    "mapName": "Design Manufacturing and Design (DManD) Studio - 1.707",
+    "lat": 1.340426,
+    "lng": 103.961948,
+    "osmLevel": 6,
+    "osmKeys": [
+      "1.707"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 7",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.708",
+    "name": "Digital Manufacturing and Design",
+    "building": "1",
+    "floor": 7,
+    "type": "Lab",
+    "mapName": "Digital Manufacturing and Design Centre (DManD) Centre - 1.708",
+    "lat": 1.34018,
+    "lng": 103.962381,
+    "osmLevel": 6,
+    "osmKeys": [
+      "1.708"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 7",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.709",
+    "name": "Graduate Studies Cluster 2",
+    "building": "1",
+    "floor": 7,
+    "type": "Facility",
+    "mapName": "Graduate Studies Cluster 2 - 1.709",
+    "lat": 1.340302,
+    "lng": 103.962373,
+    "osmLevel": 6,
+    "osmKeys": [
+      "1.709"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 7",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.710",
+    "name": "Graduate Studies Cluster 3",
+    "building": "1",
+    "floor": 7,
+    "type": "Facility",
+    "mapName": "Graduate Studies Cluster 3 - 1.710",
+    "lat": 1.340305,
+    "lng": 103.962453,
+    "osmLevel": 6,
+    "osmKeys": [
+      "1.710"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 7",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.712",
+    "name": "ARMS SIX",
+    "building": "1",
+    "floor": 7,
+    "type": "Facility",
+    "mapName": "ARMS Six - 1.712",
+    "lat": 1.340478,
+    "lng": 103.962519,
+    "osmLevel": 6,
+    "osmKeys": [
+      "1.712"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 7",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.713",
+    "name": "Power System and Electronics Lab",
+    "building": "1",
+    "floor": 7,
+    "type": "Lab",
+    "mapName": "Power System and Electronics Lab - 1.713",
+    "lat": 1.340461,
+    "lng": 103.962639,
+    "osmLevel": 6,
+    "osmKeys": [
+      "1.713"
+    ],
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 7",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "1.714",
+    "name": "Graduate Studies Cluster 4",
+    "building": "1",
+    "floor": 7,
+    "type": "Facility",
+    "mapName": "Graduate Studies Cluster 4 - 1.714",
+    "lat": 1.340409,
+    "lng": 103.962758,
+    "osmLevel": 6,
+    "osmKeys": [
+      "1.714"
+    ],
+    "liftLobby": "Lift Lobby A",
+    "landmarks": [
+      "Building 1, Level 7",
+      "Lift Lobby A"
+    ]
+  },
+  {
+    "code": "1.715",
+    "name": "ESD Research Lab 1",
+    "building": "1",
+    "floor": 7,
+    "type": "Lab",
+    "mapName": "ESD Research Lab 1 - 1.715",
+    "lat": 1.340401,
+    "lng": 103.962917,
+    "osmLevel": 6,
+    "osmKeys": [
+      "1.715"
+    ],
+    "liftLobby": "Lift Lobby A",
+    "landmarks": [
+      "Building 1, Level 7",
+      "Lift Lobby A"
+    ]
+  },
+  {
+    "code": "2.101",
+    "name": "Auditorium",
+    "building": "2",
+    "floor": 1,
+    "type": "Lecture Theatre",
+    "capacity": 300,
+    "facilities": [
+      "Projector",
+      "Audio System",
+      "Air Conditioning",
+      "Recording Equipment"
+    ],
+    "panoScenes": [
+      {
+        "scene": "auditorium_level_1",
+        "title": "Auditorium"
+      },
+      {
+        "scene": "auditorium_level_2",
+        "title": "Auditorium L2"
+      }
+    ],
+    "mapName": "Auditorium",
+    "lat": 1.34099,
+    "lng": 103.962813,
+    "osmLevel": 0,
+    "osmKeys": [
+      "2.101"
+    ],
+    "liftLobby": "Lift Lobby E",
+    "landmarks": [
+      "Building 2, Level 1",
+      "Lift Lobby E"
+    ]
+  },
+  {
+    "code": "2.201",
+    "name": "Think Tank 16",
+    "building": "2",
+    "floor": 2,
+    "type": "Think Tank",
+    "lat": 1.340821,
+    "lng": 103.962748,
+    "osmLevel": 1,
+    "osmKeys": [
+      "2.201"
+    ],
+    "liftLobby": "Lift Lobby E",
+    "landmarks": [
+      "Building 2, Level 2",
+      "Lift Lobby E"
+    ]
+  },
+  {
+    "code": "2.202",
+    "name": "Think Tank 17",
+    "building": "2",
+    "floor": 2,
+    "type": "Think Tank",
+    "mapName": "Think Tank 16 & Think Tank 17 - 2. 201 & 2.202",
+    "lat": 1.340829,
+    "lng": 103.962612,
+    "osmLevel": 1,
+    "osmKeys": [
+      "2.202"
+    ],
+    "liftLobby": "Lift Lobby E",
+    "landmarks": [
+      "Building 2, Level 2",
+      "Lift Lobby E"
+    ]
+  },
+  {
+    "code": "2.203",
+    "name": "Think Tank 18",
+    "building": "2",
+    "floor": 2,
+    "type": "Think Tank",
+    "mapName": "Think Tank 18 - 2.203",
+    "lat": 1.340825,
+    "lng": 103.962516,
+    "osmLevel": 1,
+    "osmKeys": [
+      "2.203"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 2",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.204",
+    "name": "IT Care",
+    "building": "2",
+    "floor": 2,
+    "type": "Facility",
+    "mapName": "IT Care 2.204",
+    "lat": 1.340807,
+    "lng": 103.962188,
+    "osmLevel": 1,
+    "osmKeys": [
+      "2.204"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 2",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.204A",
+    "name": "SUTD Wireless Innovation Centre",
+    "building": "2",
+    "floor": 2,
+    "type": "Facility",
+    "mapName": "SUTD Wireless Innovation Center 2.204A",
+    "lat": 1.340764,
+    "lng": 103.961878,
+    "osmLevel": 1,
+    "osmKeys": [
+      "2.204A"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 2",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.205",
+    "name": "Office of Information Technology",
+    "building": "2",
+    "floor": 2,
+    "type": "Facility",
+    "mapName": "Office of Information Technology - 2.205",
+    "lat": 1.340958,
+    "lng": 103.961917,
+    "osmLevel": 1,
+    "osmKeys": [
+      "2.205"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 2",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.206",
+    "name": "Office of Information Technology",
+    "building": "2",
+    "floor": 2,
+    "type": "Facility",
+    "mapName": "Office of Information Technology - 2.206",
+    "lat": 1.341096,
+    "lng": 103.961987,
+    "osmLevel": 1,
+    "osmKeys": [
+      "2.206"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 2",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.207",
+    "name": "SUTD Cleanroom",
+    "building": "2",
+    "floor": 2,
+    "type": "Lab",
+    "capacity": 30,
+    "facilities": [
+      "Class 1000 Cleanroom",
+      "Air Showers",
+      "Wet Bench Stations"
+    ],
+    "altNames": [
+      "Clean Room"
+    ],
+    "mapName": "Clean Room - 2.207",
+    "lat": 1.341115,
+    "lng": 103.962276,
+    "osmLevel": 1,
+    "osmKeys": [
+      "2.207"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 2",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.208",
+    "name": "Metrology Lab",
+    "building": "2",
+    "floor": 2,
+    "type": "Lab",
+    "mapName": "Metrology Lab - 2.208",
+    "lat": 1.341179,
+    "lng": 103.962475,
+    "osmLevel": 1,
+    "osmKeys": [
+      "2.208"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 2",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.209",
+    "name": "Studio 7",
+    "building": "2",
+    "floor": 2,
+    "type": "Studio",
+    "mapName": "Studio 7 Lv 2 - 2.209",
+    "lat": 1.341013,
+    "lng": 103.962427,
+    "osmLevel": 1,
+    "osmKeys": [
+      "2.209"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 2",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.301",
+    "name": "AI Mega Centre",
+    "building": "2",
+    "floor": 3,
+    "type": "Lab",
+    "altNames": [
+      "Future Communications R&D Programme",
+      "Asia & Pacific OTIC in Singapore"
+    ],
+    "mapName": "Asia & Pacific OTIC in Singapore - 2.301",
+    "lat": 1.341027,
+    "lng": 103.963003,
+    "osmLevel": 2,
+    "osmKeys": [
+      "2.301"
+    ],
+    "liftLobby": "Lift Lobby E",
+    "landmarks": [
+      "Building 2, Level 3",
+      "Lift Lobby E"
+    ]
+  },
+  {
+    "code": "2.301.09",
+    "name": "MARVL",
+    "building": "2",
+    "floor": 3,
+    "type": "Facility",
+    "altNames": [
+      "Marvel"
+    ],
+    "lat": 1.341186,
+    "lng": 103.962753,
+    "osmLevel": 2,
+    "osmKeys": [
+      "2.301.09"
+    ],
+    "liftLobby": "Lift Lobby E",
+    "landmarks": [
+      "Building 2, Level 3",
+      "Lift Lobby E"
+    ]
+  },
+  {
+    "code": "2.302",
+    "name": "Auditorium",
+    "building": "2",
+    "floor": 3,
+    "type": "Auditorium",
+    "mapName": "Auditorium Lv 3 - 2.302",
+    "lat": 1.340993,
+    "lng": 103.962845,
+    "osmLevel": 2,
+    "osmKeys": [
+      "2.302"
+    ],
+    "liftLobby": "Lift Lobby E",
+    "landmarks": [
+      "Building 2, Level 3",
+      "Lift Lobby E"
+    ]
+  },
+  {
+    "code": "2.303",
+    "name": "Hobby Shop",
+    "building": "2",
+    "floor": 3,
+    "type": "Facility",
+    "lat": 1.340778,
+    "lng": 103.962732,
+    "osmLevel": 2,
+    "osmKeys": [
+      "2.303"
+    ],
+    "liftLobby": "Lift Lobby E",
+    "landmarks": [
+      "Building 2, Level 3",
+      "Lift Lobby E"
+    ]
+  },
+  {
+    "code": "2.304",
+    "name": "Think Tank 19",
+    "building": "2",
+    "floor": 3,
+    "type": "Think Tank",
+    "mapName": "Think Tank 19 - 2.304",
+    "lat": 1.340822,
+    "lng": 103.962584,
+    "osmLevel": 2,
+    "osmKeys": [
+      "2.304"
+    ],
+    "liftLobby": "Lift Lobby E",
+    "landmarks": [
+      "Building 2, Level 3",
+      "Lift Lobby E"
+    ]
+  },
+  {
+    "code": "2.305",
+    "name": "Think Tank 20",
+    "building": "2",
+    "floor": 3,
+    "type": "Think Tank",
+    "mapName": "Think Tank 20 - 2.305",
+    "lat": 1.340802,
+    "lng": 103.962502,
+    "osmLevel": 2,
+    "osmKeys": [
+      "2.305"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 3",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.306",
+    "name": "Studio 7",
+    "building": "2",
+    "floor": 3,
+    "type": "Studio",
+    "mapName": "Studio 7 Lv 3 - 2.306",
+    "lat": 1.34096,
+    "lng": 103.962429,
+    "osmLevel": 2,
+    "osmKeys": [
+      "2.306"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 3",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.307",
+    "name": "Cohort Classroom 9",
+    "building": "2",
+    "floor": 3,
+    "type": "Cohort Classroom",
+    "mapName": "Cohort Classroom 9 - 2.307",
+    "capacity": 50,
+    "facilities": [
+      "Round Tables",
+      "Multiple Whiteboards",
+      "Projector",
+      "Air Conditioning"
+    ],
+    "panoScenes": [
+      {
+        "scene": "cohort_classroom",
+        "title": "Cohort Classroom"
+      }
+    ],
+    "lat": 1.34078,
+    "lng": 103.962027,
+    "osmLevel": 2,
+    "osmKeys": [
+      "2.307"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 3",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.308",
+    "name": "Cohort Classroom 10",
+    "building": "2",
+    "floor": 3,
+    "type": "Cohort Classroom",
+    "mapName": "Cohort Classroom 10 - 2.308",
+    "capacity": 50,
+    "facilities": [
+      "Round Tables",
+      "Multiple Whiteboards",
+      "Projector",
+      "Air Conditioning"
+    ],
+    "panoScenes": [
+      {
+        "scene": "cohort_classroom",
+        "title": "Cohort Classroom"
+      }
+    ],
+    "lat": 1.340753,
+    "lng": 103.961873,
+    "osmLevel": 2,
+    "osmKeys": [
+      "2.308"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 3",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.310",
+    "name": "Think Tank 21 (Kwan Im Thong Hood Cho Temple)",
+    "building": "2",
+    "floor": 3,
+    "type": "Think Tank",
+    "mapName": "Kwan Im Thong Hood Cho Temple Think Tank/Think Tank 21 - 2.310",
+    "lat": 1.340931,
+    "lng": 103.961915,
+    "osmLevel": 2,
+    "osmKeys": [
+      "2.310"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 3",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.311",
+    "name": "Think Tank 22",
+    "building": "2",
+    "floor": 3,
+    "type": "Think Tank",
+    "mapName": "Think Tank 22 - 2.311",
+    "lat": 1.341002,
+    "lng": 103.961934,
+    "osmLevel": 2,
+    "osmKeys": [
+      "2.311"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 3",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.311A",
+    "name": "Root Cove",
+    "building": "2",
+    "floor": 3,
+    "type": "Facility",
+    "mapName": "Root Cove - 2.311A",
+    "panoScenes": [
+      {
+        "scene": "root_cove",
+        "title": "ROOT Cove"
+      }
+    ],
+    "lat": 1.341093,
+    "lng": 103.961947,
+    "osmLevel": 2,
+    "osmKeys": [
+      "2.311A"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 3",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.312",
+    "name": "Tech Office",
+    "building": "2",
+    "floor": 3,
+    "type": "Facility",
+    "altNames": [
+      "(EPD) Tech Office"
+    ],
+    "mapName": "Tech Office Lv 3 - 2.312",
+    "lat": 1.341071,
+    "lng": 103.962169,
+    "osmLevel": 2,
+    "osmKeys": [
+      "2.312"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 3",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.313A",
+    "name": "DS-01",
+    "building": "2",
+    "floor": 3,
+    "type": "Facility",
+    "lat": 1.341121,
+    "lng": 103.962228,
+    "osmLevel": 2,
+    "osmKeys": [
+      "2.313A"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 3",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.313B",
+    "name": "DS-02",
+    "building": "2",
+    "floor": 3,
+    "type": "Facility",
+    "lat": 1.341142,
+    "lng": 103.962336,
+    "osmLevel": 2,
+    "osmKeys": [
+      "2.313B"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 3",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.314",
+    "name": "DS-03",
+    "building": "2",
+    "floor": 3,
+    "type": "Facility",
+    "mapName": "DS-03 - 2.314",
+    "lat": 1.341146,
+    "lng": 103.962488,
+    "osmLevel": 2,
+    "osmKeys": [
+      "2.314"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 3",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.400",
+    "name": "Aerial Arena",
+    "building": "2",
+    "floor": 4,
+    "type": "Facility",
+    "mapName": "Aerial Arena @ SUTD - 2.400",
+    "panoScenes": [
+      {
+        "scene": "aerial_arena",
+        "title": "Aerial Arena"
+      }
+    ],
+    "lat": 1.340969,
+    "lng": 103.962745,
+    "osmLevel": 3,
+    "osmKeys": [
+      "2.400"
+    ],
+    "liftLobby": "Lift Lobby E",
+    "landmarks": [
+      "Building 2, Level 4",
+      "Lift Lobby E"
+    ]
+  },
+  {
+    "code": "2.401",
+    "name": "SUTD Academy",
+    "building": "2",
+    "floor": 4,
+    "type": "Facility",
+    "mapName": "Office of Venture, Innovation & Entrepreneurship (VIE) - 2.401",
+    "lat": 1.340862,
+    "lng": 103.962978,
+    "osmLevel": 3,
+    "osmKeys": [
+      "2.401"
+    ],
+    "liftLobby": "Lift Lobby E",
+    "landmarks": [
+      "Building 2, Level 4",
+      "Lift Lobby E"
+    ]
+  },
+  {
+    "code": "2.402",
+    "name": "SUTD-CGH Joint Lab",
+    "building": "2",
+    "floor": 4,
+    "type": "Lab",
+    "mapName": "SUTD-CGH Joint Lab - 2.402",
+    "lat": 1.340812,
+    "lng": 103.962663,
+    "osmLevel": 3,
+    "osmKeys": [
+      "2.402"
+    ],
+    "liftLobby": "Lift Lobby E",
+    "landmarks": [
+      "Building 2, Level 4",
+      "Lift Lobby E"
+    ]
+  },
+  {
+    "code": "2.403",
+    "name": "Lecture Theatre 3",
+    "building": "2",
+    "floor": 4,
+    "type": "Lecture Theatre",
+    "mapName": "Lecture Theatre 3 - 2.403 (LT3)",
+    "lat": 1.340813,
+    "lng": 103.962537,
+    "osmLevel": 3,
+    "osmKeys": [
+      "2.403"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 4",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.404",
+    "name": "Lecture Theatre 4 (Hokkien Foundation)",
+    "building": "2",
+    "floor": 4,
+    "type": "Lecture Theatre",
+    "altNames": [
+      "Hokkien Foundation LT"
+    ],
+    "mapName": "Hokkien Foundation Lecture Theatre/Lecture Theatre 4 - 2.404 (LT4)",
+    "lat": 1.340941,
+    "lng": 103.962403,
+    "osmLevel": 3,
+    "osmKeys": [
+      "2.404"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 4",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.405",
+    "name": "Cohort Classroom 11",
+    "building": "2",
+    "floor": 4,
+    "type": "Cohort Classroom",
+    "mapName": "Cohort Classroom 11 - 2.405",
+    "capacity": 50,
+    "facilities": [
+      "Round Tables",
+      "Multiple Whiteboards",
+      "Projector",
+      "Air Conditioning"
+    ],
+    "panoScenes": [
+      {
+        "scene": "cohort_classroom",
+        "title": "Cohort Classroom"
+      }
+    ],
+    "lat": 1.340803,
+    "lng": 103.962041,
+    "osmLevel": 3,
+    "osmKeys": [
+      "2.405"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 4",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.405-01",
+    "name": "Mini Think Tank 11",
+    "building": "2",
+    "floor": 4,
+    "type": "Think Tank",
+    "lat": 1.340745,
+    "lng": 103.962103,
+    "osmLevel": 3,
+    "osmKeys": [
+      "2.405-01"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 4",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.406",
+    "name": "Cohort Classroom 12",
+    "building": "2",
+    "floor": 4,
+    "type": "Cohort Classroom",
+    "mapName": "Cohort Classroom 12 - 2.406",
+    "capacity": 50,
+    "facilities": [
+      "Round Tables",
+      "Multiple Whiteboards",
+      "Projector",
+      "Air Conditioning"
+    ],
+    "panoScenes": [
+      {
+        "scene": "cohort_classroom",
+        "title": "Cohort Classroom"
+      }
+    ],
+    "lat": 1.340776,
+    "lng": 103.961854,
+    "osmLevel": 3,
+    "osmKeys": [
+      "2.406"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 4",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.408",
+    "name": "Capstone 7",
+    "building": "2",
+    "floor": 4,
+    "type": "Cohort Classroom",
+    "mapName": "Capstone 7 - 2.408",
+    "lat": 1.340928,
+    "lng": 103.961915,
+    "osmLevel": 3,
+    "osmKeys": [
+      "2.408"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 4",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.409",
+    "name": "Capstone 8",
+    "building": "2",
+    "floor": 4,
+    "type": "Cohort Classroom",
+    "mapName": "Capstone 8 - 2.409",
+    "lat": 1.341012,
+    "lng": 103.961937,
+    "osmLevel": 3,
+    "osmKeys": [
+      "2.409"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 4",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.409A",
+    "name": "Root Cove",
+    "building": "2",
+    "floor": 4,
+    "type": "Facility",
+    "mapName": "Root Cove Lv 4 - 2.409A",
+    "lat": 1.341106,
+    "lng": 103.961953,
+    "osmLevel": 3,
+    "osmKeys": [
+      "2.409A"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 4",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.410",
+    "name": "Tech Office",
+    "building": "2",
+    "floor": 4,
+    "type": "Facility",
+    "mapName": "Tech Office Lv 4 - 2.410",
+    "lat": 1.341075,
+    "lng": 103.962044,
+    "osmLevel": 3,
+    "osmKeys": [
+      "2.410"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 4",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.411",
+    "name": "Physics Lab",
+    "building": "2",
+    "floor": 4,
+    "type": "Lab",
+    "mapName": "Physics Lab - 2.411",
+    "lat": 1.341121,
+    "lng": 103.962213,
+    "osmLevel": 3,
+    "osmKeys": [
+      "2.411"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 4",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.412",
+    "name": "Digital Systems Lab",
+    "building": "2",
+    "floor": 4,
+    "type": "Lab",
+    "mapName": "Digital Systems Lab - 2.412",
+    "lat": 1.341151,
+    "lng": 103.962343,
+    "osmLevel": 3,
+    "osmKeys": [
+      "2.412"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 4",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.413",
+    "name": "Think Tank 23",
+    "building": "2",
+    "floor": 4,
+    "type": "Think Tank",
+    "mapName": "Think Tank 23 - 2.413",
+    "lat": 1.341054,
+    "lng": 103.962399,
+    "osmLevel": 3,
+    "osmKeys": [
+      "2.413"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 4",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.414",
+    "name": "The Writing Centre",
+    "building": "2",
+    "floor": 4,
+    "type": "Facility",
+    "mapName": "The Writing Centre - 2.414",
+    "lat": 1.341167,
+    "lng": 103.962441,
+    "osmLevel": 3,
+    "osmKeys": [
+      "2.414"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 4",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.415",
+    "name": "O Lab",
+    "building": "2",
+    "floor": 4,
+    "type": "Lab",
+    "mapName": "O Lab - 2.415",
+    "lat": 1.341182,
+    "lng": 103.962511,
+    "osmLevel": 3,
+    "osmKeys": [
+      "2.415"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 4",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.417",
+    "name": "Aviation Studies Institute",
+    "building": "2",
+    "floor": 4,
+    "type": "Facility",
+    "mapName": "Aviation Studies Institute - 2.417",
+    "lat": 1.341223,
+    "lng": 103.962865,
+    "osmLevel": 3,
+    "osmKeys": [
+      "2.417"
+    ],
+    "liftLobby": "Lift Lobby E",
+    "landmarks": [
+      "Building 2, Level 4",
+      "Lift Lobby E"
+    ]
+  },
+  {
+    "code": "2.417.13",
+    "name": "Meeting Room 14",
+    "building": "2",
+    "floor": 4,
+    "type": "Meeting Room",
+    "lat": 1.341204,
+    "lng": 103.962813,
+    "osmLevel": 3,
+    "osmKeys": [
+      "2.417.13"
+    ],
+    "liftLobby": "Lift Lobby E",
+    "landmarks": [
+      "Building 2, Level 4",
+      "Lift Lobby E"
+    ]
+  },
+  {
+    "code": "2.501",
+    "name": "Office of Campus Infrastructure and Facilities",
+    "building": "2",
+    "floor": 5,
+    "type": "Facility",
+    "mapName": "Office of Campus Infrastructure and Facilities - 2.501",
+    "lat": 1.340798,
+    "lng": 103.962966,
+    "osmLevel": 4,
+    "osmKeys": [
+      "2.501"
+    ],
+    "liftLobby": "Lift Lobby E",
+    "landmarks": [
+      "Building 2, Level 5",
+      "Lift Lobby E"
+    ]
+  },
+  {
+    "code": "2.502",
+    "name": "Fablab Satellite 4",
+    "building": "2",
+    "floor": 5,
+    "type": "Seminar Room",
+    "capacity": 25,
+    "facilities": [
+      "U-Shaped Seating",
+      "Projector",
+      "Whiteboard",
+      "Air Conditioning"
+    ],
+    "altNames": [
+      "Seminar Room 2A"
+    ],
+    "mapName": "Fab Lab Satellite 4 - 2.502",
+    "lat": 1.34081,
+    "lng": 103.962656,
+    "osmLevel": 4,
+    "osmKeys": [
+      "2.502"
+    ],
+    "liftLobby": "Lift Lobby E",
+    "landmarks": [
+      "Building 2, Level 5",
+      "Lift Lobby E"
+    ]
+  },
+  {
+    "code": "2.503",
+    "name": "Think Tank 24",
+    "building": "2",
+    "floor": 5,
+    "type": "Think Tank",
+    "mapName": "Think Tank 24 - 2.503",
+    "lat": 1.340815,
+    "lng": 103.962576,
+    "osmLevel": 4,
+    "osmKeys": [
+      "2.503"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 5",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.504",
+    "name": "Think Tank 25 (AC Toh)",
+    "building": "2",
+    "floor": 5,
+    "type": "Facility",
+    "mapName": "A C Toh Think Tank/Think Tank 25 - 2.504",
+    "altNames": [
+      "AC Toh TT",
+      "TT 25"
+    ],
+    "lat": 1.340807,
+    "lng": 103.962496,
+    "osmLevel": 4,
+    "osmKeys": [
+      "2.504"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 5",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.505",
+    "name": "Lecture Theatre 5",
+    "building": "2",
+    "floor": 5,
+    "type": "Lecture Theatre",
+    "mapName": "Lecture Theatre 5 - 2.505 (LT5)",
+    "lat": 1.340929,
+    "lng": 103.9624,
+    "osmLevel": 4,
+    "osmKeys": [
+      "2.505"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 5",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.506",
+    "name": "Cohort Classroom 13",
+    "building": "2",
+    "floor": 5,
+    "type": "Cohort Classroom",
+    "mapName": "Cohort Classroom 13 - 2.506",
+    "capacity": 50,
+    "facilities": [
+      "Round Tables",
+      "Multiple Whiteboards",
+      "Projector",
+      "Air Conditioning"
+    ],
+    "panoScenes": [
+      {
+        "scene": "cohort_classroom",
+        "title": "Cohort Classroom"
+      }
+    ],
+    "lat": 1.34078,
+    "lng": 103.962029,
+    "osmLevel": 4,
+    "osmKeys": [
+      "2.506"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 5",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.506-01",
+    "name": "Mini Think Tank 13",
+    "building": "2",
+    "floor": 5,
+    "type": "Think Tank",
+    "lat": 1.340733,
+    "lng": 103.96208,
+    "osmLevel": 4,
+    "osmKeys": [
+      "2.506-01"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 5",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.507",
+    "name": "Cohort Classroom 14",
+    "building": "2",
+    "floor": 5,
+    "type": "Cohort Classroom",
+    "mapName": "Cohort Classroom 14 - 2.507",
+    "capacity": 50,
+    "facilities": [
+      "Round Tables",
+      "Multiple Whiteboards",
+      "Projector",
+      "Air Conditioning"
+    ],
+    "panoScenes": [
+      {
+        "scene": "cohort_classroom",
+        "title": "Cohort Classroom"
+      }
+    ],
+    "lat": 1.34077,
+    "lng": 103.961867,
+    "osmLevel": 4,
+    "osmKeys": [
+      "2.507"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 5",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.509",
+    "name": "Capstone 9",
+    "building": "2",
+    "floor": 5,
+    "type": "Cohort Classroom",
+    "mapName": "Capstone 9 - 2.509",
+    "lat": 1.340942,
+    "lng": 103.961913,
+    "osmLevel": 4,
+    "osmKeys": [
+      "2.509"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 5",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.510",
+    "name": "Capstone 10",
+    "building": "2",
+    "floor": 5,
+    "type": "Studio",
+    "mapName": "Capstone 10 - 2.510",
+    "lat": 1.341002,
+    "lng": 103.961944,
+    "osmLevel": 4,
+    "osmKeys": [
+      "2.510"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 5",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.510A",
+    "name": "Capstone 12",
+    "building": "2",
+    "floor": 5,
+    "type": "Cohort Classroom",
+    "mapName": "Capstone Classroom 12 - 2.510A",
+    "lat": 1.34111,
+    "lng": 103.961968,
+    "osmLevel": 4,
+    "osmKeys": [
+      "2.510A"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 5",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.511",
+    "name": "Tech Office",
+    "building": "2",
+    "floor": 5,
+    "type": "Facility",
+    "mapName": "Tech Office Lv 5 - 2.511",
+    "lat": 1.341091,
+    "lng": 103.962073,
+    "osmLevel": 4,
+    "osmKeys": [
+      "2.511"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 5",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.512",
+    "name": "Chemistry Biology Learning Lab",
+    "building": "2",
+    "floor": 5,
+    "type": "Lab",
+    "mapName": "Chemistry-Biology Learning Lab - 2.512 & 2.513",
+    "lat": 1.341137,
+    "lng": 103.962256,
+    "osmLevel": 4,
+    "osmKeys": [
+      "2.512"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 5",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.513",
+    "name": "Chemistry Biology Learning Lab",
+    "building": "2",
+    "floor": 5,
+    "type": "Lab",
+    "mapName": "Chemistry-Biology Learning Lab - 2.512 & 2.513",
+    "lat": 1.341142,
+    "lng": 103.962363,
+    "osmLevel": 4,
+    "osmKeys": [
+      "2.513"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 5",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.513.01",
+    "name": "Tissue Culture Room",
+    "building": "2",
+    "floor": 5,
+    "type": "Meeting Room",
+    "lat": 1.341175,
+    "lng": 103.96242,
+    "osmLevel": 4,
+    "osmKeys": [
+      "2.513.01"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 5",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.514",
+    "name": "Think Tank 26",
+    "building": "2",
+    "floor": 5,
+    "type": "Think Tank",
+    "mapName": "Think Tank 26 - 2.514",
+    "lat": 1.341053,
+    "lng": 103.962401,
+    "osmLevel": 4,
+    "osmKeys": [
+      "2.514"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 5",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.515",
+    "name": "Electronic Design Lab",
+    "building": "2",
+    "floor": 5,
+    "type": "Lab",
+    "mapName": "Electronics Design Lab - 2.515",
+    "lat": 1.341179,
+    "lng": 103.962513,
+    "osmLevel": 4,
+    "osmKeys": [
+      "2.515"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 5",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.518",
+    "name": "Studio 3",
+    "building": "2",
+    "floor": 5,
+    "type": "Studio",
+    "mapName": "Studio 3 - 2.518",
+    "lat": 1.341237,
+    "lng": 103.962847,
+    "osmLevel": 4,
+    "osmKeys": [
+      "2.518"
+    ],
+    "liftLobby": "Lift Lobby E",
+    "landmarks": [
+      "Building 2, Level 5",
+      "Lift Lobby E"
+    ]
+  },
+  {
+    "code": "2.519",
+    "name": "Studio 4",
+    "building": "2",
+    "floor": 5,
+    "type": "Studio",
+    "mapName": "Studio 4 - 2.519",
+    "lat": 1.341051,
+    "lng": 103.963014,
+    "osmLevel": 4,
+    "osmKeys": [
+      "2.519"
+    ],
+    "liftLobby": "Lift Lobby E",
+    "landmarks": [
+      "Building 2, Level 5",
+      "Lift Lobby E"
+    ]
+  },
+  {
+    "code": "2.601",
+    "name": "Urban Cluster",
+    "building": "2",
+    "floor": 6,
+    "type": "Facility",
+    "mapName": "Urban Cluster - 2.601",
+    "lat": 1.340777,
+    "lng": 103.962971,
+    "osmLevel": 5,
+    "osmKeys": [
+      "2.601"
+    ],
+    "liftLobby": "Lift Lobby E",
+    "landmarks": [
+      "Building 2, Level 6",
+      "Lift Lobby E"
+    ]
+  },
+  {
+    "code": "2.602",
+    "name": "FabLab Satellite 5",
+    "building": "2",
+    "floor": 6,
+    "type": "Lab",
+    "mapName": "FAB LAB Satellite 5 - 2.602",
+    "lat": 1.340804,
+    "lng": 103.962653,
+    "osmLevel": 5,
+    "osmKeys": [
+      "2.602"
+    ],
+    "liftLobby": "Lift Lobby E",
+    "landmarks": [
+      "Building 2, Level 6",
+      "Lift Lobby E"
+    ]
+  },
+  {
+    "code": "2.603",
+    "name": "Graduate Studies Cluster 2 / Skunkworks Lab",
+    "building": "2",
+    "floor": 6,
+    "type": "Lab",
+    "mapName": "Skunkworks Lab - 2.603",
+    "lat": 1.340814,
+    "lng": 103.962556,
+    "osmLevel": 5,
+    "osmKeys": [
+      "2.603"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 6",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.605",
+    "name": "iDia Lab",
+    "building": "2",
+    "floor": 6,
+    "type": "Lab",
+    "mapName": "IDiA Lab - 2.605",
+    "lat": 1.340929,
+    "lng": 103.962416,
+    "osmLevel": 5,
+    "osmKeys": [
+      "2.605"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 6",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.606",
+    "name": "Cohort Classroom 15",
+    "building": "2",
+    "floor": 6,
+    "type": "Cohort Classroom",
+    "capacity": 50,
+    "facilities": [
+      "Round Tables",
+      "Multiple Whiteboards",
+      "Projector",
+      "Air Conditioning"
+    ],
+    "panoScenes": [
+      {
+        "scene": "cohort_classroom",
+        "title": "Cohort Classroom"
+      }
+    ],
+    "mapName": "Cohort Classroom 15 - 2.606",
+    "lat": 1.340797,
+    "lng": 103.962033,
+    "osmLevel": 5,
+    "osmKeys": [
+      "2.606"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 6",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.607",
+    "name": "Cohort Classroom 16",
+    "building": "2",
+    "floor": 6,
+    "type": "Cohort Classroom",
+    "capacity": 50,
+    "facilities": [
+      "Round Tables",
+      "Multiple Whiteboards",
+      "Projector",
+      "Air Conditioning"
+    ],
+    "panoScenes": [
+      {
+        "scene": "cohort_classroom",
+        "title": "Cohort Classroom"
+      }
+    ],
+    "mapName": "Cohort Classroom 16 - 2.607",
+    "lat": 1.340795,
+    "lng": 103.961901,
+    "osmLevel": 5,
+    "osmKeys": [
+      "2.607"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 6",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.609",
+    "name": "TL/iTrust Lab 11",
+    "building": "2",
+    "floor": 6,
+    "type": "Lab",
+    "mapName": "TL/iTrust Lab 11 - 2.609",
+    "lat": 1.340926,
+    "lng": 103.961952,
+    "osmLevel": 5,
+    "osmKeys": [
+      "2.609"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 6",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.610",
+    "name": "Cognition Lab",
+    "building": "2",
+    "floor": 6,
+    "type": "Lab",
+    "mapName": "Cognition Lab - 2.610",
+    "lat": 1.341018,
+    "lng": 103.961964,
+    "osmLevel": 5,
+    "osmKeys": [
+      "2.610"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 6",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.611",
+    "name": "Nash Living Lab",
+    "building": "2",
+    "floor": 6,
+    "type": "Lab",
+    "mapName": "Nash Living Lab - 2.611",
+    "lat": 1.341028,
+    "lng": 103.961901,
+    "osmLevel": 5,
+    "osmKeys": [
+      "2.611"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 6",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.612",
+    "name": "TL/iTrust Lab 12",
+    "building": "2",
+    "floor": 6,
+    "type": "Lab",
+    "mapName": "TL/iTrust Lab 12 - 2.612",
+    "lat": 1.340938,
+    "lng": 103.961888,
+    "osmLevel": 5,
+    "osmKeys": [
+      "2.612"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 6",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.613",
+    "name": "Tech Office",
+    "building": "2",
+    "floor": 6,
+    "type": "Facility",
+    "mapName": "Tech Office Lv 6 - 2.613",
+    "lat": 1.341076,
+    "lng": 103.962125,
+    "osmLevel": 5,
+    "osmKeys": [
+      "2.613"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 6",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.614",
+    "name": "Characterization Lab",
+    "building": "2",
+    "floor": 6,
+    "type": "Lab",
+    "mapName": "Characterisation Lab - 2.614 & 2.615",
+    "lat": 1.341132,
+    "lng": 103.96216,
+    "osmLevel": 5,
+    "osmKeys": [
+      "2.614"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 6",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.615",
+    "name": "Characterization Lab",
+    "building": "2",
+    "floor": 6,
+    "type": "Lab",
+    "lat": 1.341132,
+    "lng": 103.962257,
+    "osmLevel": 5,
+    "osmKeys": [
+      "2.615"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 6",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.617",
+    "name": "Measurement Technologies Lab",
+    "building": "2",
+    "floor": 6,
+    "type": "Lab",
+    "mapName": "Measurement Technologies Lab - 2.617",
+    "lat": 1.341179,
+    "lng": 103.962515,
+    "osmLevel": 5,
+    "osmKeys": [
+      "2.617"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 6",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.617A",
+    "name": "Think Tank 29",
+    "building": "2",
+    "floor": 6,
+    "type": "Think Tank",
+    "lat": 1.34116,
+    "lng": 103.962407,
+    "osmLevel": 5,
+    "osmKeys": [
+      "2.617A"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 6",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.619",
+    "name": "Studio 5",
+    "building": "2",
+    "floor": 6,
+    "type": "Studio",
+    "mapName": "Studio 5 - 2.619",
+    "lat": 1.341241,
+    "lng": 103.962887,
+    "osmLevel": 5,
+    "osmKeys": [
+      "2.619"
+    ],
+    "liftLobby": "Lift Lobby E",
+    "landmarks": [
+      "Building 2, Level 6",
+      "Lift Lobby E"
+    ]
+  },
+  {
+    "code": "2.620",
+    "name": "Studio 6",
+    "building": "2",
+    "floor": 6,
+    "type": "Studio",
+    "mapName": "Studio 6 - 2.620",
+    "lat": 1.341051,
+    "lng": 103.962976,
+    "osmLevel": 5,
+    "osmKeys": [
+      "2.620"
+    ],
+    "liftLobby": "Lift Lobby E",
+    "landmarks": [
+      "Building 2, Level 6",
+      "Lift Lobby E"
+    ]
+  },
+  {
+    "code": "2.701",
+    "name": "Temasek Laboratories",
+    "building": "2",
+    "floor": 7,
+    "type": "Lab",
+    "mapName": "Temasek Laboratories - 2.701",
+    "lat": 1.340785,
+    "lng": 103.962956,
+    "osmLevel": 6,
+    "osmKeys": [
+      "2.701"
+    ],
+    "liftLobby": "Lift Lobby E",
+    "landmarks": [
+      "Building 2, Level 7",
+      "Lift Lobby E"
+    ]
+  },
+  {
+    "code": "2.702",
+    "name": "TL/iTrust Lab 2",
+    "building": "2",
+    "floor": 7,
+    "type": "Lab",
+    "mapName": "TL/iTrust Lab 1 - 2.702",
+    "lat": 1.340806,
+    "lng": 103.962617,
+    "osmLevel": 6,
+    "osmKeys": [
+      "2.702"
+    ],
+    "liftLobby": "Lift Lobby E",
+    "landmarks": [
+      "Building 2, Level 7",
+      "Lift Lobby E"
+    ]
+  },
+  {
+    "code": "2.703",
+    "name": "TL/iTrust Lab 2",
+    "building": "2",
+    "floor": 7,
+    "type": "Lab",
+    "mapName": "TL/iTrust Lab 2 - 2.703",
+    "lat": 1.340804,
+    "lng": 103.962492,
+    "osmLevel": 6,
+    "osmKeys": [
+      "2.703"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 7",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.706",
+    "name": "Materials Characterization Lab",
+    "building": "2",
+    "floor": 7,
+    "type": "Lab",
+    "mapName": "Materials Characterisation Lab - 2.706",
+    "lat": 1.340759,
+    "lng": 103.962113,
+    "osmLevel": 6,
+    "osmKeys": [
+      "2.706"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 7",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.707",
+    "name": "Furnace Lab",
+    "building": "2",
+    "floor": 7,
+    "type": "Lab",
+    "mapName": "Furnace Lab - 2.707",
+    "lat": 1.340816,
+    "lng": 103.962085,
+    "osmLevel": 6,
+    "osmKeys": [
+      "2.707"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 7",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.708",
+    "name": "Composite Fabrication Lab",
+    "building": "2",
+    "floor": 7,
+    "type": "Lab",
+    "mapName": "Composite Fabrication Lab - 2.708",
+    "lat": 1.340795,
+    "lng": 103.961957,
+    "osmLevel": 6,
+    "osmKeys": [
+      "2.708"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 7",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.709",
+    "name": "Integrated Materials and Devices Lab",
+    "building": "2",
+    "floor": 7,
+    "type": "Lab",
+    "mapName": "Integrated Materials and Devices Lab - 2.709",
+    "lat": 1.340816,
+    "lng": 103.961852,
+    "osmLevel": 6,
+    "osmKeys": [
+      "2.709"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 7",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.710",
+    "name": "Academic Media Studio",
+    "building": "2",
+    "floor": 7,
+    "type": "Studio",
+    "mapName": "Academic Media Studio - 2.710",
+    "lat": 1.340955,
+    "lng": 103.96192,
+    "osmLevel": 6,
+    "osmKeys": [
+      "2.710"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 7",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.710A",
+    "name": "Area 65",
+    "building": "2",
+    "floor": 7,
+    "type": "Facility",
+    "mapName": "Area 65 - 2.710A",
+    "lat": 1.341116,
+    "lng": 103.961962,
+    "osmLevel": 6,
+    "osmKeys": [
+      "2.710A"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 7",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.711",
+    "name": "Tech Office",
+    "building": "2",
+    "floor": 7,
+    "type": "Facility",
+    "mapName": "Tech Office Lv 7 - 2.711",
+    "lat": 1.341082,
+    "lng": 103.962126,
+    "osmLevel": 6,
+    "osmKeys": [
+      "2.711"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 7",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.712",
+    "name": "Beats Lab",
+    "building": "2",
+    "floor": 7,
+    "type": "Lab",
+    "mapName": "BEATs Lab - 2.712",
+    "lat": 1.341125,
+    "lng": 103.962253,
+    "osmLevel": 6,
+    "osmKeys": [
+      "2.712"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 7",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.714",
+    "name": "TL/iTrust Lab 5",
+    "building": "2",
+    "floor": 7,
+    "type": "Lab",
+    "mapName": "TL/iTrust Lab 5 - 2.714",
+    "lat": 1.341028,
+    "lng": 103.962418,
+    "osmLevel": 6,
+    "osmKeys": [
+      "2.714"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 7",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.715",
+    "name": "TL/iTrust Lab 10",
+    "building": "2",
+    "floor": 7,
+    "type": "Lab",
+    "mapName": "TL/iTrust Lab 10 - 2.715",
+    "lat": 1.341152,
+    "lng": 103.96248,
+    "osmLevel": 6,
+    "osmKeys": [
+      "2.715"
+    ],
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 7",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "2.716",
+    "name": "Graduate Studies Cluster 6",
+    "building": "2",
+    "floor": 7,
+    "type": "Facility",
+    "mapName": "Graduate Studies Cluster 6 - 2.716",
+    "lat": 1.341244,
+    "lng": 103.962905,
+    "osmLevel": 6,
+    "osmKeys": [
+      "2.716"
+    ],
+    "liftLobby": "Lift Lobby E",
+    "landmarks": [
+      "Building 2, Level 7",
+      "Lift Lobby E"
+    ]
+  },
+  {
+    "code": "2.719",
+    "name": "TL/iTrust Lab 8",
+    "building": "2",
+    "floor": 7,
+    "type": "Lab",
+    "mapName": "TL/iTrust Lab 8 - 2.719",
+    "lat": 1.341104,
+    "lng": 103.963018,
+    "osmLevel": 6,
+    "osmKeys": [
+      "2.719"
+    ],
+    "liftLobby": "Lift Lobby E",
+    "landmarks": [
+      "Building 2, Level 7",
+      "Lift Lobby E"
+    ]
+  },
+  {
+    "code": "2.720",
+    "name": "TL/iTrust Lab 9",
+    "building": "2",
+    "floor": 7,
+    "type": "Lab",
+    "mapName": "TL/iTrust Lab 9 - 2.720",
+    "lat": 1.341021,
+    "lng": 103.963,
+    "osmLevel": 6,
+    "osmKeys": [
+      "2.720"
+    ],
+    "liftLobby": "Lift Lobby E",
+    "landmarks": [
+      "Building 2, Level 7",
+      "Lift Lobby E"
+    ]
+  },
+  {
+    "code": "3.201",
+    "name": "Office of Admissions / Office of Student Administration",
+    "building": "3",
+    "floor": 2,
+    "type": "Facility",
+    "mapName": "Office of Admissions and Registrars Office - 3.201",
+    "lat": 1.340787,
+    "lng": 103.963549,
+    "osmLevel": 1,
+    "osmKeys": [
+      "3.201"
+    ],
+    "liftLobby": "Lift Lobby J",
+    "landmarks": [
+      "Building 3, Level 2",
+      "Lift Lobby J"
+    ]
+  },
+  {
+    "code": "3.202",
+    "name": "Lee Kuan Yew Centre for Innovative Cities",
+    "building": "3",
+    "floor": 2,
+    "type": "Facility",
+    "altNames": [
+      "Lee Kuan Yew Centre for Innovation Cities"
+    ],
+    "lat": 1.341035,
+    "lng": 103.963394,
+    "osmLevel": 1,
+    "osmKeys": [
+      "3.202"
+    ],
+    "liftLobby": "Lift Lobby J",
+    "landmarks": [
+      "Building 3, Level 2",
+      "Lift Lobby J"
+    ]
+  },
+  {
+    "code": "3.203",
+    "name": "Meeting Room 22",
+    "building": "3",
+    "floor": 2,
+    "type": "Meeting Room",
+    "lat": 1.340914,
+    "lng": 103.963422,
+    "osmLevel": 1,
+    "osmKeys": [
+      "3.203"
+    ],
+    "liftLobby": "Lift Lobby J",
+    "landmarks": [
+      "Building 3, Level 2",
+      "Lift Lobby J"
+    ]
+  },
+  {
+    "code": "3.301",
+    "name": "Innovation and Enterprise",
+    "building": "3",
+    "floor": 3,
+    "type": "Facility",
+    "altNames": [
+      "Office of Innovation and Enterprise"
+    ],
+    "lat": 1.340787,
+    "lng": 103.963261,
+    "osmLevel": 2,
+    "osmKeys": [
+      "3.301"
+    ],
+    "liftLobby": "Lift Lobby J",
+    "landmarks": [
+      "Building 3, Level 3",
+      "Lift Lobby J"
+    ]
+  },
+  {
+    "code": "3.302",
+    "name": "Office of International Relations",
+    "building": "3",
+    "floor": 3,
+    "type": "Facility",
+    "lat": 1.340798,
+    "lng": 103.963424,
+    "osmLevel": 2,
+    "osmKeys": [
+      "Office of International Relations"
+    ],
+    "liftLobby": "Lift Lobby J",
+    "landmarks": [
+      "Building 3, Level 3",
+      "Lift Lobby J"
+    ]
+  },
+  {
+    "code": "3.303",
+    "name": "Behavioral Design Lab 1",
+    "building": "3",
+    "floor": 3,
+    "type": "Lab",
+    "lat": 1.340864,
+    "lng": 103.96341,
+    "coordApprox": true,
+    "osmLevel": 2,
+    "liftLobby": "Lift Lobby J",
+    "landmarks": [
+      "Building 3, Level 3",
+      "Lift Lobby J"
+    ]
+  },
+  {
+    "code": "3.304",
+    "name": "Behavioral Design Lab 2",
+    "building": "3",
+    "floor": 3,
+    "type": "Lab",
+    "lat": 1.340864,
+    "lng": 103.96341,
+    "coordApprox": true,
+    "osmLevel": 2,
+    "liftLobby": "Lift Lobby J",
+    "landmarks": [
+      "Building 3, Level 3",
+      "Lift Lobby J"
+    ]
+  },
+  {
+    "code": "3.305",
+    "name": "Behavioral Design Lab 3",
+    "building": "3",
+    "floor": 3,
+    "type": "Lab",
+    "lat": 1.340864,
+    "lng": 103.96341,
+    "coordApprox": true,
+    "osmLevel": 2,
+    "liftLobby": "Lift Lobby J",
+    "landmarks": [
+      "Building 3, Level 3",
+      "Lift Lobby J"
+    ]
+  },
+  {
+    "code": "3.306",
+    "name": "Computationally Intensive Design Lab",
+    "building": "3",
+    "floor": 3,
+    "type": "Lab",
+    "lat": 1.340864,
+    "lng": 103.96341,
+    "coordApprox": true,
+    "osmLevel": 2,
+    "liftLobby": "Lift Lobby J",
+    "landmarks": [
+      "Building 3, Level 3",
+      "Lift Lobby J"
+    ]
+  },
+  {
+    "code": "3.307",
+    "name": "Madam Curie Room",
+    "building": "3",
+    "floor": 3,
+    "type": "Meeting Room",
+    "lat": 1.340864,
+    "lng": 103.96341,
+    "coordApprox": true,
+    "osmLevel": 2,
+    "liftLobby": "Lift Lobby J",
+    "landmarks": [
+      "Building 3, Level 3",
+      "Lift Lobby J"
+    ]
+  },
+  {
+    "code": "3.308",
+    "name": "Galileo Room",
+    "building": "3",
+    "floor": 3,
+    "type": "Meeting Room",
+    "lat": 1.340864,
+    "lng": 103.96341,
+    "coordApprox": true,
+    "osmLevel": 2,
+    "liftLobby": "Lift Lobby J",
+    "landmarks": [
+      "Building 3, Level 3",
+      "Lift Lobby J"
+    ]
+  },
+  {
+    "code": "3.309",
+    "name": "Augmented Human Design Lab",
+    "building": "3",
+    "floor": 3,
+    "type": "Lab",
+    "lat": 1.340864,
+    "lng": 103.96341,
+    "coordApprox": true,
+    "osmLevel": 2,
+    "liftLobby": "Lift Lobby J",
+    "landmarks": [
+      "Building 3, Level 3",
+      "Lift Lobby J"
+    ]
+  },
+  {
+    "code": "3.310",
+    "name": "Composites Design Lab",
+    "building": "3",
+    "floor": 3,
+    "type": "Lab",
+    "lat": 1.340864,
+    "lng": 103.96341,
+    "coordApprox": true,
+    "osmLevel": 2,
+    "liftLobby": "Lift Lobby J",
+    "landmarks": [
+      "Building 3, Level 3",
+      "Lift Lobby J"
+    ]
+  },
+  {
+    "code": "3.311",
+    "name": "Dares Lab",
+    "building": "3",
+    "floor": 3,
+    "type": "Lab",
+    "lat": 1.340864,
+    "lng": 103.96341,
+    "coordApprox": true,
+    "osmLevel": 2,
+    "liftLobby": "Lift Lobby J",
+    "landmarks": [
+      "Building 3, Level 3",
+      "Lift Lobby J"
+    ]
+  },
+  {
+    "code": "5.101",
+    "name": "Makerspace-One",
+    "building": "5",
+    "floor": 1,
+    "type": "Lab",
+    "altNames": [
+      "Maker Space 1"
+    ],
+    "lat": 1.341645,
+    "lng": 103.962967,
+    "osmLevel": 0,
+    "osmKeys": [
+      "5.101"
+    ],
+    "landmarks": [
+      "Building 5, Level 1"
+    ]
+  },
+  {
+    "code": "5.101-0",
+    "name": "Scrapyard",
+    "building": "5",
+    "floor": 1,
+    "type": "Facility",
+    "altNames": [
+      "Woodstore"
+    ],
+    "lat": 1.341594,
+    "lng": 103.963142,
+    "osmLevel": 0,
+    "osmKeys": [
+      "5.101-0"
+    ],
+    "landmarks": [
+      "Building 5, Level 1"
+    ]
+  },
+  {
+    "code": "5.101-06",
+    "name": "Woodwork Section",
+    "building": "5",
+    "floor": 1,
+    "type": "Facility",
+    "lat": 1.34153,
+    "lng": 103.963038,
+    "osmLevel": 0,
+    "osmKeys": [
+      "5.101-06"
+    ],
+    "landmarks": [
+      "Building 5, Level 1"
+    ]
+  },
+  {
+    "code": "5.101-07",
+    "name": "Assembly space",
+    "building": "5",
+    "floor": 1,
+    "type": "Facility",
+    "lat": 1.341502,
+    "lng": 103.962867,
+    "osmLevel": 0,
+    "osmKeys": [
+      "5.101-07"
+    ],
+    "landmarks": [
+      "Building 5, Level 1"
+    ]
+  },
+  {
+    "code": "5.101-08",
+    "name": "Fab Lab",
+    "building": "5",
+    "floor": 1,
+    "type": "Lab",
+    "panoScenes": [
+      {
+        "scene": "fab_lab_level_1_entrance",
+        "title": "Fab Lab entrance"
+      },
+      {
+        "scene": "fab_lab_level_1_3d_printers",
+        "title": "3D printers"
+      },
+      {
+        "scene": "fab_lab_level_1_assembly_space",
+        "title": "Assembly space"
+      },
+      {
+        "scene": "fab_lab_level_2_maker_space",
+        "title": "Maker space"
+      },
+      {
+        "scene": "fab_lab_level_2_electronics_lab",
+        "title": "Electronics lab"
+      },
+      {
+        "scene": "fab_lab_level_2_laser_cutting_room",
+        "title": "Laser cutting room"
+      }
+    ],
+    "lat": 1.341613,
+    "lng": 103.96275,
+    "osmLevel": 0,
+    "osmKeys": [
+      "5.101-08"
+    ],
+    "landmarks": [
+      "Building 5, Level 1"
+    ]
+  },
+  {
+    "code": "5.101-09",
+    "name": "NightOwl Makerspace",
+    "building": "5",
+    "floor": 1,
+    "type": "Lab",
+    "lat": 1.341501,
+    "lng": 103.962704,
+    "osmLevel": 0,
+    "osmKeys": [
+      "5.101-09"
+    ],
+    "landmarks": [
+      "Building 5, Level 1"
+    ]
+  },
+  {
+    "code": "5.101-14",
+    "name": "Air Compressor Room",
+    "building": "5",
+    "floor": 1,
+    "type": "Meeting Room",
+    "lat": 1.34165,
+    "lng": 103.962763,
+    "osmLevel": 0,
+    "osmKeys": [
+      "5.101-14"
+    ],
+    "landmarks": [
+      "Building 5, Level 1"
+    ]
+  },
+  {
+    "code": "5.101-15",
+    "name": "Composite Section",
+    "building": "5",
+    "floor": 1,
+    "type": "Facility",
+    "lat": 1.341636,
+    "lng": 103.96281,
+    "osmLevel": 0,
+    "osmKeys": [
+      "5.101-15"
+    ],
+    "landmarks": [
+      "Building 5, Level 1"
+    ]
+  },
+  {
+    "code": "5.101-16",
+    "name": "Painting Preparation Section",
+    "building": "5",
+    "floor": 1,
+    "type": "Facility",
+    "lat": 1.341635,
+    "lng": 103.962872,
+    "osmLevel": 0,
+    "osmKeys": [
+      "5.101-16"
+    ],
+    "landmarks": [
+      "Building 5, Level 1"
+    ]
+  },
+  {
+    "code": "5.106",
+    "name": "Logistic Centre",
+    "building": "5",
+    "floor": 1,
+    "type": "Facility",
+    "lat": 1.341722,
+    "lng": 103.962761,
+    "osmLevel": 0,
+    "osmKeys": [
+      "5.106"
+    ],
+    "landmarks": [
+      "Building 5, Level 1"
+    ]
+  },
+  {
+    "code": "5.108",
+    "name": "Fire Command Centre (FCC)",
+    "building": "5",
+    "floor": 1,
+    "type": "Facility",
+    "lat": 1.341776,
+    "lng": 103.962869,
+    "osmLevel": 0,
+    "osmKeys": [
+      "5.108"
+    ],
+    "landmarks": [
+      "Building 5, Level 1"
+    ]
+  },
+  {
+    "code": "5.109",
+    "name": "Security Control room",
+    "building": "5",
+    "floor": 1,
+    "type": "Meeting Room",
+    "lat": 1.34171,
+    "lng": 103.96294,
+    "osmLevel": 0,
+    "osmKeys": [
+      "5.109"
+    ],
+    "landmarks": [
+      "Building 5, Level 1"
+    ]
+  },
+  {
+    "code": "5.110",
+    "name": "FM Office",
+    "building": "5",
+    "floor": 1,
+    "type": "Facility",
+    "lat": 1.341732,
+    "lng": 103.963037,
+    "osmLevel": 0,
+    "osmKeys": [
+      "5.110"
+    ],
+    "landmarks": [
+      "Building 5, Level 1"
+    ]
+  },
+  {
+    "code": "5.201",
+    "name": "Electronic Lab / Laser Cutting Section / Maker Space-Two",
+    "building": "5",
+    "floor": 2,
+    "type": "Lab",
+    "altNames": [
+      "Maker Space 2"
+    ],
+    "lat": 1.341573,
+    "lng": 103.962853,
+    "osmLevel": 1,
+    "osmKeys": [
+      "5.201"
+    ],
+    "landmarks": [
+      "Building 5, Level 2"
+    ]
+  },
+  {
+    "code": "5.202",
+    "name": "Pantry Booth",
+    "building": "5",
+    "floor": 2,
+    "type": "Facility",
+    "lat": 1.341543,
+    "lng": 103.962674,
+    "osmLevel": 1,
+    "osmKeys": [
+      "5.202"
+    ],
+    "landmarks": [
+      "Building 5, Level 2"
+    ]
+  },
+  {
+    "code": "5.301",
+    "name": "Alumini Office / Lounge",
+    "building": "5",
+    "floor": 3,
+    "type": "Facility",
+    "mapName": "Alumni Office / Lounge - 5.301",
+    "lat": 1.341472,
+    "lng": 103.962568,
+    "osmLevel": 2,
+    "osmKeys": [
+      "5.301"
+    ],
+    "landmarks": [
+      "Building 5, Level 3"
+    ]
+  },
+  {
+    "code": "5.302",
+    "name": "Training Room",
+    "building": "5",
+    "floor": 3,
+    "type": "Meeting Room",
+    "lat": 1.34153,
+    "lng": 103.962661,
+    "osmLevel": 2,
+    "osmKeys": [
+      "5.302"
+    ],
+    "landmarks": [
+      "Building 5, Level 3"
+    ]
+  },
+  {
+    "code": "5.303",
+    "name": "Office Undergraduate Studies",
+    "building": "5",
+    "floor": 3,
+    "type": "Facility",
+    "altNames": [
+      "Career Development Centre"
+    ],
+    "lat": 1.341726,
+    "lng": 103.962794,
+    "osmLevel": 2,
+    "osmKeys": [
+      "5.303"
+    ],
+    "landmarks": [
+      "Building 5, Level 3"
+    ]
+  },
+  {
+    "code": "55.222",
+    "name": "Multipurpose Hall (MPH) 1",
+    "building": "55",
+    "floor": 2,
+    "type": "Facility",
+    "mapName": "Multi-Purpose Hall (MPH)",
+    "lat": 1.34218,
+    "lng": 103.964391,
+    "osmLevel": 1,
+    "osmKeys": [
+      "55.222A-B"
+    ],
+    "landmarks": [
+      "Building 55, Level 2"
+    ]
+  },
+  {
+    "code": "55.223",
+    "name": "Multipurpose Hall (MPH) 2",
+    "building": "55",
+    "floor": 2,
+    "type": "Facility",
+    "lat": 1.342084,
+    "lng": 103.964495,
+    "osmLevel": 1,
+    "osmKeys": [
+      "55.223A-B"
+    ],
+    "landmarks": [
+      "Building 55, Level 2"
+    ]
+  },
+  {
+    "code": "57.151",
+    "name": "Hostel Lounge",
+    "building": "57",
+    "floor": 1,
+    "type": "Facility",
+    "lat": 1.341914,
+    "lng": 103.964392,
+    "osmLevel": 0,
+    "osmKeys": [
+      "57.151"
+    ],
+    "landmarks": [
+      "Building 57, Level 1"
+    ]
+  },
+  {
+    "code": "57.251",
+    "name": "Hostel Lounge",
+    "building": "57",
+    "floor": 2,
+    "type": "Facility",
+    "lat": 1.341899,
+    "lng": 103.964427,
+    "osmLevel": 1,
+    "osmKeys": [
+      "57.251"
+    ],
+    "landmarks": [
+      "Building 57, Level 2"
+    ]
+  },
+  {
+    "code": "61.101",
+    "name": "Dance Studio 1",
+    "building": "61",
+    "floor": 1,
+    "type": "Studio",
+    "panoScenes": [
+      {
+        "scene": "dance_studio",
+        "title": "Dance Studio"
+      }
+    ],
+    "mapName": "Dance Studio 1 & 2 (DS1/2)",
+    "lat": 1.341647,
+    "lng": 103.964621,
+    "osmLevel": 0,
+    "osmKeys": [
+      "61.101"
+    ],
+    "landmarks": [
+      "Building 61, Level 1"
+    ]
+  },
+  {
+    "code": "61.102",
+    "name": "Dance Studio 2",
+    "building": "61",
+    "floor": 1,
+    "type": "Studio",
+    "lat": 1.341533,
+    "lng": 103.964522,
+    "osmLevel": 0,
+    "osmKeys": [
+      "61.102"
+    ],
+    "landmarks": [
+      "Building 61, Level 1"
+    ]
+  },
+  {
+    "code": "61.103",
+    "name": "Fitness Centre",
+    "building": "61",
+    "floor": 1,
+    "type": "Facility",
+    "altNames": [
+      "Fitness Center",
+      "Gym"
+    ],
+    "panoScenes": [
+      {
+        "scene": "gym",
+        "title": "Fitness Centre"
+      }
+    ],
+    "mapName": "Fitness Centre Gym",
+    "lat": 1.341911,
+    "lng": 103.96487,
+    "osmLevel": 0,
+    "osmKeys": [
+      "61.103"
+    ],
+    "landmarks": [
+      "Building 61, Level 1"
+    ]
+  },
+  {
+    "code": "61.105",
+    "name": "Sports Hall 1",
+    "building": "61",
+    "floor": 1,
+    "type": "Facility",
+    "altNames": [
+      "Indoor Sports Hall",
+      "ISH",
+      "Sports Hall 2"
+    ],
+    "panoScenes": [
+      {
+        "scene": "indoor_sports_hall",
+        "title": "Indoor Sports Hall"
+      }
+    ],
+    "lat": 1.341713,
+    "lng": 103.965058,
+    "osmLevel": 0,
+    "osmKeys": [
+      "61.105"
+    ],
+    "landmarks": [
+      "Building 61, Level 1"
+    ]
+  },
+  {
+    "code": "61.106",
+    "name": "Sports Hall 2",
+    "building": "61",
+    "floor": 1,
+    "type": "Facility",
+    "altNames": [
+      "Indoor Sports Hall",
+      "ISH",
+      "Sports Hall 1"
+    ],
+    "lat": 1.341411,
+    "lng": 103.964748,
+    "osmLevel": 0,
+    "osmKeys": [
+      "61.106"
+    ],
+    "landmarks": [
+      "Building 61, Level 1"
+    ]
+  },
+  {
+    "code": "61.201",
+    "name": "Dance Studio 3",
+    "building": "61",
+    "floor": 2,
+    "type": "Studio",
+    "lat": 1.341521,
+    "lng": 103.96453,
+    "osmLevel": 1,
+    "osmKeys": [
+      "61.201"
+    ],
+    "landmarks": [
+      "Building 61, Level 2"
+    ]
+  },
+  {
+    "code": "61.202",
+    "name": "Dance Studio 4",
+    "building": "61",
+    "floor": 2,
+    "type": "Studio",
+    "lat": 1.341601,
+    "lng": 103.964609,
+    "osmLevel": 1,
+    "osmKeys": [
+      "61.202"
+    ],
+    "landmarks": [
+      "Building 61, Level 2"
+    ]
+  },
+  {
+    "code": "61.203",
+    "name": "Dance Studio 5",
+    "building": "61",
+    "floor": 2,
+    "type": "Studio",
+    "lat": 1.341687,
+    "lng": 103.964685,
+    "osmLevel": 1,
+    "osmKeys": [
+      "61.203"
+    ],
+    "landmarks": [
+      "Building 61, Level 2"
+    ]
+  },
+  {
+    "code": "61.204",
+    "name": "Dance Studio 6",
+    "building": "61",
+    "floor": 2,
+    "type": "Studio",
+    "mapName": "Dance Studio 6 - 61.204 (DS6)",
+    "lat": 1.341878,
+    "lng": 103.964853,
+    "osmLevel": 1,
+    "osmKeys": [
+      "61.204"
+    ],
+    "landmarks": [
+      "Building 61, Level 2"
+    ]
+  },
+  {
+    "code": "61.205",
+    "name": "Dance Studio 7",
+    "building": "61",
+    "floor": 2,
+    "type": "Studio",
+    "mapName": "Dance Studio 7 - 61.205 (DS7)",
+    "lat": 1.341913,
+    "lng": 103.964909,
+    "osmLevel": 1,
+    "osmKeys": [
+      "61.205"
+    ],
+    "landmarks": [
+      "Building 61, Level 2"
+    ]
+  },
+  {
+    "code": "61.206",
+    "name": "Dance Studio 8",
+    "building": "61",
+    "floor": 2,
+    "type": "Studio",
+    "mapName": "Dance Studio 8 - 61.206 (DS8)",
+    "lat": 1.341983,
+    "lng": 103.964961,
+    "osmLevel": 1,
+    "osmKeys": [
+      "61.206"
+    ],
+    "landmarks": [
+      "Building 61, Level 2"
+    ]
+  },
+  {
+    "code": "61.208",
+    "name": "Office of Housing",
+    "building": "61",
+    "floor": 2,
+    "type": "Facility",
+    "altNames": [
+      "Office of Housing @ 61"
+    ],
+    "mapName": "Office of Housing @ 61 - 61.208",
+    "lat": 1.341769,
+    "lng": 103.96495,
+    "osmLevel": 1,
+    "osmKeys": [
+      "61.208"
+    ],
+    "landmarks": [
+      "Building 61, Level 2"
+    ]
+  },
+  {
+    "code": "Antique House",
+    "name": "Antique House",
+    "building": "2",
+    "floor": 1,
+    "type": "Facility",
+    "facility": true,
+    "panoScenes": [
+      {
+        "scene": "antique_house",
+        "title": "Antique Houses"
+      }
+    ],
+    "lat": 1.340975,
+    "lng": 103.962363,
+    "coordApprox": true,
+    "osmLevel": 0,
+    "liftLobby": "Lift Lobby F",
+    "landmarks": [
+      "Building 2, Level 1",
+      "Lift Lobby F"
+    ]
+  },
+  {
+    "code": "Campus Centre",
+    "name": "Campus Centre",
+    "building": "2",
+    "floor": 1,
+    "type": "Facility",
+    "facility": true,
+    "panoScenes": [
+      {
+        "scene": "campus_centre",
+        "title": "Campus Centre"
+      }
+    ],
+    "lat": 1.340836,
+    "lng": 103.963064,
+    "osmKeys": [
+      "Campus Centre"
+    ],
+    "osmLevel": 0,
+    "liftLobby": "Lift Lobby E",
+    "landmarks": [
+      "Building 2, Level 1",
+      "Lift Lobby E"
+    ]
+  },
+  {
+    "code": "Hostel",
+    "name": "Hostel",
+    "building": "55",
+    "floor": 1,
+    "type": "Facility",
+    "facility": true,
+    "panoScenes": [
+      {
+        "scene": "hostel_hostel_room",
+        "title": "Hostel Room"
+      },
+      {
+        "scene": "hostel_kitchen",
+        "title": "Communal Kitchen"
+      },
+      {
+        "scene": "hostel_meeting_room",
+        "title": "Meeting Room"
+      },
+      {
+        "scene": "hostel_recreation_room",
+        "title": "Recreation Room"
+      }
+    ],
+    "altNames": [
+      "Blk 55",
+      "Blk 57",
+      "Blk 59"
+    ],
+    "lat": 1.342075,
+    "lng": 103.964238,
+    "osmLevel": 0,
+    "osmKeys": [
+      "Hostel Blk 55 Lobby",
+      "Hostel Blk 57 Lobby",
+      "Hostel Blk 59 Lobby"
+    ],
+    "landmarks": [
+      "Building 55, Level 1"
+    ]
+  },
+  {
+    "code": "Library",
+    "name": "Library",
+    "building": "1",
+    "floor": 1,
+    "type": "Facility",
+    "facility": true,
+    "panoScenes": [
+      {
+        "scene": "library_level_1_lounge_area_near_lift",
+        "title": "Library L1 - Lounge"
+      },
+      {
+        "scene": "library_level_1_materials_collection",
+        "title": "Library L1 - Materials Collection"
+      },
+      {
+        "scene": "library_level_2_green_steps_area",
+        "title": "Library L2 - Parkscape"
+      },
+      {
+        "scene": "library_level_3_near_discussion_booths",
+        "title": "Library L3 - Discussion Booths"
+      }
+    ],
+    "mapName": "Library Lv 1 - 1.101",
+    "lat": 1.340241,
+    "lng": 103.96227,
+    "coordApprox": true,
+    "osmLevel": 0,
+    "liftLobby": "Lift Lobby C",
+    "landmarks": [
+      "Building 1, Level 1",
+      "Lift Lobby C"
+    ]
+  },
+  {
+    "code": "Stadium",
+    "name": "Stadium",
+    "building": "61",
+    "floor": 1,
+    "type": "Facility",
+    "facility": true,
+    "panoScenes": [
+      {
+        "scene": "track_and_field",
+        "title": "Track & Field"
+      }
+    ],
+    "altNames": [
+      "Track & Field"
+    ],
+    "lat": 1.341736,
+    "lng": 103.964808,
+    "coordApprox": true,
+    "osmLevel": 0,
+    "landmarks": [
+      "Building 61, Level 1"
+    ]
+  },
+  {
+    "code": "Swimming Pool",
+    "name": "Swimming Pool",
+    "building": "61",
+    "floor": 1,
+    "type": "Facility",
+    "facility": true,
+    "panoScenes": [
+      {
+        "scene": "pool",
+        "title": "Swimming Pool"
+      }
+    ],
+    "mapName": "Swimming Pool",
+    "lat": 1.342004,
+    "lng": 103.965184,
+    "osmLevel": 0,
+    "osmKeys": [
+      "Swimming Pool"
+    ],
+    "landmarks": [
+      "Building 61, Level 1"
+    ]
+  }
+]

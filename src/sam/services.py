@@ -1,0 +1,77 @@
+"""Food and printing records, and the bus stops around campus."""
+
+import json
+from dataclasses import dataclass
+from datetime import date
+from pathlib import Path
+
+from sam.search import SERVICES, tokenize
+
+DATA = Path(__file__).resolve().parents[2] / "data"
+
+# Words that ask for food or printing in general rather than for one outlet.
+GENERIC = {word for words in SERVICES.values() for word in words} - {"canteen", "cafe", "coffee"}
+# Too vague to pick an outlet when nobody mentioned food.
+VAGUE = GENERIC | {"library", "building", "level", "court", "option", "own", "paradise", "facing"}
+
+
+@dataclass(frozen=True)
+class Service:
+    kind: str
+    name: str
+    location: str
+    about: str
+    hours: str | None
+    keywords: tuple[str, ...]
+    source: str
+    checked_on: str
+    confirmed: bool  # False: we could not read the source page ourselves
+    lat: float | None = None
+    lng: float | None = None
+    approximate: bool = False  # the position is a neighbour's
+
+
+@dataclass(frozen=True)
+class BusStop:
+    code: str
+    name: str
+    road: str
+    lat: float
+    lng: float
+    services: dict[str, str]  # service number -> where it goes from this side of the road
+
+
+def load_services(path: Path = DATA / "services.json") -> list[Service]:
+    rows = json.loads(path.read_text(encoding="utf-8"))
+    services = [Service(**{**row, "keywords": tuple(row["keywords"])}) for row in rows]
+    for service in services:
+        date.fromisoformat(service.checked_on)
+        if service.kind not in SERVICES or not service.source.startswith("https://"):
+            raise ValueError(f"{service.name} needs a known kind and a source link")
+    return services
+
+
+def load_bus_stops(path: Path = DATA / "bus_stops.json") -> list[BusStop]:
+    rows = json.loads(path.read_text(encoding="utf-8"))["stops"]
+    return [BusStop(**row) for row in rows]
+
+
+class ServiceSearch:
+    def __init__(self, services: list[Service]):
+        self.services = services
+        self._names = {s: set(tokenize(s.name)) for s in services}
+        self._words = {
+            s: self._names[s] | set(tokenize(" ".join((s.about, *s.keywords)))) for s in services
+        }
+
+    def of_kind(self, kind: str, query: str) -> list[Service]:
+        """Everything of one kind, narrowed if the query names a dish or an outlet."""
+        everything = [s for s in self.services if s.kind == kind]
+        wanted = set(tokenize(query)) - GENERIC
+        return [s for s in everything if wanted & self._words[s]] or everything
+
+    def mentioned(self, query: str) -> list[Service]:
+        """Food outlets a query points to without saying "food": "luckin", "halal"."""
+        words = set(tokenize(query)) - VAGUE
+        food = [s for s in self.services if s.kind == "food"]
+        return [s for s in food if words and words <= self._words[s]]

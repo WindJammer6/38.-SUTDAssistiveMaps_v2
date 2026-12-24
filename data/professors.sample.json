@@ -1,0 +1,47 @@
+[
+  {
+    "name": "Ada Sample",
+    "title": "Associate Professor",
+    "pillars": ["ISTD"],
+    "email": "ada.sample@example.com",
+    "office": "SAMPLE-01",
+    "source": "placeholder",
+    "checked_on": null
+  },
+  {
+    "name": "Ben Sample",
+    "title": "Assistant Professor",
+    "pillars": ["EPD"],
+    "email": "ben.sample@example.com",
+    "office": "SAMPLE-02",
+    "source": "placeholder",
+    "checked_on": null
+  },
+  {
+    "name": "Chloe Placeholder",
+    "title": "Professor",
+    "pillars": ["ASD"],
+    "email": "chloe.placeholder@example.com",
+    "office": "SAMPLE-03",
+    "source": "placeholder",
+    "checked_on": null
+  },
+  {
+    "name": "Dev Mockup",
+    "title": "Senior Lecturer",
+    "pillars": ["ESD"],
+    "email": "dev.mockup@example.com",
+    "office": "SAMPLE-04",
+    "source": "placeholder",
+    "checked_on": null
+  },
+  {
+    "name": "Farah Testcase",
+    "title": "Professor of Practice",
+    "pillars": ["DAI", "ISTD"],
+    "email": "farah.testcase@example.com",
+    "office": null,
+    "source": "placeholder",
+    "checked_on": null
+  }
+]

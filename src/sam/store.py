@@ -1,0 +1,173 @@
+"""What has to survive between messages: recent chat, daily limits and updates already handled.
+
+On a laptop Sam keeps these in memory. On Azure Sam stops when nobody is using it, so they live in
+one Azure table. Every row has an `expires` time. The table doesn't delete old rows by itself, so
+Sam does it while awake.
+"""
+
+import json
+import logging
+import os
+import time
+from collections import Counter
+from datetime import UTC, datetime, timedelta
+
+log = logging.getLogger("sam.store")
+
+DAY = 24 * 60 * 60
+TABLE = "sam"
+
+
+class MemoryLimits:
+    """Counts agent questions for one running copy of Sam."""
+
+    def __init__(self):
+        self._day = None
+        self._used: Counter[int] = Counter()
+
+    def take(self, day: str, chat_id: int, chat_limit: int, total_limit: int) -> bool:
+        if day != self._day:
+            self._day = day
+            self._used.clear()
+        if self._used[chat_id] >= chat_limit or self._used.total() >= total_limit:
+            return False
+        self._used[chat_id] += 1
+        return True
+
+
+class LimitReached(Exception):
+    pass
+
+
+def open_table():
+    """TABLE_ENDPOINT on Azure, where Sam's own identity is the key, so there is no password.
+    TABLE_CONNECTION_STRING for the emulator on a laptop."""
+    from azure.data.tables import TableClient
+
+    # Short, because someone is waiting for the reply.
+    options = {"retry_total": 2, "connection_timeout": 3, "read_timeout": 5}
+    if connection := os.environ.get("TABLE_CONNECTION_STRING"):
+        return TableClient.from_connection_string(connection, TABLE, **options)
+    from azure.identity import ManagedIdentityCredential
+
+    endpoint = os.environ["TABLE_ENDPOINT"]
+    return TableClient(endpoint, TABLE, credential=ManagedIdentityCredential(), **options)
+
+
+class TableStore:
+    """If the table can't be reached, Sam forgets the chat and skips the LLM, but still answers."""
+
+    def __init__(self, table, clock=time.time):
+        self._table = table
+        self._clock = clock
+
+    def _expires(self, seconds: int) -> datetime:
+        return datetime.fromtimestamp(self._clock(), UTC) + timedelta(seconds=seconds)
+
+    def is_new(self, update_id: int) -> bool:
+        """False if this update was seen before. Telegram resends one when a reply is slow."""
+        from azure.core.exceptions import AzureError, ResourceExistsError
+
+        row = {"PartitionKey": "update", "RowKey": str(update_id), "expires": self._expires(DAY)}
+        try:
+            self._table.create_entity(row)
+        except ResourceExistsError:
+            return False
+        except AzureError as error:
+            log.error("Couldn't check for a repeated update: %s", type(error).__name__)
+        return True
+
+    def load(self, chat_id: int) -> dict:
+        from azure.core.exceptions import AzureError, ResourceNotFoundError
+
+        try:
+            # An expired row can still be here; the ages inside are checked as well.
+            return json.loads(self._table.get_entity("chat", str(chat_id))["state"])
+        except ResourceNotFoundError:
+            return {}
+        except AzureError as error:
+            log.error("Couldn't load a chat: %s", type(error).__name__)
+            return {}
+
+    def save(self, chat_id: int, state: dict, seconds: int) -> None:
+        from azure.core.exceptions import AzureError
+        from azure.data.tables import UpdateMode
+
+        row = {"PartitionKey": "chat", "RowKey": str(chat_id)}
+        try:
+            if state:
+                row |= {"state": json.dumps(state), "expires": self._expires(seconds)}
+                self._table.upsert_entity(row, mode=UpdateMode.REPLACE)
+            else:
+                self._table.delete_entity(row["PartitionKey"], row["RowKey"])
+        except AzureError as error:
+            log.error("Couldn't save a chat: %s", type(error).__name__)
+
+    def take(self, day: str, chat_id: int, chat_limit: int, total_limit: int) -> bool:
+        from azure.core.exceptions import AzureError
+
+        try:
+            self._add_one(f"{day}_{chat_id}", chat_limit)
+            self._add_one(day, total_limit)
+        except LimitReached:
+            return False
+        except AzureError as error:
+            log.error("Couldn't check the daily limit: %s", type(error).__name__)
+            return False
+        return True
+
+    def _add_one(self, key: str, limit: int) -> None:
+        """Only counts if nobody else changed the row in between, so two questions at the same
+        moment can't both take the last one."""
+        from azure.core import MatchConditions
+        from azure.core.exceptions import (
+            ResourceExistsError,
+            ResourceModifiedError,
+            ResourceNotFoundError,
+        )
+        from azure.data.tables import UpdateMode
+
+        for _ in range(10):
+            row = {"PartitionKey": "limit", "RowKey": key, "expires": self._expires(2 * DAY)}
+            try:
+                found = self._table.get_entity("limit", key)
+            except ResourceNotFoundError:
+                found = None
+            asked = found["asked"] if found else 0
+            if asked >= limit:
+                raise LimitReached
+            row["asked"] = asked + 1
+            try:
+                if found is None:
+                    self._table.create_entity(row)
+                else:
+                    self._table.update_entity(
+                        row,
+                        mode=UpdateMode.REPLACE,
+                        etag=found.metadata["etag"],
+                        match_condition=MatchConditions.IfNotModified,
+                    )
+                return
+            except (ResourceExistsError, ResourceModifiedError):
+                continue  # someone else counted first
+        raise LimitReached  # too busy to count safely, so don't use the LLM
+
+    def delete_expired(self) -> None:
+        from azure.core import MatchConditions
+        from azure.core.exceptions import AzureError, ResourceModifiedError, ResourceNotFoundError
+
+        try:
+            rows = self._table.query_entities(
+                "expires lt @now", parameters={"now": self._expires(0)}
+            )
+            for row in rows:
+                try:
+                    self._table.delete_entity(
+                        row,
+                        etag=row.metadata["etag"],
+                        match_condition=MatchConditions.IfNotModified,
+                    )
+                except (ResourceModifiedError, ResourceNotFoundError):
+                    pass  # it was renewed or deleted meanwhile
+        except AzureError as error:
+            log.error("Couldn't delete expired rows: %s", type(error).__name__)

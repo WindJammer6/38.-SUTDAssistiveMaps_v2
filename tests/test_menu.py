@@ -1,0 +1,96 @@
+"""The Telegram command menu."""
+
+import asyncio
+from datetime import datetime
+from types import SimpleNamespace
+from unittest.mock import AsyncMock
+
+import pytest
+from fakes import bus, bus_feed, make_dialog
+from telegram import Chat, Message, MessageEntity, Update, User
+from telegram.error import NetworkError
+
+from sam.assistant import Assistant
+from sam.dialog import HELP
+from sam.telegram_bot import COMMANDS, build_app, set_menu
+
+
+class NoAgent:
+    def answer(self, question, background=""):
+        raise AssertionError(f"The LLM was asked: {question}")
+
+
+def run(text):
+    """Send a command through the real handlers and return what Sam sends back."""
+    feed = bus_feed({"96449": {"20": [bus(120)]}, "96049": {"24": [bus(300)], "5": [bus(60)]}})
+    sam = Assistant(make_dialog(buses=feed), NoAgent())
+    app = build_app("123:fake", sam)
+    command = MessageEntity(MessageEntity.BOT_COMMAND, 0, len(text.split()[0]))
+    message = Message(
+        1, datetime.now(), Chat(7, "private"), User(7, "T", False), text=text, entities=[command]
+    )
+    message.set_bot(SimpleNamespace(username="sam_test_bot"))
+    update = Update(1, message=message)
+    for handler in app.handlers[0]:
+        match = handler.check_update(update)
+        if match is not None and match is not False:
+            break
+    args = match[0] if isinstance(match, tuple) else []
+    context = SimpleNamespace(args=args, bot=SimpleNamespace(send_message=AsyncMock()))
+    asyncio.run(handler.callback(update, context))
+    sent = context.bot.send_message.call_args
+    return sent.args[1], sent.kwargs["reply_markup"]
+
+
+def test_start_introduces_sam_and_leaves_the_details_to_help():
+    text, _ = run("/start")
+    assert text.startswith("Hi, I'm Sam v2.")
+    assert "SUTD Assistive Maps" in text
+    assert "/help" in text and HELP not in text
+
+
+def test_help_lists_every_command():
+    text, _ = run("/help")
+    assert HELP in text
+    assert all(f"/{name}: {about}" in text for name, about in COMMANDS.items())
+
+
+def test_buses_shows_every_stop_or_one_service():
+    text, _ = run("/buses")
+    assert "20 to" in text and "24 to" in text
+    text, _ = run("/buses 24")
+    assert "24 to" in text and "20 to" not in text
+
+
+def test_busstops_offers_a_button_per_stop():
+    text, markup = run("/busstops")
+    buttons = [button for row in markup.inline_keyboard for button in row]
+    assert text == "Which bus stop?"
+    assert len(buttons) == 4
+    for button in buttons:
+        code = button.callback_data.removeprefix("stop:")
+        assert code in make_dialog().pick(1, button.callback_data).text
+
+
+@pytest.mark.parametrize(
+    "command, heading", [("/food", "Places to eat"), ("/printing", "Printing on campus")]
+)
+def test_food_and_printing(command, heading):
+    assert heading in run(command)[0]
+    assert heading in run(f"{command}@sam_test_bot")[0]  # how groups send it
+
+
+def test_unknown_commands_get_help():
+    assert "Commands:" in run("/timetable")[0]
+
+
+def test_menu_matches_the_commands():
+    app = SimpleNamespace(bot=SimpleNamespace(set_my_commands=AsyncMock()))
+    asyncio.run(set_menu(app))
+    sent = app.bot.set_my_commands.call_args.args[0]
+    assert [c.command for c in sent] == list(COMMANDS)
+
+
+def test_bot_starts_even_if_the_menu_cannot_be_set():
+    failing = AsyncMock(side_effect=NetworkError("offline"))
+    asyncio.run(set_menu(SimpleNamespace(bot=SimpleNamespace(set_my_commands=failing))))
