@@ -24,7 +24,7 @@ jobs:
           client-id: 4918d28c-57fd-43bb-971e-33e288a713a9
           tenant-id: 3476b776-e990-4f72-b950-62489831623d
           subscription-id: 30de5679-7e02-4640-a81a-0851128485dd
-      - run: uv run --locked --no-dev python scripts/usage_report.py
+      - run: uv run --locked --no-dev --group server python scripts/usage_report.py
       - name: Save the README
         run: |
           git config user.name "github-actions[bot]"
