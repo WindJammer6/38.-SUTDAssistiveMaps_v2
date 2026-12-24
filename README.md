@@ -10,7 +10,7 @@ SAM follows one rule: **facts come from a data source, never from the LLM**. A s
 On SAM's own 100 test questions, the simple search alone answers 61 correctly and says it isn't sure about the other 39. With the agent, the best run answered 98 correctly. That is optimistic, because fixes were made after reading earlier mistakes. On 25 separate questions it got 20. See [PLAN.md](PLAN.md) for the details.
 
 **Personal thoughts for this project:**
-The new wave of AI engineers is expected to know more than how to apply AI. The role now also calls for agentic AI, cloud engineering (DevOps), backend development, version control and more. I built this project to teach myself all of that.
+The new wave of AI engineers is expected to know more than how to apply AI. The role now also calls for agentic AI, cloud engineering (DevOps), backend development, version control, CI/CD, A/B testing, and more. I built this project to teach myself all of that.
 
 The original SAM chatbot was also overdue for an update. Much of its information is outdated, and it was built before the LLM era, so I wanted to enhance it with agentic capabilities.
 
