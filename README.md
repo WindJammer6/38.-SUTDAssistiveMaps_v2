@@ -3,11 +3,11 @@
 **Short description of SAM v2**:
 SUTD Assistive Maps, or SAM, is a Telegram bot that helps students and visitors find their way around the Singapore University of Technology and Design (SUTD). Ask it the way you'd ask a friend, such as "where is TT20?" or "I need a room for a group discussion". It is a rebuild of the original SAM bot, with a Large Language Model (LLM) agent added for questions that a simple search can't answer.
 
-Key features include finding rooms by name, code, nickname or typo, map pins, the places closest to you, food and printing on campus, live bus times, a rain forecast, and professors' offices.
+Key features include finding rooms by name, code, nickname or typo, map pins, the places closest to you, food and printing on campus, live bus times, a rain forecast, and links to SUTD's own pages for professors.
 
 SAM follows one rule: **facts come from a data source, never from the LLM**. A simple search answers first, which is free and instant. Only when it isn't sure does a LangGraph agent running on Google Gemini take over. The agent can only look things up with SAM's own tools, and a final check rejects any room number, link or place name that no tool returned.
 
-On SAM's own 100 test questions, the simple search alone answers 60 correctly and says it isn't sure about the other 40. With the agent, the best run answered 98 correctly. That is optimistic, because fixes were made after reading earlier mistakes. On 25 separate questions it got 20. See [PLAN.md](PLAN.md) for the details.
+On SAM's own 100 test questions, the simple search alone answers 61 correctly and says it isn't sure about the other 39. With the agent, the best run answered 98 correctly. That is optimistic, because fixes were made after reading earlier mistakes. On 25 separate questions it got 20. See [PLAN.md](PLAN.md) for the details.
 
 **Personal thoughts for this project:**
 The new wave of AI engineers is expected to know more than how to apply AI. The role now also calls for agentic AI, cloud engineering (DevOps), backend development, version control and more. I built this project to teach myself all of that.
@@ -23,7 +23,7 @@ SAM v2 also relies on open data from [modSUTD](https://github.com/modsutd-commun
 
 **Disclaimers:**
 - SAM v2 is a student project. It is not affiliated with SUTD.
-- The main bot still runs on a laptop, so it is sometimes offline. A test copy runs on Azure, and the main bot will move there next.
+- SAM runs on Azure and sleeps when nobody is using it, so the first reply after a quiet spell takes a few seconds longer.
 - Most records have not been checked in person.
 - "Closest" means a straight line on the map, not a walking route.
 - Food information can't confirm halal certification. Please ask the outlet.
@@ -38,6 +38,7 @@ Frameworks and tools used:
 
 ![LangGraph](https://img.shields.io/badge/LangGraph-1C3C3C?logo=langgraph&logoColor=white&style=for-the-badge)
 ![LangChain](https://img.shields.io/badge/LangChain-1C3C3C?logo=langchain&logoColor=white&style=for-the-badge)
+![LangSmith](https://img.shields.io/badge/LangSmith-1C3C3C?logo=langchain&logoColor=white&style=for-the-badge)
 ![Google Gemini](https://img.shields.io/badge/Google_Gemini-4285F4?logo=googlegemini&logoColor=white&style=for-the-badge)
 ![Telegram Bot API](https://img.shields.io/badge/Telegram_Bot_API-26A5E4?logo=telegram&logoColor=white&style=for-the-badge)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white&style=for-the-badge)
@@ -62,7 +63,7 @@ Frameworks and tools used:
 
 ## Architecture <a name="architecture"></a>
 
-Solid lines are the main bot today. Dashed lines are the test copy on Azure, which the main bot will move to next.
+Both bots, the main one and a test one, run on Azure in the same way. Dashed lines are only used while developing.
 
 ```mermaid
 %%{init: {"flowchart": {"subGraphTitleMargin": {"top": 6, "bottom": 28}}}}%%
@@ -70,12 +71,12 @@ flowchart TB
     user(["Student on Telegram"]) <--> telegram["Telegram Bot API"]
 
     subgraph hosting[" "]
-        laptop["<b>Laptop, today</b><br/>telegram_bot.py<br/>Long polling: SAM asks for new messages"]
-        azure["<b>Azure Container Apps, test copy</b><br/>FastAPI in a Docker image, server.py<br/>Webhook: Telegram sends each message"]
+        laptop["<b>Laptop, for development</b><br/>telegram_bot.py<br/>Long polling: SAM asks for new messages"]
+        azure["<b>Azure Container Apps</b><br/>FastAPI in a Docker image, server.py<br/>Webhook: Telegram sends each message"]
     end
 
-    telegram <-->|polling| laptop
-    telegram <-.->|webhook + secret| azure
+    telegram <-.->|polling| laptop
+    telegram <-->|webhook + secret| azure
 
     subgraph brain["SAM's logic"]
         assistant["<b>assistant.py</b><br/>Decides who answers, and keeps the daily limits"]
@@ -86,22 +87,23 @@ flowchart TB
         agent -->|looks facts up with tools| simple
     end
 
-    laptop --> assistant
-    azure -.-> assistant
+    laptop -.-> assistant
+    azure --> assistant
 
-    simple --> records[("<b>Records in data/</b><br/>Rooms, hostel, food, printing, bus stops, professors")]
+    simple --> records[("<b>Records in data/</b><br/>Rooms, hostel, Food, printing, bus stops")]
     simple --> live["<b>Live feeds</b><br/>LTA bus times<br/>NEA rain forecast"]
     agent <--> gemini["Google Gemini API"]
-    assistant -.-> table[("<b>Azure Table Storage</b><br/>Recent chat, daily limits, handled messages<br/>In memory on a laptop")]
+    agent --> langsmith["<b>LangSmith</b><br/>A record of each step the agent took"]
+    assistant --> table[("<b>Azure Table Storage</b><br/>Recent chat, daily limits, handled messages<br/>In memory on a laptop")]
 
     subgraph delivery["How a change reaches users (CI/CD)"]
         direction LR
         github["Code on GitHub"] -->|CI| actions["<b>GitHub Actions</b><br/>Ruff and pytest"]
         actions -->|if the tests pass| image["Docker image in<br/>GitHub's registry"]
-        image -.->|by hand for now| release["Release to Azure<br/>infra/main.bicep"]
+        image -->|CD| release["<b>release.py</b><br/>Test bot first, then the main bot.<br/>Goes back if a version doesn't start"]
     end
 
-    release -.-> azure
+    release --> azure
 ```
 
 What happens to a message:
@@ -133,13 +135,12 @@ flowchart TB
     check -->|yes| reply(["Reply"])
     check -->|still no| fallback(["The simple reply"])
 
-    run --> search_places & find_nearby & find_professor & find_services & get_bus_times & get_rain_forecast
+    run --> search_places & find_nearby & find_services & get_bus_times & get_rain_forecast
 
     search_places --> places[("modSUTD venues<br/>+ hostel blocks")]
     find_nearby --> places
     find_nearby --> services[("Food, printing<br/>and bus stops")]
     find_services --> services
-    find_professor --> professors[("SUTD faculty<br/>directory")]
     get_bus_times --> services
     get_bus_times --> lta["LTA DataMall"]
     get_rain_forecast --> nea["NEA, through<br/>data.gov.sg"]
@@ -149,7 +150,6 @@ flowchart TB
 |---|---|
 | `search_places` | Where is it, and which room fits what I need? |
 | `find_nearby` | What is close to this place? |
-| `find_professor` | Who is this professor, and where is their office? |
 | `find_services` | Where can I eat or print? |
 | `get_bus_times` | When is the next bus? |
 | `get_rain_forecast` | Will it rain in the next two hours? |
@@ -168,11 +168,11 @@ flowchart TB
 | Bus stops and headings | [SUTD's website](https://www.sutd.edu.sg/contact-us/directions-to-sutd/), [BusRouter SG](https://busrouter.sg) and LTA DataMall | `data/bus_stops.json` |
 | Bus times | [LTA DataMall](https://datamall.lta.gov.sg), live | Not saved |
 | Rain forecast | NEA, through [data.gov.sg](https://data.gov.sg), live. It uses Tampines, the forecast area closest to SUTD | Not saved |
-| Professors' offices and emails | [SUTD's public faculty directory](https://www.sutd.edu.sg/about/people/faculty/) | `data/professors.json`, **not in this repository** |
+| Professors | Links to [SUTD's faculty directory](https://www.sutd.edu.sg/about/people/faculty/) | Not saved |
 
-SUTD's website terms ask for written permission before its content is republished, so the professor records stay out of this repository. Without them, SAM links to SUTD's own pages instead. `data/professors.sample.json` holds invented people, used only in tests.
+SUTD's website terms ask for written permission before its content is republished, so SAM links to SUTD's pages for professors instead of copying them. `data/professors.sample.json` holds invented people, used only in tests.
 
-**What SAM keeps about you:** on Azure, a chat's last three exchanges and its last place are used for 10 minutes, and deleted the next time SAM is awake. Shared locations are never saved or sent to the LLM. Questions that go to the agent are sent to Google, which may use them to improve its products while SAM is on Gemini's free tier.
+**What SAM keeps about you:** on Azure, a chat's last three exchanges and its last place are used for 10 minutes, and deleted the next time SAM is awake. Shared locations are never saved or sent to the LLM. Questions that go to the agent are sent to Google, which may use them to improve its products while SAM is on Gemini's free tier. LangSmith gets a record of the steps the agent took: the main bot sends times, tools and token counts but not what anyone wrote, while the test bot sends the text too.
 
 <br>
 
@@ -182,10 +182,12 @@ SUTD's website terms ask for written permission before its content is republishe
 |---|---|---|
 | CI | GitHub Actions checks the code with Ruff and runs about 300 tests on every push, including against Microsoft's table emulator | Working |
 | Docker | `Dockerfile` packages SAM, its libraries and its data into one 438 MB image. GitHub Actions builds it after the tests pass and keeps it in GitHub's registry | Working |
-| Infrastructure as code | `infra/main.bicep` describes everything SAM needs on Azure, so it can be recreated with one command. `infra/alerts.bicep` emails a warning when a month's spending passes US$5 and US$20 | Running a test copy |
-| CD | Automatic release and rollback from GitHub | Planned |
+| Infrastructure as code | `infra/main.bicep` describes everything SAM needs on Azure, so it can be recreated with one command. `infra/alerts.bicep` emails a warning when a month's spending passes US$5 and US$20 | Working |
+| CD | After the tests pass, GitHub Actions releases the new image to the test bot. If it starts, the main bot gets it too. If it doesn't, `scripts/release.py` puts the old version back and stops there | Working |
 
-On Azure, SAM sleeps about five minutes after the last message, takes about six seconds to wake, and never runs more than one copy. That is meant to keep it within the free monthly allowance.
+GitHub signs in to Azure without a password. Azure trusts only runs from this repository's `main` branch, and lets them change only SAM's two copies. Anyone who can push to `main` can therefore release SAM.
+
+On Azure, SAM sleeps about five minutes after the last message, takes about six seconds to wake, and never runs more than one copy of each bot. That is meant to keep it within the free monthly allowance.
 
 <br>
 
@@ -197,11 +199,11 @@ On Azure, SAM sleeps about five minutes after the last message, takes about six 
 | December 2026 so far | Used | Out of | |
 |---|---|---|---|
 | Azure bill | US$0.00 | US$20 alert | `░░░░░░░░░░` 0% |
-| Azure hours awake | 1.2 | 100 free | `░░░░░░░░░░` 1% |
-| Questions that needed Gemini | 1 | 4 asked | `██░░░░░░░░` 25% |
-| Gemini tokens | 8,503 in, 123 out | Free tier | Would be US$0.0029 if paid |
+| Azure hours awake | 2.0 | 100 free | `░░░░░░░░░░` 2% |
+| Questions that needed Gemini | 4 | 16 asked | `██░░░░░░░░` 25% |
+| Gemini tokens | 19,901 in, 356 out | Free tier | Would be US$0.0069 if paid |
 
-*Updated 24 December 2026, 18:42, Singapore time. Covers Azure only, not the laptop.*
+*Updated 24 December 2026, 19:52, Singapore time. Covers the main and test bots on Azure.*
 <!-- usage:end -->
 
 `python scripts/usage_report.py` updates this table, after signing in with `az login`. The live numbers are on these pages, which only the project's owner can open:
@@ -210,18 +212,20 @@ On Azure, SAM sleeps about five minutes after the last message, takes about six 
 |---|---|---|
 | Gemini | [Usage](https://aistudio.google.com/usage), [spending](https://aistudio.google.com/spend) and [rate limits](https://aistudio.google.com/rate-limit) | The free tier. SAM also stops at 200 agent questions a day, and 30 for one chat |
 | Azure | [Cost analysis](https://portal.azure.com/#view/Microsoft_Azure_CostManagement/Menu/~/costanalysis) and [SAM's container](https://portal.azure.com/#browse/Microsoft.App%2FcontainerApps) | About 100 free hours awake a month, emails at US$5 and US$20, and the student spending limit |
+| LangSmith | [Every agent run](https://aws.smith.langchain.com), step by step, in the projects `sam-live` and `sam-test` | 5,000 free records a month. Without a payment card, it stops there |
 | GitHub Actions (CI/CD) | [Every run](https://github.com/WindJammer6/38.-SUTDAssistiveMaps_v2/actions) and [billing](https://github.com/settings/billing) | US$12 of free running time a month, about 2,000 minutes. Without a payment card, it stops there |
 
 LangGraph itself costs nothing. It is a library that runs inside SAM, so the only LLM cost is Gemini's tokens. SAM logs how many each call used and whether the simple search or the agent answered, but never the question itself.
 
 <br>
+
 ## Directory <a name="directory"></a>
 
 ```text
 38.-SUTDAssistiveMaps_v2/
 ├── .github/
 │   └── workflows/
-│       └── ci.yml                  Tests every change, then builds the Docker image
+│       └── ci.yml                  Tests every change, builds the Docker image and releases it
 ├── data/                           The facts SAM answers from
 │   ├── modsutd/
 │   │   ├── LICENSE                 Apache 2.0, modSUTD's licence
@@ -229,7 +233,6 @@ LangGraph itself costs nothing. It is a library that runs inside SAM, so the onl
 │   │   └── venues.json             225 rooms and places
 │   ├── bus_stops.json              Bus stops beside SUTD, and where each bus goes
 │   ├── hostel_blocks.json          The five hostel blocks
-│   ├── professors.json             Real professor records (not uploaded)
 │   ├── professors.sample.json      Invented professors, for tests
 │   └── services.json               Food and printing
 ├── evals/                          Measures how well SAM answers
@@ -238,10 +241,12 @@ LangGraph itself costs nothing. It is a library that runs inside SAM, so the onl
 │   └── run.py                      Scores SAM, with or without the LLM
 ├── infra/                          The Azure setup
 │   ├── alerts.bicep                Emails a warning about spending
+│   ├── live.bicepparam             Settings for the main bot
 │   ├── main.bicep                  Everything to create on Azure
-│   └── test.bicepparam             Settings for the test copy
-├── scripts/                        Run by hand when needed
+│   └── test.bicepparam             Settings for the test bot
+├── scripts/
 │   ├── fetch_professors.py         Collects professors from SUTD's public directory
+│   ├── release.py                  Releases a version to Azure, or goes back to the old one
 │   ├── set_webhook.py              Tells Telegram where SAM runs
 │   └── usage_report.py             Updates the usage table in this page
 ├── src/
@@ -254,7 +259,7 @@ LangGraph itself costs nothing. It is a library that runs inside SAM, so the onl
 │       ├── directory.py            Loads the rooms and places
 │       ├── live.py                 Fetches bus times and the rain forecast
 │       ├── nearby.py               Finds the places closest to a point
-│       ├── professors.py           Finds professors by name or pillar
+│       ├── professors.py           Links to SUTD's page for a professor or pillar
 │       ├── search.py               Decides which place a message means
 │       ├── server.py               The FastAPI web server, for Azure
 │       ├── services.py             Loads food, printing and bus stops
@@ -263,11 +268,12 @@ LangGraph itself costs nothing. It is a library that runs inside SAM, so the onl
 ├── tests/                          All run without the internet or an LLM
 │   ├── fakes.py                    Pretend bus and rain feeds
 │   ├── test_connection.py          Trying again when Telegram or Gemini fails
-│   ├── test_faculty_links.py       Links used when professor records are missing
+│   ├── test_faculty_links.py       Links to SUTD's pages for professors
 │   ├── test_hostel.py              Hostel blocks
 │   ├── test_menu.py                Telegram's command menu
 │   ├── test_pins.py                Map pins for food and bus stops
 │   ├── test_real_professors.py     Professor search and collection
+│   ├── test_release.py             Automatic release and rollback
 │   ├── test_sam.py                 Room search and follow-up questions
 │   ├── test_server.py              The web server, storage and limits
 │   ├── test_stage2.py              Near me and professor search
@@ -299,8 +305,10 @@ Keys live in `.env`, which is never uploaded.
 | `LLM_MODEL` | Chooses the LLM. This is a name, not a key | Such as `google_genai:gemini-3.5-flash-lite` | Optional |
 | `GOOGLE_API_KEY` | The agent, on Gemini | [Google AI Studio](https://aistudio.google.com), free tier | With Gemini |
 | `ANTHROPIC_API_KEY` | The agent, on Claude instead | Claude Console | Not used now |
+| `LANGSMITH_API_KEY` | Records what the agent did | [LangSmith](https://smith.langchain.com), free plan | Optional |
+| `LANGSMITH_TRACING`, `LANGSMITH_ENDPOINT`, `LANGSMITH_PROJECT` | Turn those records on, and say where they go. These are settings, not keys | See `.env.example` | With LangSmith |
 | `TEST_TELEGRAM_BOT_TOKEN` | A second bot, for testing releases | @BotFather | For Azure |
-| `TEST_WEBHOOK_SECRET` | Proves that a message really came from Telegram | A long random text you make up | For Azure |
+| `WEBHOOK_SECRET`, `TEST_WEBHOOK_SECRET` | Prove that a message really came from Telegram, for each bot | A long random text you make up | For Azure |
 | `REGISTRY_USER`, `REGISTRY_TOKEN` | Let Azure download the Docker image | GitHub, read-only | For Azure |
 
 The rain forecast needs no key.

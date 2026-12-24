@@ -9,10 +9,10 @@ or a live bus feed. An LLM may interpret a question, never supply a fact.
 | Stage | What gets built | Done when |
 |---|---|---|
 | **1. Lookup bot** (built) | Search over modSUTD data, "did you mean" choices, simple follow-ups, Telegram bot, tests | SAM's known failures pass as tests |
-| **2. Near me and professor search** (built) | Nearest places from a shared Telegram location; professor lookup from SUTD's directory | Both work in Telegram |
+| **2. Near me and professor search** (built) | Nearest places from a shared Telegram location; professor questions, which now link to SUTD's pages | Both work in Telegram |
 | **3. Services, buses and rain** (built; live bus times need an LTA key) | Verified food and printing records, each with a source and a checked date; live bus times; rain warning | "Where can I print?" gives a sourced answer, and bus replies show when the data was fetched |
 | **4. LLM agent** (built, running on Gemini) | LangGraph agent that calls the features above as tools, for questions the simple search can't resolve | It beats stage 1 on a ~100-question test set, with no new confident wrong answers |
-| **5. Deployment** (in progress) | Azure Container Apps, FastAPI, Docker, webhook, automatic release and rollback, usage caps | It runs with your laptop off |
+| **5. Deployment** (built; the cost check is left) | Azure Container Apps, FastAPI, Docker, webhook, automatic release and rollback, usage caps | It runs with your laptop off |
 | **6. My timetable** | Import classes, `/next`, reminders with the room's location, `/delete` | Reminders arrive on time, and `/delete` removes everything stored about you |
 | **7. Pilot** | 5-10 testers, tracing, failures turned into tests | You can explain any bad answer from its trace |
 | **8. MLOps** | Train a small router (TF-IDF, then your Transformer), compare it with the LLM router, track in MLflow | The choice is backed by accuracy, latency and cost |
@@ -31,11 +31,13 @@ or a live bus feed. An LLM may interpret a question, never supply a fact.
 
 ### Professor search (stage 2)
 
+- **Since 24 Dec 2026 SAM links to SUTD's pages** for professors, and the agent has no professor
+  tool. The rest of this section describes the search that is still in the code. It runs only
+  where `data/professors.json` exists, which is never the case on Azure.
 - `scripts/fetch_professors.py` collected 185 people on 24 Dec 2026; 82 list an office.
   Three who have left SUTD were skipped.
 - **Permission is still open.** SUTD's website terms ask for written permission before its
-  content is republished. The records stay out of git; delete `data/professors.json` and SAM
-  goes back to linking to SUTD's pages. Decide this before other people use the bot.
+  content is republished, so the records stay out of git.
 - An office such as 1.402.02 has no position of its own, so the pin is for area 1.402 when
   the campus data has it (68 of the 82).
 
@@ -118,13 +120,15 @@ or a live bus feed. An LLM may interpret a question, never supply a fact.
   | With Gemini, first run (regraded, approximate) | 82 | 17 | 1 |
   | With Gemini, after the first fixes | 97 | 0 | 3 |
   | With Gemini, after the second fixes | 98 | 1 | 1 |
+  | With Gemini, after removing the professor tool | 98 | 2 | 0 |
 
   The fixes were made after reading earlier failures, so 98 is optimistic. A fairer score
   is 20 of 25 on `evals/holdout.json`, questions written before the second fixes were
   tested (simple search: 8 of 25). Two of the other five were a rate limit and a network
   failure. One fix came from that set, so it is now used up too: get new questions from
   testers. Answers also vary between runs.
-- **Not met yet:** "no new confident wrong answers". The last run suggested the Tissue
+- "No new confident wrong answers" was met in the latest run, but one run doesn't settle it. The
+  run before suggested the Tissue
   Culture Room, a lab room filed under Meeting Room, for a discussion.
 - The fact check compares numbers, not pairs. It let through "2.302, Building 3" because
   a 3 appeared elsewhere in the tool result.
@@ -148,11 +152,12 @@ Telegram -> Azure Container Apps (FastAPI + SAM in a Docker image) -> Gemini, LT
 - [x] First release with a separate test bot, on 24 Dec 2026; spending alerts at US$5 and US$20
 - [x] Time real wake-ups: about 6 seconds (measured twice: 6.6 and 6.1)
 - [x] Usage table in the README (`scripts/usage_report.py`), counted from SAM's own logs, because
-  Express doesn't fill in Azure's usage graphs. It is updated by hand until automatic release gives
-  GitHub its own Azure sign-in.
+  Express doesn't fill in Azure's usage graphs. It is updated by hand.
+- [x] LangSmith records each agent run. The main bot leaves out what people wrote. If LangSmith
+  can't be reached, SAM still replies
 - [ ] Check that Container Apps costs US$0 after a few days
-- [ ] Automatic test, release and rollback from GitHub
-- [ ] Move @sam_version2_bot over and stop the laptop copy
+- [x] Automatic test, release and rollback from GitHub (`scripts/release.py`)
+- [x] Move @sam_version2_bot over and stop the laptop copy
 
 Size and cost:
 
@@ -185,8 +190,12 @@ Decisions:
 - A chat's last three exchanges are ignored after 10 minutes, but the row stays in the table
   until SAM is next awake. Shared locations are never saved.
 - If the table is down, SAM still answers but doesn't use the LLM, as it can't check limits.
-- The professor records aren't in git, so an image built by GitHub links to SUTD's pages
-  unless the build collects them. The test copy does this. Decide before moving the main bot.
+- This subscription allows one Express environment in a region. Both bots therefore run in the
+  one in the `sam-test` group, and share its log. Don't delete that group while the main bot runs.
+- GitHub signs in to Azure without a stored password, only from the `main` branch. It can change
+  SAM's two copies and nothing else. Whoever can push to `main` can release SAM.
+- A release counts as working when `/health` reports the new commit. That shows SAM started, not
+  that its answers are good. The tests cover the answers.
 - Azure downloads the image with a GitHub token that can only read packages. It expires on
   24 Dec 2027, and SAM can't start on Azure without it.
 - A chat's messages join its queue as they arrive. SAM first looked up repeats before queueing,
@@ -199,7 +208,6 @@ Decisions:
 |---|---|---|
 | `search_places` | Where is it, and what fits my needs? | Stage 1 data |
 | `find_nearby` | What's close to this room? | Stage 2 |
-| `find_professor` | Where is their office? | Stage 2 |
 | `find_services` | Where can I eat or print? | Stage 3 |
 | `get_bus_times`, `get_rain_forecast` | Should I leave now? | Stage 3 |
 | `get_next_class` | Where do I go next? | Added in stage 6 |

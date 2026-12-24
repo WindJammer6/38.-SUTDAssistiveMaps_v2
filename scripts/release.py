@@ -18,7 +18,14 @@ WAIT_SECONDS = 180
 
 def az(*command: str) -> dict:
     run = subprocess.run(
-        [shutil.which("az") or "az", "containerapp", *command, "--output", "json"],
+        [
+            shutil.which("az") or "az",
+            "containerapp",
+            *command,
+            "--output",
+            "json",
+            "--only-show-errors",
+        ],
         capture_output=True,
         text=True,
         timeout=600,

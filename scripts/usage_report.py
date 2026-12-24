@@ -95,7 +95,7 @@ def render(usage: dict, now: datetime) -> str:
 | Gemini tokens | {usage["tokens_in"]:,} in, {usage["tokens_out"]:,} out | Free tier | \
 Would be US${paid:.4f} if paid |
 
-*Updated {now.day} {now:%B %Y, %H:%M}, Singapore time. Covers Azure only, not the laptop.*"""
+*Updated {now.day} {now:%B %Y, %H:%M}, Singapore time. Covers the main and test bots on Azure.*"""
 
 
 def insert(page: str, table: str) -> str:
