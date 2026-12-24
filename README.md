@@ -1,6 +1,7 @@
 # 38.-SUTDAssistiveMaps_v2 🗺️🤖🚌
 
 **Short description of SAM v2**:
+
 SUTD Assistive Maps, or SAM, is a Telegram bot that helps students and visitors find their way around the Singapore University of Technology and Design (SUTD). Ask it the way you'd ask a friend, such as "where is TT20?" or "I need a room for a group discussion". It is a rebuild of the original SAM bot, with a Large Language Model (LLM) agent added for questions that a simple search can't answer.
 
 Key features include finding rooms by name, code, nickname or typo, map pins, the places closest to you, food and printing on campus, live bus times, MRT train times, a rain forecast, and links to SUTD's own pages for professors.
@@ -10,6 +11,7 @@ SAM follows one rule: **facts come from a data source, never from the LLM**. A s
 On SAM's own 100 test questions, the simple search alone answers 61 correctly and says it isn't sure about the other 39. With the agent, the best run answered 98 correctly. That is optimistic, because fixes were made after reading earlier mistakes. On 25 separate questions it got 20. See [PLAN.md](PLAN.md) for the details.
 
 **Personal thoughts for this project:**
+
 The new wave of AI engineers is expected to know more than how to apply AI. The role now also calls for agentic AI, cloud engineering (DevOps), backend development, version control, CI/CD, A/B testing, and more. I built this project to teach myself all of that.
 
 The original SAM chatbot was also overdue for an update. Much of its information is outdated, and it was built before the LLM era, so I wanted to enhance it with agentic capabilities.
@@ -17,6 +19,7 @@ The original SAM chatbot was also overdue for an update. Much of its information
 <br>
 
 **Credits:**
+
 The original SAM bot was created by **Cherdon** ([GitHub](https://github.com/cherdon), [LinkedIn](https://sg.linkedin.com/in/cherdon)). Its code isn't publicly available, so SAM v2 was written from scratch, inspired by how the original works. Thank you for the original idea!
 
 SAM v2 also relies on open data from [modSUTD](https://github.com/modsutd-community/modsutd) and [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
