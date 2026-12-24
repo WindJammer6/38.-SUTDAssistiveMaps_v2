@@ -1,9 +1,9 @@
 name: Usage table
-# Updates the usage table in README.md every night. Only the lines between the usage:start and
+# Updates the usage table in README.md once a week. Only the lines between the usage:start and
 # usage:end marks change, wherever they are on the page.
 on:
   schedule:
-    - cron: "37 15 * * *"  # 11:37 pm in Singapore
+    - cron: "37 15 * * 0"  # Sundays, 11:37 pm in Singapore
   workflow_dispatch:  # adds a "Run workflow" button on GitHub
 
 # GitHub doesn't start other workflows for a commit made with this token, so this never releases SAM.

@@ -43,7 +43,7 @@ Links here are only accessible to the author of this project.
 *Updated 25 December 2026, 03:59, Singapore time. Covers the main and test bots on Azure.*
 <!-- usage:end -->
 
-GitHub Actions updates this table every night at about 11:37 pm, Singapore time, using `scripts/usage_report.py`.
+GitHub Actions updates this table every Sunday at about 11:37 pm, Singapore time, using `scripts/usage_report.py`.
 
 **Where these numbers come from:**
 
@@ -233,7 +233,7 @@ SUTD's website terms ask for written permission before its content is republishe
 
 ## Testing, CI/CD and Azure <a name="cicd"></a>
 
-CI/CD is set up in one file, `.github/workflows/ci.yml`. Every push to `main` runs three jobs, and each one starts only if the one before it passed: **test**, then **image**, then **release**. This includes edits to this page. The nightly update of the usage table is the exception, and doesn't release SAM.
+CI/CD is set up in one file, `.github/workflows/ci.yml`. Every push to `main` runs three jobs, and each one starts only if the one before it passed: **test**, then **image**, then **release**. This includes edits to this page. The weekly update of the usage table is the exception, and doesn't release SAM.
 
 | Step | What it does | Status |
 |---|---|---|
@@ -255,7 +255,7 @@ On Azure, SAM sleeps about five minutes after the last message, takes about six 
 ├── .github/
 │   └── workflows/
 │       ├── ci.yml                  Tests every change, builds the Docker image and releases it
-│       └── usage.yml               Updates the usage table in this page every night
+│       └── usage.yml               Updates the usage table in this page once a week
 ├── data/                           The facts SAM answers from
 │   ├── modsutd/
 │   │   ├── LICENSE                 Apache 2.0, modSUTD's licence

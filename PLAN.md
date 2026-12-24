@@ -152,7 +152,7 @@ Telegram -> Azure Container Apps (FastAPI + SAM in a Docker image) -> Gemini, LT
 - [x] First release with a separate test bot, on 24 Dec 2026; spending alerts at US$5 and US$20
 - [x] Time real wake-ups: about 6 seconds (measured twice: 6.6 and 6.1)
 - [x] Usage table in the README (`scripts/usage_report.py`), counted from SAM's own logs, because
-  Express doesn't fill in Azure's usage graphs. GitHub updates it every night
+  Express doesn't fill in Azure's usage graphs. GitHub updates it once a week
   (`.github/workflows/usage.yml`), and doing so doesn't release SAM.
 - [x] LangSmith records each agent run. The main bot leaves out what people wrote. If LangSmith
   can't be reached, SAM still replies
