@@ -187,8 +187,6 @@ flowchart TB
 | `get_train_times` | When is the next train, and the last one tonight? |
 | `get_rain_forecast` | Will it rain in the next two hours? |
 
-**Is the Model Context Protocol (MCP) used?** No. The tools are ordinary Python functions in `agent.py` that LangChain describes to Gemini. MCP is useful for sharing tools between separate programs, but only SAM uses these. All of them only read data.
-
 <br>
 
 ## Where the information comes from <a name="data"></a>
