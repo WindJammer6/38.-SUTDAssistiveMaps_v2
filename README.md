@@ -1,25 +1,28 @@
-# SUTD Assistive Maps v2 (Sam v2) 🗺️🤖🚌
+# 38.-SUTDAssistiveMaps_v2 🗺️🤖🚌
 
-**Short description of Sam v2**:
-Sam v2 is a Telegram bot that helps students and visitors find their way around the Singapore University of Technology and Design (SUTD). Ask it the way you'd ask a friend, such as "where is TT20?" or "I need a room for a group discussion". It is a rebuild of the original Sam bot, with a Large Language Model (LLM) agent added for questions that a simple search can't answer.
+**Short description of SAM v2**:
+SUTD Assistive Maps, or SAM, is a Telegram bot that helps students and visitors find their way around the Singapore University of Technology and Design (SUTD). Ask it the way you'd ask a friend, such as "where is TT20?" or "I need a room for a group discussion". It is a rebuild of the original SAM bot, with a Large Language Model (LLM) agent added for questions that a simple search can't answer.
 
 Key features include finding rooms by name, code, nickname or typo, map pins, the places closest to you, food and printing on campus, live bus times, a rain forecast, and professors' offices.
 
-Sam follows one rule: **facts come from a data source, never from the LLM**. A simple search answers first, which is free and instant. Only when it isn't sure does a LangGraph agent running on Google Gemini take over. The agent can only look things up with Sam's own tools, and a final check rejects any room number, link or place name that no tool returned.
+SAM follows one rule: **facts come from a data source, never from the LLM**. A simple search answers first, which is free and instant. Only when it isn't sure does a LangGraph agent running on Google Gemini take over. The agent can only look things up with SAM's own tools, and a final check rejects any room number, link or place name that no tool returned.
 
-On Sam's own 100 test questions, the simple search alone answers 60 correctly and says it isn't sure about the other 40. With the agent, the best run answered 98 correctly. That is optimistic, because fixes were made after reading earlier mistakes. On 25 separate questions it got 20. See [PLAN.md](PLAN.md) for the details.
+On SAM's own 100 test questions, the simple search alone answers 60 correctly and says it isn't sure about the other 40. With the agent, the best run answered 98 correctly. That is optimistic, because fixes were made after reading earlier mistakes. On 25 separate questions it got 20. See [PLAN.md](PLAN.md) for the details.
 
-<!-- Your personal reflection on building Sam v2 can go here, as in Vroom. -->
+**Personal thoughts for this project:**
+The new wave of AI engineers is expected to know more than how to apply AI. The role now also calls for agentic AI, cloud engineering (DevOps), backend development, version control and more. I built this project to teach myself all of that.
+
+The original SAM chatbot was also overdue for an update. Much of its information is outdated, and it was built before the LLM era, so I wanted to enhance it with agentic capabilities.
 
 <br>
 
 **Credits:**
-The original Sam bot was created by **Cherdon** ([GitHub](https://github.com/cherdon), [LinkedIn](https://sg.linkedin.com/in/cherdon)). Its code isn't publicly available, so Sam v2 was written from scratch, inspired by how the original works. Thank you for the original idea!
+The original SAM bot was created by **Cherdon** ([GitHub](https://github.com/cherdon), [LinkedIn](https://sg.linkedin.com/in/cherdon)). Its code isn't publicly available, so SAM v2 was written from scratch, inspired by how the original works. Thank you for the original idea!
 
-Sam v2 also relies on open data from [modSUTD](https://github.com/modsutd-community/modsutd) and [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
+SAM v2 also relies on open data from [modSUTD](https://github.com/modsutd-community/modsutd) and [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
 
 **Disclaimers:**
-- Sam v2 is a student project. It is not affiliated with SUTD.
+- SAM v2 is a student project. It is not affiliated with SUTD.
 - It isn't hosted yet. For now it runs on a laptop, so it is sometimes offline. The Azure setup is written and tested locally, but not released.
 - Most records have not been checked in person.
 - "Closest" means a straight line on the map, not a walking route.
@@ -66,14 +69,14 @@ flowchart TB
     user(["Student on Telegram"]) <--> telegram["Telegram Bot API"]
 
     subgraph hosting[" "]
-        laptop["<b>Laptop, today</b><br/>telegram_bot.py<br/>Long polling: Sam asks for new messages"]
+        laptop["<b>Laptop, today</b><br/>telegram_bot.py<br/>Long polling: SAM asks for new messages"]
         azure["<b>Azure Container Apps, next</b><br/>FastAPI in a Docker image, server.py<br/>Webhook: Telegram sends each message"]
     end
 
     telegram <-->|polling| laptop
     telegram <-.->|webhook + secret| azure
 
-    subgraph brain["Sam's logic"]
+    subgraph brain["SAM's logic"]
         assistant["<b>assistant.py</b><br/>Decides who answers, and keeps the daily limits"]
         simple["<b>Simple search</b><br/>dialog.py and search.py<br/>Free, no LLM"]
         agent["<b>LangGraph agent</b><br/>agent.py, with Google Gemini"]
@@ -102,11 +105,11 @@ flowchart TB
 
 What happens to a message:
 
-1. Telegram passes it to Sam, by polling on a laptop or by webhook on Azure.
+1. Telegram passes it to SAM, by polling on a laptop or by webhook on Azure.
 2. The simple search tries to answer it from the records or a live feed.
 3. If the simple search isn't sure and today's limit isn't used up, the question goes to the agent.
-4. If the agent fails, or its answer doesn't pass the check, Sam sends the simple reply instead.
-5. Sam replies, with a map pin when it knows the place.
+4. If the agent fails, or its answer doesn't pass the check, SAM sends the simple reply instead.
+5. SAM replies, with a map pin when it knows the place.
 
 <br>
 
@@ -150,7 +153,7 @@ flowchart TB
 | `get_bus_times` | When is the next bus? |
 | `get_rain_forecast` | Will it rain in the next two hours? |
 
-**Is the Model Context Protocol (MCP) used?** No. The tools are ordinary Python functions in `agent.py` that LangChain describes to Gemini. MCP is useful for sharing tools between separate programs, but only Sam uses these. All of them only read data.
+**Is the Model Context Protocol (MCP) used?** No. The tools are ordinary Python functions in `agent.py` that LangChain describes to Gemini. MCP is useful for sharing tools between separate programs, but only SAM uses these. All of them only read data.
 
 <br>
 
@@ -166,9 +169,9 @@ flowchart TB
 | Rain forecast | NEA, through [data.gov.sg](https://data.gov.sg), live. It uses Tampines, the forecast area closest to SUTD | Not saved |
 | Professors' offices and emails | [SUTD's public faculty directory](https://www.sutd.edu.sg/about/people/faculty/) | `data/professors.json`, **not in this repository** |
 
-SUTD's website terms ask for written permission before its content is republished, so the professor records stay out of this repository. Without them, Sam links to SUTD's own pages instead. `data/professors.sample.json` holds invented people, used only in tests.
+SUTD's website terms ask for written permission before its content is republished, so the professor records stay out of this repository. Without them, SAM links to SUTD's own pages instead. `data/professors.sample.json` holds invented people, used only in tests.
 
-**What Sam keeps about you:** on Azure, a chat's last three exchanges and its last place are used for 10 minutes, and deleted the next time Sam is awake. Shared locations are never saved or sent to the LLM. Questions that go to the agent are sent to Google.
+**What SAM keeps about you:** on Azure, a chat's last three exchanges and its last place are used for 10 minutes, and deleted the next time SAM is awake. Shared locations are never saved or sent to the LLM. Questions that go to the agent are sent to Google.
 
 <br>
 
@@ -176,12 +179,12 @@ SUTD's website terms ask for written permission before its content is republishe
 
 | Step | What it does | Status |
 |---|---|---|
-| CI | GitHub Actions checks the code with Ruff and runs about 300 tests on every push, including against Microsoft's table emulator | Set up |
-| Docker | `Dockerfile` packages Sam, its libraries and its data into one 438 MB image | Built and tested on a laptop |
-| Infrastructure as code | `infra/main.bicep` describes everything Sam needs on Azure, so it can be recreated with one command | Checked, not released |
+| CI | GitHub Actions checks the code with Ruff and runs about 300 tests on every push, including against Microsoft's table emulator | Working |
+| Docker | `Dockerfile` packages SAM, its libraries and its data into one 438 MB image | Built and tested on a laptop |
+| Infrastructure as code | `infra/main.bicep` describes everything SAM needs on Azure, so it can be recreated with one command | Checked, not released |
 | CD | Automatic release and rollback from GitHub | Planned |
 
-On Azure, Sam sleeps two minutes after the last message, and at most one copy runs. That is meant to keep it within the free monthly allowance.
+On Azure, SAM sleeps two minutes after the last message, and at most one copy runs. That is meant to keep it within the free monthly allowance.
 
 <br>
 
@@ -192,7 +195,7 @@ On Azure, Sam sleeps two minutes after the last message, and at most one copy ru
 ├── .github/
 │   └── workflows/
 │       └── ci.yml                  Tests every change on GitHub (CI)
-├── data/                           The facts Sam answers from
+├── data/                           The facts SAM answers from
 │   ├── modsutd/
 │   │   ├── LICENSE                 Apache 2.0, modSUTD's licence
 │   │   ├── NOTICE                  modSUTD's credits and conditions
@@ -202,22 +205,22 @@ On Azure, Sam sleeps two minutes after the last message, and at most one copy ru
 │   ├── professors.json             Real professor records (not uploaded)
 │   ├── professors.sample.json      Invented professors, for tests
 │   └── services.json               Food and printing
-├── evals/                          Measures how well Sam answers
+├── evals/                          Measures how well SAM answers
 │   ├── holdout.json                25 separate questions
 │   ├── questions.json              The 100 main questions
-│   └── run.py                      Scores Sam, with or without the LLM
+│   └── run.py                      Scores SAM, with or without the LLM
 ├── infra/                          The Azure setup
 │   ├── main.bicep                  Everything to create on Azure
 │   └── test.bicepparam             Settings for the test copy
 ├── scripts/                        Run by hand when needed
 │   ├── fetch_professors.py         Collects professors from SUTD's public directory
-│   └── set_webhook.py              Tells Telegram where Sam runs
+│   └── set_webhook.py              Tells Telegram where SAM runs
 ├── src/
-│   └── sam/                        Sam itself
+│   └── sam/                        SAM itself
 │       ├── __init__.py             Marks this folder as a Python package
 │       ├── agent.py                The LangGraph agent, its tools and its fact check
 │       ├── assistant.py            Chooses between the simple search and the agent
-│       ├── cli.py                  Chat with Sam in a terminal
+│       ├── cli.py                  Chat with SAM in a terminal
 │       ├── dialog.py               Turns a message into a reply
 │       ├── directory.py            Loads the rooms and places
 │       ├── live.py                 Fetches bus times and the rain forecast
@@ -245,9 +248,9 @@ On Azure, Sam sleeps two minutes after the last message, and at most one copy ru
 ├── .env.example                    An empty version of .env to copy
 ├── .gitattributes                  Same line endings on Windows and Linux
 ├── .gitignore                      Files that must not be uploaded
-├── Dockerfile                      How to build Sam's Docker image
+├── Dockerfile                      How to build SAM's Docker image
 ├── PLAN.md                         Stages, decisions, results and known problems
-├── pyproject.toml                  The libraries Sam uses, and tool settings
+├── pyproject.toml                  The libraries SAM uses, and tool settings
 ├── README.md                       This page
 └── uv.lock                         The exact version of every library
 ```
@@ -275,9 +278,9 @@ The rain forecast needs no key.
 
 ## For developers: run your own copy <a name="run"></a>
 
-You don't need any of this to use Sam. It is for anyone who wants to try or change the code, using their own bot and keys. You need [uv](https://docs.astral.sh/uv/).
+You don't need any of this to use SAM. It is for anyone who wants to try or change the code, using their own bot and keys. You need [uv](https://docs.astral.sh/uv/).
 
-1. Chat with Sam in a terminal, without Telegram or any keys:
+1. Chat with SAM in a terminal, without Telegram or any keys:
 ```text
 uv run python -m sam.cli
 ```
@@ -287,7 +290,7 @@ uv run python -m sam.cli
 uv run --env-file .env python -m sam.telegram_bot
 ```
 
-3. Run the tests, then score Sam on the 100 questions:
+3. Run the tests, then score SAM on the 100 questions:
 ```text
 uv run python -m pytest
 uv run python evals/run.py
