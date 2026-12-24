@@ -8,6 +8,7 @@ from pathlib import Path
 DATA = Path(__file__).resolve().parents[2] / "data"
 DATA_FILE = DATA / "modsutd" / "venues.json"
 HOSTEL_FILE = DATA / "hostel_blocks.json"
+SPORTS_FILE = DATA / "sports_and_music.json"  # not in modSUTD, so taken from OpenStreetMap
 
 ROOM_CODE = re.compile(r"(?<![\d.])\d{1,2}\.\d{3}[a-z]?(?:[.-]\d{1,2})?(?![\da-z])", re.I)
 
@@ -26,10 +27,15 @@ class Place:
     capacity: int | None
     alt_names: tuple[str, ...]
     extra_codes: tuple[str, ...]  # codes that appear only in the map label
+    note: str | None = None  # where it is, if a building and level would mislead
 
     @property
     def has_room_code(self) -> bool:
         return ROOM_CODE.fullmatch(self.code) is not None
+
+    @property
+    def where(self) -> str:
+        return self.note or f"Building {self.building}, Level {self.floor}"
 
     @property
     def label(self) -> str:
@@ -40,7 +46,8 @@ def load_places(path: Path = DATA_FILE, hostel_path: Path = HOSTEL_FILE) -> list
     rows = json.loads(path.read_text(encoding="utf-8"))
     # modSUTD has a single "Hostel" for every block, so use our record of each block instead.
     rows = [row for row in rows if row["code"] != "Hostel"]
-    rows += json.loads(hostel_path.read_text(encoding="utf-8"))
+    for extra in (hostel_path, SPORTS_FILE):
+        rows += json.loads(extra.read_text(encoding="utf-8"))
     known_codes = {row["code"].lower() for row in rows}
     places = []
     for row in rows:
@@ -59,6 +66,7 @@ def load_places(path: Path = DATA_FILE, hostel_path: Path = HOSTEL_FILE) -> list
                 capacity=row.get("capacity"),
                 alt_names=tuple(row.get("altNames", ())),
                 extra_codes=tuple(c for c in map_codes if c.lower() not in known_codes),
+                note=row.get("note"),
             )
         )
     if len({p.code.lower() for p in places}) != len(places):

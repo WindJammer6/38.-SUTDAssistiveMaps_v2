@@ -98,6 +98,7 @@ def _describe(place: Place) -> dict:
         "type": place.type,
         "building": place.building,
         "level": place.floor,
+        "note": place.note,
         "nearest_lift": place.lift_lobby,
         "capacity": place.capacity,
     }

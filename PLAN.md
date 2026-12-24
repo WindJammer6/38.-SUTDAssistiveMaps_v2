@@ -13,10 +13,6 @@ or a live bus feed. An LLM may interpret a question, never supply a fact.
 | **3. Services, buses and rain** (built; live bus times need an LTA key) | Verified food and printing records, each with a source and a checked date; live bus times; rain warning | "Where can I print?" gives a sourced answer, and bus replies show when the data was fetched |
 | **4. LLM agent** (built, running on Gemini) | LangGraph agent that calls the features above as tools, for questions the simple search can't resolve | It beats stage 1 on a ~100-question test set, with no new confident wrong answers |
 | **5. Deployment** (built; the cost check is left) | Azure Container Apps, FastAPI, Docker, webhook, automatic release and rollback, usage caps | It runs with your laptop off |
-| **6. My timetable** | Import classes, `/next`, reminders with the room's location, `/delete` | Reminders arrive on time, and `/delete` removes everything stored about you |
-| **7. Pilot** | 5-10 testers, tracing, failures turned into tests | You can explain any bad answer from its trace |
-| **8. MLOps** | Train a small router (TF-IDF, then your Transformer), compare it with the LLM router, track in MLflow | The choice is backed by accuracy, latency and cost |
-| **9. A/B test** | One controlled comparison, on the released bot | Results reported with sample size |
 
 ## Feature details
 
@@ -83,30 +79,22 @@ or a live bus feed. An LLM may interpret a question, never supply a fact.
 - **Still to do:** check a reply while buses are running. The LTA key was accepted at
   3 am on 23 Dec 2026, when there were none.
 
+### Music rooms and sports courts
+
+- modSUTD's list doesn't have them, so they come from OpenStreetMap (read on 25 Dec 2026): Music
+  Room 1 and 2 on Level 2 of Building 61, Squash Courts on Level 1, and two outdoor courts beside
+  the pool. SUTD's sports centre page confirms it has all of these.
+- OpenStreetMap doesn't say which sport the southern outdoor court is for. SUTD's photos and a
+  satellite photo show it is the street soccer court.
+- **Still to do:** find the music rooms' numbers on the doors, and add them to
+  `data/sports_and_music.json`.
+
 ### Food and printing (stage 3)
 
 - Records live in `data/services.json`, each with a source link and a checked date.
 - Food outlets come from SUTD's website. Nobody has checked them in person yet.
 - The library printing record is marked unconfirmed: its page blocked our request, so
   the details come from a search result. Check it with the library.
-
-### My timetable (stage 6)
-
-- You save the schedule page from SUTD's portal and send the file to SAM, as
-  [sutd-timetable](https://github.com/OpenSUTD/sutd-timetable) does. Its code is public
-  domain, so we can adapt its reader. Each detail sits in a named field on the page, which is
-  more reliable than plain text. It was last changed in 2020, so check a real page first.
-- Backup if saving the page doesn't work: paste the text of My Weekly Schedule (List View).
-  [SUTDCalendarConverter](https://github.com/Itsskiip/SUTDCalendarConverter) shows it can be
-  done, but it is GPL-3.0, so write our own reader.
-- SAM never asks for an SUTD password, keeps only the classes from what you send, and
-  doesn't send it to the LLM.
-- Idea for later, also from sutd-timetable: classmates share a class number, so once one
-  person agrees to share theirs, others could pick their class instead of sending a file.
-- modSUTD can't fill timetables in: only 47 of its 399 courses have schedules.
-- Comes after deployment because reminders need the bot running all the time.
-- Stores personal data, so it needs a short privacy notice before import, `/delete`,
-  and automatic removal at the end of term.
 
 ### LLM agent (stage 4)
 
@@ -117,7 +105,7 @@ or a live bus feed. An LLM may interpret a question, never supply a fact.
 - `LLM_MODEL` in `.env` picks the provider, so models can be compared on the same test.
 - Caps: 5 rounds of tools a question, 30 questions a day per chat, 200 a day in total.
 - The LLM provider sees the question and up to three recent exchanges in that chat. It
-  never sees a shared location. Tell users this before the pilot.
+  never sees a shared location.
 - `evals/questions.json` has 100 questions. Before the agent, the simple search got 60
   right, was unsure on 38 and wrong on 2; both wrong ones asked what was near a room.
 - **Check on 25 Dec 2026, after adding trains:** 96 correct, 2 unsure, 2 wrong. Gemini gave a route to
@@ -137,8 +125,8 @@ or a live bus feed. An LLM may interpret a question, never supply a fact.
   The fixes were made after reading earlier failures, so 98 is optimistic. A fairer score
   is 20 of 25 on `evals/holdout.json`, questions written before the second fixes were
   tested (simple search: 8 of 25). Two of the other five were a rate limit and a network
-  failure. One fix came from that set, so it is now used up too: get new questions from
-  testers. Answers also vary between runs.
+  failure. One fix came from that set, so it is now used up too.
+  Answers also vary between runs.
 - "No new confident wrong answers" was met in the latest run, but one run doesn't settle it. The
   run before suggested the Tissue
   Culture Room, a lab room filed under Meeting Room, for a discussion.
@@ -164,7 +152,8 @@ Telegram -> Azure Container Apps (FastAPI + SAM in a Docker image) -> Gemini, LT
 - [x] First release with a separate test bot, on 24 Dec 2026; spending alerts at US$5 and US$20
 - [x] Time real wake-ups: about 6 seconds (measured twice: 6.6 and 6.1)
 - [x] Usage table in the README (`scripts/usage_report.py`), counted from SAM's own logs, because
-  Express doesn't fill in Azure's usage graphs. It is updated by hand.
+  Express doesn't fill in Azure's usage graphs. GitHub updates it every night
+  (`.github/workflows/usage.yml`), and doing so doesn't release SAM.
 - [x] LangSmith records each agent run. The main bot leaves out what people wrote. If LangSmith
   can't be reached, SAM still replies
 - [ ] Check that Container Apps costs US$0 after a few days
@@ -225,16 +214,8 @@ Decisions:
 | `find_nearby` | What's close to this room? | Stage 2 |
 | `find_services` | Where can I eat or print? | Stage 3 |
 | `get_bus_times`, `get_train_times`, `get_rain_forecast` | Should I leave now? | Stage 3 |
-| `get_next_class` | Where do I go next? | Added in stage 6 |
 
-All tools only read data. `get_next_class` can only see the timetable of the person
-asking; the program sets whose it is, not the LLM.
-
-## Not planned
-
-- **Free-room finder.** With so few schedules available, SAM would often call an
-  occupied room free.
-- **Anything that needs an SUTD login.**
+All tools only read data.
 
 ## Decisions
 
@@ -243,7 +224,7 @@ asking; the program sets whose it is, not the LLM.
 - **Search first, LLM second.** Exact lookups stay free, instant and testable, and
   still work when an LLM quota runs out.
 - **JSON files for campus data.** The places fit in memory. Azure's table holds only what
-  changes: recent chat and limits now, timetables in stage 6.
+  changes: recent chat and limits.
 - **Azure Container Apps.** SAM is idle most of the day and costs nothing while asleep. Azure
   for Students needs no payment card, which AWS does once its free plan ends. On a laptop SAM
   still uses long polling, which needs no public URL.

@@ -43,7 +43,7 @@ HELP = (
     'After I find a place you can ask "which floor is it on?".\n\n'
     'Say "near me" or share your location to see what is close.\n'
     'Ask for "prof tan" or "ISTD professors" for SUTD\'s page about them.\n\n'
-    'I also answer "bus", "train", "will it rain", "food" and "where can I print".'
+    'I also answer "bus 24", "next train", "weather", "food" and "where can I print".'
 )
 
 # Only questions made entirely of these words count as follow-ups, so
@@ -137,7 +137,7 @@ def describe(place: Place) -> str:
     lines = [place.name]
     if place.has_room_code:
         lines.append(f"Room {place.code}")
-    lines.append(f"Building {place.building}, Level {place.floor}")
+    lines.append(place.where)
     if place.lift_lobby:
         lines.append(f"Nearest lift: {place.lift_lobby}")
     if place.capacity:
@@ -536,7 +536,7 @@ class Dialog:
         for number, (metres, place) in enumerate(found, 1):
             note = ", position approximate" if place.approximate else ""
             lines.append(
-                f"{number}. {place.label}: Building {place.building}, Level {place.floor}, "
+                f"{number}. {place.label}: {place.where}, "
                 f"about {max(10, round(metres, -1)):.0f} m{note}"
             )
         lines.append(
@@ -660,6 +660,8 @@ class Dialog:
             return Reply(
                 "Which place do you mean? Send me its name or room code first.", sure=False
             )
+        if topic in ("floor", "building") and place.note:
+            return Reply(f"{place.name} is {place.note[0].lower()}{place.note[1:]}.")
         if topic == "floor":
             return Reply(f"{place.name} is on Level {place.floor} of Building {place.building}.")
         if topic == "building":

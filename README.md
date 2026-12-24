@@ -2,21 +2,23 @@
 SUTD Assistive Maps, or SAM, is a Telegram bot that helps students and visitors find their way around the Singapore University of Technology and Design (SUTD). Ask it the way you'd ask a friend, such as "where is TT20?". It is a rebuild of the original SAM bot, created by **Cherdon** ([GitHub](https://github.com/cherdon), [LinkedIn](https://sg.linkedin.com/in/cherdon)). Its code isn't publicly available, so SAM v2 was written from scratch and left public, inspired by how the original works.
 
 **Features:**
-- Location finder in SUTD
+- Location finder in SUTD: rooms, labs, lecture theatres, hostel blocks, sports courts and music rooms
 - Find nearest location to your current location
 - Professor finder in SUTD
 - Bus timings for bus stops near SUTD
 - Train timing for Upper Changi MRT (the closest MRT to SUTD)
 - Food stores
 - Printing locations
-- Weather forecast 
+- Weather forecast for the next two hours
+
+**Commands:** `/buses`, `/busstops`, `/trains`, `/weather`, `/food` and `/printing`, or just ask in your own words. `/help` shows examples.
 
 Link to original SAM: https://t.me/SUTDMapBot  
 Link to SAM v2: https://t.me/sam_version2_bot  
 Link to SAM v2 (for testing): https://t.me/sam_version2_test_bot
 
 **Disclaimers:**
-- SAM v2 is a student project. It is not affiliated with SUTD (thought it is built by me, a student of SUTD).
+- SAM v2 is a student project. It is not affiliated with SUTD (though it is built by me, a student of SUTD).
 - SAM runs on Azure and sleeps when nobody is using it, so the first reply after a quiet spell takes a few seconds longer.
 - Most records have not been checked in person.
 - "Closest" means a straight line on the map, not a walking route.
@@ -34,14 +36,27 @@ Links here are only accessible to the author of this project.
 | December 2026 so far | Used | Out of | |
 |---|---|---|---|
 | Azure bill | US$0.00 | US$20 alert | `░░░░░░░░░░` 0% |
-| Azure hours awake | 2.0 | 100 free | `░░░░░░░░░░` 2% |
-| Questions that needed Gemini | 4 | 16 asked | `██░░░░░░░░` 25% |
-| Gemini tokens | 19,901 in, 356 out | Free tier | Would be US$0.0069 if paid |
+| Azure hours awake | 4.7 | 100 free | `░░░░░░░░░░` 5% |
+| Questions that needed Gemini | 15 | 57 asked | `███░░░░░░░` 26% |
+| Gemini tokens | 64,907 in, 1,208 out | Free tier | Would be US$0.0225 if paid |
 
-*Updated 24 December 2026, 19:52, Singapore time. Covers the main and test bots on Azure.*
+*Updated 25 December 2026, 03:59, Singapore time. Covers the main and test bots on Azure.*
 <!-- usage:end -->
 
-`python scripts/usage_report.py` updates this table, after signing in with `az login`. The live numbers are on these pages, which only the project's owner can open:
+GitHub Actions updates this table every night at about 11:37 pm, Singapore time, using `scripts/usage_report.py`.
+
+**Where these numbers come from:**
+
+| Row | Source |
+|---|---|
+| Azure bill | Azure's own spending figure for the month, read from the budget that sends the alerts. Azure can take about a day to add new spending |
+| Azure hours awake | SAM's log on Azure: the time from the first to the last log line of each spell awake, for both bots. This is an estimate, not Azure's own count |
+| Questions that needed Gemini | SAM's log, which notes whether the simple search or the agent answered |
+| Gemini tokens | The counts Gemini returns with each reply, saved in SAM's log. Use on a laptop isn't included |
+
+The limits and prices are typed into the script, not fetched: 100 free hours a month, and Gemini's paid price of US$0.30 per million tokens in and US$2.50 out.
+
+The live numbers are on these pages, which only the project's owner can open:
 
 | Service | Where to look | What keeps it free |
 |---|---|---|
@@ -122,8 +137,9 @@ flowchart TB
     laptop -.-> assistant
     azure --> assistant
 
-    simple --> records[("<b>Records in data/</b><br/>Rooms, hostel, Food, printing,<br/>bus stops, train timetable")]
-    simple --> live["<b>Live feeds</b><br/>LTA bus times and<br/>train disruptions<br/>NEA rain forecast"]
+    simple --> records[("<b>Records in data/</b><br/>Rooms, hostel, courts, music rooms,<br/>food, printing and bus stops")]
+    simple --> trains["<b>Trains at Upper Changi MRT</b><br/>LTA's timetable, plus<br/>live disruption notices"]
+    simple --> live["<b>Live feeds</b><br/>LTA bus times<br/>NEA weather forecast"]
     agent <--> gemini["Google Gemini API"]
     agent --> langsmith["<b>LangSmith</b><br/>A record of each step the agent took"]
     assistant --> table[("<b>Azure Table Storage</b><br/>Recent chat, daily limits, handled messages<br/>In memory on a laptop")]
@@ -169,14 +185,14 @@ flowchart TB
 
     run --> search_places & find_nearby & find_services & get_bus_times & get_train_times & get_rain_forecast
 
-    search_places --> places[("modSUTD venues<br/>+ hostel blocks")]
+    search_places --> places[("modSUTD venues<br/>+ hostel blocks<br/>+ courts and music rooms")]
     find_nearby --> places
     find_nearby --> services[("Food, printing<br/>and bus stops")]
     find_services --> services
     get_bus_times --> services
     get_bus_times --> lta["LTA DataMall"]
-    get_train_times --> lta
-    get_train_times --> timetable[("Train timetable")]
+    get_train_times -->|disruptions| lta
+    get_train_times -->|planned times| timetable[("Train timetable")]
     get_rain_forecast --> nea["NEA, through<br/>data.gov.sg"]
 ```
 
@@ -193,17 +209,20 @@ flowchart TB
 
 ## Where the information comes from <a name="data"></a>
 
+Bus times, train disruptions and the weather are fetched live when someone asks. SAM reuses each answer for a short while, so that many questions at once don't flood those services. Professors are links to SUTD's pages. Everything else is a copy, which changes only when someone updates it.
+
 | Information | Source | Kept in |
 |---|---|---|
 | 225 rooms and places | [modSUTD](https://modsutd.tech/data/venues.json) (Apache 2.0), copied on 22 December 2026. Room positions © OpenStreetMap contributors (ODbL) | `data/modsutd/venues.json` |
 | Hostel blocks 51, 53, 55, 57 and 59 | © OpenStreetMap contributors (ODbL). They replace modSUTD's single "Hostel" | `data/hostel_blocks.json` |
+| Music rooms, squash courts, outdoor basketball court and street soccer (futsal) court | © OpenStreetMap contributors (ODbL), copied on 25 December 2026. SUTD's [sports centre page](https://www.sutd.edu.sg/Campus-Life/Sports-and-Recreation-Centre) confirms that it has them. Neither gives room numbers. OpenStreetMap doesn't name the soccer court's sport, so that was checked against photos | `data/sports_and_music.json` |
 | Food and printing | [SUTD's website](https://www.sutd.edu.sg/campus-life/fnb-and-services), with a source link and checked date for each. Food positions © OpenStreetMap contributors (ODbL) | `data/services.json` |
 | Bus stops and headings | [SUTD's website](https://www.sutd.edu.sg/contact-us/directions-to-sutd/), [BusRouter SG](https://busrouter.sg) and LTA DataMall | `data/bus_stops.json` |
-| Bus times | [LTA DataMall](https://datamall.lta.gov.sg), live | Not saved |
+| Bus times | [LTA DataMall](https://datamall.lta.gov.sg), live, reused for up to 20 seconds | Not saved |
 | Train times at Upper Changi MRT | [LTA DataMall](https://datamall.lta.gov.sg)'s train timetable, copied on 25 December 2026. It covers the extension to Sungei Bedok, and ends on 31 December 2027 | `data/train_times.json` |
-| Train disruptions | LTA DataMall, live | Not saved |
+| Train disruptions | LTA DataMall, live, reused for up to 1 minute | Not saved |
 | Public holidays, when trains follow the Sunday timetable | [Ministry of Manpower](https://www.mom.gov.sg/employment-practices/public-holidays), up to the end of 2027 | `data/public_holidays.json` |
-| Rain forecast | NEA, through [data.gov.sg](https://data.gov.sg), live. It uses Tampines, the forecast area closest to SUTD | Not saved |
+| Weather forecast, for the next two hours | NEA, through [data.gov.sg](https://data.gov.sg), live, reused for up to 5 minutes. It uses Tampines, the forecast area closest to SUTD | Not saved |
 | Professors | Links to [SUTD's faculty directory](https://www.sutd.edu.sg/about/people/faculty/) | Not saved |
 
 SUTD's website terms ask for written permission before its content is republished, so SAM links to SUTD's pages for professors instead of copying them. `data/professors.sample.json` holds invented people, used only in tests.
@@ -214,14 +233,16 @@ SUTD's website terms ask for written permission before its content is republishe
 
 ## Testing, CI/CD and Azure <a name="cicd"></a>
 
+CI/CD is set up in one file, `.github/workflows/ci.yml`. Every push to `main` runs three jobs, and each one starts only if the one before it passed: **test**, then **image**, then **release**. This includes edits to this page. The nightly update of the usage table is the exception, and doesn't release SAM.
+
 | Step | What it does | Status |
 |---|---|---|
-| CI | GitHub Actions checks the code with Ruff and runs about 300 tests on every push, including against Microsoft's table emulator | Working |
+| CI | GitHub Actions checks the code with Ruff and runs about 400 pytest tests on every push, including against Microsoft's table emulator. The tests use pretend versions of Telegram, Gemini and the live feeds | Working |
 | Docker | `Dockerfile` packages SAM, its libraries and its data into one 438 MB image. GitHub Actions builds it after the tests pass and keeps it in GitHub's registry | Working |
 | Infrastructure as code | `infra/main.bicep` describes everything SAM needs on Azure, so it can be recreated with one command. `infra/alerts.bicep` emails a warning when a month's spending passes US$5 and US$20 | Working |
 | CD | After the tests pass, GitHub Actions releases the new image to the test bot. If it starts, the main bot gets it too. If it doesn't, `scripts/release.py` puts the old version back and stops there | Working |
 
-GitHub signs in to Azure without a password. Azure trusts only runs from this repository's `main` branch, and lets them change only SAM's two copies. Anyone who can push to `main` can therefore release SAM.
+GitHub signs in to Azure without a password. Azure trusts only runs from this repository's `main` branch, and lets them change only SAM's two copies. They can also read SAM's log and the bill, for the usage table. Anyone who can push to `main` can therefore release SAM.
 
 On Azure, SAM sleeps about five minutes after the last message, takes about six seconds to wake, and never runs more than one copy of each bot. That is meant to keep it within the free monthly allowance.
 
@@ -233,7 +254,8 @@ On Azure, SAM sleeps about five minutes after the last message, takes about six 
 38.-SUTDAssistiveMaps_v2/
 ├── .github/
 │   └── workflows/
-│       └── ci.yml                  Tests every change, builds the Docker image and releases it
+│       ├── ci.yml                  Tests every change, builds the Docker image and releases it
+│       └── usage.yml               Updates the usage table in this page every night
 ├── data/                           The facts SAM answers from
 │   ├── modsutd/
 │   │   ├── LICENSE                 Apache 2.0, modSUTD's licence
@@ -244,6 +266,7 @@ On Azure, SAM sleeps about five minutes after the last message, takes about six 
 │   ├── professors.sample.json      Invented professors, for tests
 │   ├── public_holidays.json        Days when trains follow the Sunday timetable
 │   ├── services.json               Food and printing
+│   ├── sports_and_music.json       Sports courts and music rooms
 │   └── train_times.json            Every train at Upper Changi MRT
 ├── evals/                          Measures how well SAM answers
 │   ├── holdout.json                25 separate questions
@@ -251,10 +274,11 @@ On Azure, SAM sleeps about five minutes after the last message, takes about six 
 │   ├── run.py                      Scores SAM, with or without the LLM
 │   └── trains.json                 9 questions about trains
 ├── infra/                          The Azure setup
-│   ├── alerts.bicep                Emails a warning about spending
+│   ├── alerts.bicep                Emails a warning about spending, and lets GitHub read the bill
 │   ├── live.bicepparam             Settings for the main bot
 │   ├── main.bicep                  Everything to create on Azure
-│   └── test.bicepparam             Settings for the test bot
+│   ├── test.bicepparam             Settings for the test bot
+│   └── usage.bicep                 Lets GitHub read SAM's log, for the usage table
 ├── scripts/
 │   ├── fetch_professors.py         Collects professors from SUTD's public directory
 │   ├── fetch_train_times.py        Copies the train timetable from LTA
@@ -269,7 +293,7 @@ On Azure, SAM sleeps about five minutes after the last message, takes about six 
 │       ├── cli.py                  Chat with SAM in a terminal
 │       ├── dialog.py               Turns a message into a reply
 │       ├── directory.py            Loads the rooms and places
-│       ├── live.py                 Fetches bus times, train disruptions and the rain forecast
+│       ├── live.py                 Fetches bus times, train disruptions and the weather forecast
 │       ├── nearby.py               Finds the places closest to a point
 │       ├── professors.py           Links to SUTD's page for a professor or pillar
 │       ├── search.py               Decides which place a message means
@@ -282,7 +306,7 @@ On Azure, SAM sleeps about five minutes after the last message, takes about six 
 │   ├── fakes.py                    Pretend bus, train and rain feeds
 │   ├── test_connection.py          Trying again when Telegram or Gemini fails
 │   ├── test_faculty_links.py       Links to SUTD's pages for professors
-│   ├── test_hostel.py              Hostel blocks
+│   ├── test_hostel.py              Hostel blocks, sports courts and music rooms
 │   ├── test_menu.py                Telegram's command menu
 │   ├── test_pins.py                Map pins for food and bus stops
 │   ├── test_real_professors.py     Professor search and collection
@@ -319,14 +343,13 @@ Keys live in `.env`, which is never uploaded.
 | `LTA_ACCOUNT_KEY` | Live bus times and train disruptions | [LTA DataMall](https://datamall.lta.gov.sg), free | Optional |
 | `LLM_MODEL` | Chooses the LLM. This is a name, not a key | Such as `google_genai:gemini-3.5-flash-lite` | Optional |
 | `GOOGLE_API_KEY` | The agent, on Gemini | [Google AI Studio](https://aistudio.google.com), free tier | With Gemini |
-| `ANTHROPIC_API_KEY` | The agent, on Claude instead | Claude Console | Not used now |
 | `LANGSMITH_API_KEY` | Records what the agent did | [LangSmith](https://smith.langchain.com), free plan | Optional |
 | `LANGSMITH_TRACING`, `LANGSMITH_ENDPOINT`, `LANGSMITH_PROJECT` | Turn those records on, and say where they go. These are settings, not keys | See `.env.example` | With LangSmith |
 | `TEST_TELEGRAM_BOT_TOKEN` | A second bot, for testing releases | @BotFather | For Azure |
 | `WEBHOOK_SECRET`, `TEST_WEBHOOK_SECRET` | Prove that a message really came from Telegram, for each bot | A long random text you make up | For Azure |
 | `REGISTRY_USER`, `REGISTRY_TOKEN` | Let Azure download the Docker image | GitHub, read-only | For Azure |
 
-The rain forecast needs no key.
+The weather forecast needs no key.
 
 <br>
 

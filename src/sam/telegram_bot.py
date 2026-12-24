@@ -32,13 +32,19 @@ log = logging.getLogger("sam")
 
 WELCOME = """Hi, I'm SAM v2. Welcome!
 
-SAM stands for SUTD Assistive Maps. I'm here to help you find your way around: rooms, labs, \
-lecture theatres and the nearest lift. I can also check buses, trains, rain, food and \
-printing.
+SAM stands for SUTD Assistive Maps. I'm here to help you find your way around SUTD: rooms, labs, \
+lecture theatres and the nearest lift. Just ask the way you'd ask a friend, like "where is \
+the library?"
 
-Just ask the way you'd ask a friend, like "where is the library?"
+I can also help with:
+/buses: bus arrival times
+/busstops: one bus stop, with a map pin
+/trains: Upper Changi MRT train times
+/weather: weather forecast
+/food: places to eat
+/printing: where to print
 
-Send /help to see everything I can do.
+Send /help for example questions.
 
 I'm a student project, not an official SUTD service."""
 
@@ -46,9 +52,10 @@ I'm a student project, not an official SUTD service."""
 COMMANDS = {
     "start": "Meet SAM v2",
     "help": "All commands, with example questions",
-    "buses": "All buses around SUTD and arrival times",
+    "buses": "Bus arrival times around SUTD",
     "busstops": "Pick a bus stop for its times and map pin",
     "trains": "Upper Changi MRT train times",
+    "weather": "Weather forecast for the next 2 hours",
     "food": "Places to eat on campus",
     "printing": "Where to print on campus",
 }
@@ -78,7 +85,7 @@ async def send(update: Update, context: ContextTypes.DEFAULT_TYPE, reply: Reply)
     )
     pin, place = reply.pin, reply.place
     if place:
-        address = f"SUTD Building {place.building}, Level {place.floor}"
+        address = place.note or f"SUTD {place.where}"
         pin = Pin(place.name, address, place.lat, place.lng)
     if pin:
         await context.bot.send_venue(
@@ -121,6 +128,9 @@ def build_app(token: str, sam: Assistant) -> Application:
     async def on_trains(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         await answer(update, context, " ".join(["train", *context.args]))
 
+    async def on_weather(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+        await answer(update, context, "weather")
+
     async def on_food(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         await answer(update, context, " ".join(["food", *context.args]))
 
@@ -157,6 +167,7 @@ def build_app(token: str, sam: Assistant) -> Application:
     app.add_handler(CommandHandler("buses", on_buses))
     app.add_handler(CommandHandler("busstops", on_busstops))
     app.add_handler(CommandHandler("trains", on_trains))
+    app.add_handler(CommandHandler("weather", on_weather))
     app.add_handler(CommandHandler("food", on_food))
     app.add_handler(CommandHandler("printing", on_printing))
     app.add_handler(MessageHandler(filters.COMMAND, on_help))  # unknown commands

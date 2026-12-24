@@ -1,0 +1,34 @@
+name: Usage table
+# Updates the usage table in README.md every night. Only the lines between the usage:start and
+# usage:end marks change, wherever they are on the page.
+on:
+  schedule:
+    - cron: "37 15 * * *"  # 11:37 pm in Singapore
+  workflow_dispatch:  # adds a "Run workflow" button on GitHub
+
+# GitHub doesn't start other workflows for a commit made with this token, so this never releases SAM.
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Sign in to Azure
+        uses: azure/login@v2
+        with:
+          client-id: 4918d28c-57fd-43bb-971e-33e288a713a9
+          tenant-id: 3476b776-e990-4f72-b950-62489831623d
+          subscription-id: 30de5679-7e02-4640-a81a-0851128485dd
+      - run: uv run --locked --no-dev python scripts/usage_report.py
+      - name: Save the README
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update the usage table" README.md
+          git pull --rebase
+          git push

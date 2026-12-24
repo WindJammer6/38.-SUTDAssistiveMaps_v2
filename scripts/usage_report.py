@@ -2,16 +2,18 @@
 
     python scripts/usage_report.py
 
-Sign in first with `az login`. It only reads from Azure, and counts every copy of SAM there.
+GitHub runs this every night (.github/workflows/usage.yml). To run it yourself, sign in first with
+`az login`. It only reads from Azure, and counts every copy of SAM there.
 """
 
-import re
 from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 
 import httpx
 from azure.identity import AzureCliCredential
 
+# Both bots write to this log.
+LOG = "/resourceGroups/sam-test/providers/Microsoft.OperationalInsights/workspaces/sam-test-logs"
 README = Path(__file__).resolve().parents[1] / "README.md"
 START, END = "<!-- usage:start -->", "<!-- usage:end -->"
 AZURE, LOGS = "https://management.azure.com", "https://api.loganalytics.io"
@@ -54,14 +56,9 @@ def collect() -> dict:
 
     budget = "/providers/Microsoft.Consumption/budgets/sam-spending?api-version=2024-08-01"
     budget = call("GET", AZURE, root + budget)["properties"]
-    totals = [0.0] * 5
-    found = "/providers/Microsoft.OperationalInsights/workspaces?api-version=2023-09-01"
-    for workspace in call("GET", AZURE, root + found)["value"]:
-        if re.fullmatch(r"sam-\w+-logs", workspace["name"]):
-            path = f"/v1/workspaces/{workspace['properties']['customerId']}/query"
-            row = call("POST", LOGS, path, json={"query": QUERY})["tables"][0]["rows"][0]
-            totals = [total + (value or 0) for total, value in zip(totals, row, strict=True)]
-    seconds, simple, agent, tokens_in, tokens_out = totals
+    found = call("POST", LOGS, f"/v1{root}{LOG}/query", json={"query": QUERY})
+    row = found["tables"][0]["rows"][0]
+    seconds, simple, agent, tokens_in, tokens_out = (value or 0 for value in row)
     return {
         "bill": budget["currentSpend"]["amount"],
         "alert": budget["amount"],

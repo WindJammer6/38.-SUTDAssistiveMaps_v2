@@ -1,0 +1,54 @@
+[
+  {
+    "code": "Music Room 1",
+    "name": "Music Room 1",
+    "building": "61",
+    "floor": 2,
+    "type": "Facility",
+    "altNames": ["Music Studio", "Jamming Room", "Jamming Studio", "Band Room"],
+    "lat": 1.341671,
+    "lng": 103.965167
+  },
+  {
+    "code": "Music Room 2",
+    "name": "Music Room 2",
+    "building": "61",
+    "floor": 2,
+    "type": "Facility",
+    "altNames": ["Music Studio", "Jamming Room", "Jamming Studio", "Band Room"],
+    "lat": 1.341632,
+    "lng": 103.965148
+  },
+  {
+    "code": "Squash Courts",
+    "name": "Squash Courts",
+    "building": "61",
+    "floor": 1,
+    "type": "Facility",
+    "altNames": ["Squash"],
+    "lat": 1.341329,
+    "lng": 103.964843
+  },
+  {
+    "code": "Outdoor Basketball Court",
+    "name": "Outdoor Basketball Court",
+    "building": "61",
+    "floor": 1,
+    "note": "Outdoors, beside the Swimming Pool at Building 61",
+    "type": "Facility",
+    "altNames": ["Basketball Court", "Basketball"],
+    "lat": 1.342383,
+    "lng": 103.965369
+  },
+  {
+    "code": "Street Soccer Court",
+    "name": "Street Soccer Court",
+    "building": "61",
+    "floor": 1,
+    "note": "Outdoors, beside the Swimming Pool at Building 61",
+    "type": "Facility",
+    "altNames": ["Futsal Court", "Futsal", "Footsal Court", "Footsal", "Soccer Court", "Football Court"],
+    "lat": 1.342179,
+    "lng": 103.965568
+  }
+]

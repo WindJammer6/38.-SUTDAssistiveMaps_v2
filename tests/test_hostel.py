@@ -1,4 +1,4 @@
-"""The hostel is several blocks, each with its own pin."""
+"""Places that modSUTD's list lacks: hostel blocks, music rooms and sports courts."""
 
 import pytest
 from fakes import make_dialog
@@ -51,3 +51,56 @@ def test_nearest_hostel_block_is_a_choice(dialog):
     assert (
         "1. Hostel Block 59: Building 59, Level 1, about 10 m" in dialog.pick(1, button.data).text
     )
+
+
+@pytest.mark.parametrize(
+    "message", ["music room", "where are the music rooms", "jamming studio", "band room"]
+)
+def test_music_rooms_asks_which_one(dialog, message):
+    labels = [c.label for c in dialog.answer(1, message).choices]
+    assert labels == ["Music Room 1", "Music Room 2"]
+
+
+def test_a_music_room_has_a_floor_and_a_pin_but_no_made_up_number(dialog):
+    reply = dialog.answer(1, "where is music room 2")
+    assert reply.place.name == "Music Room 2"
+    assert "Building 61" in reply.text and "Level 2" in reply.text
+    assert "61.2" not in reply.text
+    assert not dialog.answer(1, "music room 3").sure
+
+
+@pytest.mark.parametrize(
+    "message, name",
+    [
+        ("squash court", "Squash Courts"),
+        ("where can I find the squash courts?", "Squash Courts"),
+        ("basketball court", "Outdoor Basketball Court"),
+        ("where is the basketball court", "Outdoor Basketball Court"),
+        ("street soccer court", "Street Soccer Court"),
+        ("futsal court", "Street Soccer Court"),
+        ("footsall court", "Street Soccer Court"),
+        ("futsal", "Street Soccer Court"),
+    ],
+)
+def test_courts_are_found(dialog, message, name):
+    assert dialog.answer(1, message).place.name == name
+
+
+def test_an_outdoor_court_is_not_given_a_level(dialog):
+    reply = dialog.answer(1, "basketball court")
+    assert "Outdoors, beside the Swimming Pool" in reply.text and "Level" not in reply.text
+    assert "is outdoors, beside" in dialog.answer(1, "which floor is it on").text
+    assert "Building 61, Level 1" in dialog.answer(1, "squash").text
+
+
+def test_a_food_court_is_not_a_sports_court(dialog):
+    reply = dialog.answer(1, "food court")
+    assert "Wok Paradise" in reply.text
+    assert "You also mentioned" not in reply.text
+    assert "Basketball" in dialog.answer(1, "food near the basketball court").text
+
+
+@pytest.mark.parametrize("message", ["tennis court", "badminton court"])
+def test_other_courts_are_not_confused_with_these(dialog, message):
+    reply = dialog.answer(1, message)
+    assert reply.place is None and not reply.sure

@@ -28,3 +28,21 @@ resource budget 'Microsoft.Consumption/budgets@2023-05-01' = {
     }
   }
 }
+
+// Lets GitHub read the spending, and nothing else here, for the usage table in README.md.
+resource github 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' existing = {
+  name: 'sam-test-github'
+  scope: resourceGroup('sam-test')
+}
+var costReader = subscriptionResourceId(
+  'Microsoft.Authorization/roleDefinitions',
+  '72fafb9e-0641-4937-9268-a91bfd8191a3' // Cost Management Reader
+)
+resource access 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  name: guid(subscription().id, github.id, costReader)
+  properties: {
+    roleDefinitionId: costReader
+    principalId: github.properties.principalId
+    principalType: 'ServicePrincipal'
+  }
+}

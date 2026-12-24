@@ -6,7 +6,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
-from fakes import alerts_feed, bus, bus_feed, make_dialog
+from fakes import alerts_feed, bus, bus_feed, forecast_feed, make_dialog
 from telegram import Chat, Message, MessageEntity, Update, User
 from telegram.error import NetworkError
 
@@ -23,7 +23,8 @@ class NoAgent:
 def run(text):
     """Send a command through the real handlers and return what SAM sends back."""
     feed = bus_feed({"96449": {"20": [bus(120)]}, "96049": {"24": [bus(300)], "5": [bus(60)]}})
-    sam = Assistant(make_dialog(buses=feed, alerts=alerts_feed()), NoAgent())
+    rain = forecast_feed("Light Rain")
+    sam = Assistant(make_dialog(rain=rain, buses=feed, alerts=alerts_feed()), NoAgent())
     app = build_app("123:fake", sam)
     command = MessageEntity(MessageEntity.BOT_COMMAND, 0, len(text.split()[0]))
     message = Message(
@@ -47,6 +48,17 @@ def test_start_introduces_sam_and_leaves_the_details_to_help():
     assert text.startswith("Hi, I'm SAM v2.")
     assert "SUTD Assistive Maps" in text
     assert "/help" in text and HELP not in text
+
+
+def test_start_lists_each_feature_separately():
+    text, _ = run("/start")
+    assert all(f"/{name}: " in text for name in COMMANDS if name not in ("start", "help"))
+
+
+def test_weather():
+    for command in ("/weather", "/weather tomorrow"):
+        text, _ = run(command)
+        assert "light rain" in text.lower() and "Tampines" in text
 
 
 def test_help_lists_every_command():
