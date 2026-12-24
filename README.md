@@ -53,6 +53,7 @@ Frameworks and tools used:
 + [The LangGraph agent and its tools](#agent)
 + [Where the information comes from](#data)
 + [Testing, CI/CD and Azure](#cicd)
++ [Usage and spending](#usage)
 + [Directory](#directory)
 + [Settings and API keys](#keys)
 + [For developers: run your own copy](#run)
@@ -171,7 +172,7 @@ flowchart TB
 
 SUTD's website terms ask for written permission before its content is republished, so the professor records stay out of this repository. Without them, SAM links to SUTD's own pages instead. `data/professors.sample.json` holds invented people, used only in tests.
 
-**What SAM keeps about you:** on Azure, a chat's last three exchanges and its last place are used for 10 minutes, and deleted the next time SAM is awake. Shared locations are never saved or sent to the LLM. Questions that go to the agent are sent to Google.
+**What SAM keeps about you:** on Azure, a chat's last three exchanges and its last place are used for 10 minutes, and deleted the next time SAM is awake. Shared locations are never saved or sent to the LLM. Questions that go to the agent are sent to Google, which may use them to improve its products while SAM is on Gemini's free tier.
 
 <br>
 
@@ -188,6 +189,32 @@ On Azure, SAM sleeps about five minutes after the last message, takes about six 
 
 <br>
 
+## Usage and spending <a name="usage"></a>
+
+[![CI](https://github.com/WindJammer6/38.-SUTDAssistiveMaps_v2/actions/workflows/ci.yml/badge.svg)](https://github.com/WindJammer6/38.-SUTDAssistiveMaps_v2/actions/workflows/ci.yml)
+
+<!-- usage:start -->
+| December 2026 so far | Used | Out of | |
+|---|---|---|---|
+| Azure bill | US$0.00 | US$20 alert | `░░░░░░░░░░` 0% |
+| Azure hours awake | 1.1 | 100 free | `░░░░░░░░░░` 1% |
+| Questions that needed Gemini | 0 | 0 asked | `░░░░░░░░░░` 0% |
+| Gemini tokens | 0 in, 0 out | Free tier | Would be US$0.0000 if paid |
+
+*Updated 24 December 2026, 18:32, Singapore time. Covers Azure only, not the laptop.*
+<!-- usage:end -->
+
+`python scripts/usage_report.py` updates this table, after signing in with `az login`. The live numbers are on these pages, which only the project's owner can open:
+
+| Service | Where to look | What keeps it free |
+|---|---|---|
+| Gemini | [Usage](https://aistudio.google.com/usage), [spending](https://aistudio.google.com/spend) and [rate limits](https://aistudio.google.com/rate-limit) | The free tier. SAM also stops at 200 agent questions a day, and 30 for one chat |
+| Azure | [Cost analysis](https://portal.azure.com/#view/Microsoft_Azure_CostManagement/Menu/~/costanalysis) and [SAM's container](https://portal.azure.com/#browse/Microsoft.App%2FcontainerApps) | About 100 free hours awake a month, emails at US$5 and US$20, and the student spending limit |
+| GitHub Actions (CI/CD) | [Every run](https://github.com/WindJammer6/38.-SUTDAssistiveMaps_v2/actions) and [billing](https://github.com/settings/billing) | US$12 of free running time a month, about 2,000 minutes. Without a payment card, it stops there |
+
+LangGraph itself costs nothing. It is a library that runs inside SAM, so the only LLM cost is Gemini's tokens. SAM logs how many each call used and whether the simple search or the agent answered, but never the question itself.
+
+<br>
 ## Directory <a name="directory"></a>
 
 ```text
@@ -215,7 +242,8 @@ On Azure, SAM sleeps about five minutes after the last message, takes about six 
 │   └── test.bicepparam             Settings for the test copy
 ├── scripts/                        Run by hand when needed
 │   ├── fetch_professors.py         Collects professors from SUTD's public directory
-│   └── set_webhook.py              Tells Telegram where SAM runs
+│   ├── set_webhook.py              Tells Telegram where SAM runs
+│   └── usage_report.py             Updates the usage table in this page
 ├── src/
 │   └── sam/                        SAM itself
 │       ├── __init__.py             Marks this folder as a Python package
@@ -244,7 +272,8 @@ On Azure, SAM sleeps about five minutes after the last message, takes about six 
 │   ├── test_server.py              The web server, storage and limits
 │   ├── test_stage2.py              Near me and professor search
 │   ├── test_stage3.py              Rain, buses, food and printing
-│   └── test_stage4.py              The agent's wiring and safety rules
+│   ├── test_stage4.py              The agent's wiring and safety rules
+│   └── test_usage_report.py        The usage table
 ├── .dockerignore                   Keeps everything else, such as keys, out of the image
 ├── .env                            Your keys (not uploaded)
 ├── .env.example                    An empty version of .env to copy

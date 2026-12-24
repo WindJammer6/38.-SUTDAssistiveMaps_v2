@@ -74,7 +74,11 @@ class Assistant:
     def answer(self, chat_id: int, message: str) -> Reply:
         reply = self._dialog.answer(chat_id, message)
         if not reply.sure and self._may_ask_agent(chat_id, message):
-            reply = self._ask_agent(chat_id, message) or reply
+            found = self._ask_agent(chat_id, message)
+            if found:
+                self._remember(chat_id, message, found.text)
+                return found
+        log.info("Answered by the simple search")
         self._remember(chat_id, message, reply.text)
         return reply
 
@@ -90,7 +94,7 @@ class Assistant:
         except AgentError as error:
             log.warning("Agent gave no usable answer: %s", error)
             return None
-        log.info("Agent answered using %s", ", ".join(found.tools_used) or "no tools")
+        log.info("Answered by the agent using %s", ", ".join(found.tools_used) or "no tools")
         if len(found.places) == 1:
             self._dialog.remember_place(chat_id, found.places[0])
             return Reply(found.text, place=found.places[0])

@@ -254,7 +254,12 @@ class CampusAgent:
         self.graph = graph.compile()
 
     def _think(self, state: State) -> dict:
-        return {"messages": [self._model.invoke([self._system, *state["messages"]])]}
+        reply = self._model.invoke([self._system, *state["messages"]])
+        usage = reply.usage_metadata or {}
+        # Every call costs tokens, even if its answer is rejected later.
+        read, wrote = usage.get("input_tokens", 0), usage.get("output_tokens", 0)
+        log.info("LLM call: %d tokens in, %d out", read, wrote)
+        return {"messages": [reply]}
 
     @staticmethod
     def _after_agent(state: State) -> str:

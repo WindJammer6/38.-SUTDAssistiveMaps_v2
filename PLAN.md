@@ -147,6 +147,9 @@ Telegram -> Azure Container Apps (FastAPI + SAM in a Docker image) -> Gemini, LT
 - [x] Code on GitHub, private until SUTD replies about its content
 - [x] First release with a separate test bot, on 24 Dec 2026; spending alerts at US$5 and US$20
 - [x] Time real wake-ups: about 6 seconds (measured twice: 6.6 and 6.1)
+- [x] Usage table in the README (`scripts/usage_report.py`), counted from SAM's own logs, because
+  Express doesn't fill in Azure's usage graphs. It is updated by hand until automatic release gives
+  GitHub its own Azure sign-in.
 - [ ] Check that Container Apps costs US$0 after a few days
 - [ ] Automatic test, release and rollback from GitHub
 - [ ] Move @sam_version2_bot over and stop the laptop copy
