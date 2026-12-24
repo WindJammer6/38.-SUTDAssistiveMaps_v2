@@ -21,7 +21,7 @@ class NoAgent:
 
 
 def run(text):
-    """Send a command through the real handlers and return what Sam sends back."""
+    """Send a command through the real handlers and return what SAM sends back."""
     feed = bus_feed({"96449": {"20": [bus(120)]}, "96049": {"24": [bus(300)], "5": [bus(60)]}})
     sam = Assistant(make_dialog(buses=feed), NoAgent())
     app = build_app("123:fake", sam)
@@ -44,7 +44,7 @@ def run(text):
 
 def test_start_introduces_sam_and_leaves_the_details_to_help():
     text, _ = run("/start")
-    assert text.startswith("Hi, I'm Sam v2.")
+    assert text.startswith("Hi, I'm SAM v2.")
     assert "SUTD Assistive Maps" in text
     assert "/help" in text and HELP not in text
 

@@ -1,4 +1,4 @@
-"""Scores Sam on evals/questions.json.
+"""Scores SAM on evals/questions.json.
 
     python evals/run.py            simple search only: free, no network
     python evals/run.py --agent    with the LLM in LLM_MODEL: costs money or free-tier quota
@@ -8,7 +8,7 @@ Bus and rain data are faked, so the right answers never change. Each reply is on
   unsure    didn't answer, but didn't mislead either
   WRONG     gave a place, time or number that isn't the answer
 
-With --agent it also reports every question where the LLM failed and Sam fell back to the simple
+With --agent it also reports every question where the LLM failed and SAM fell back to the simple
 reply. Rate limits are waited out, so they don't count against the model.
 """
 

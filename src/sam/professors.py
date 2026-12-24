@@ -1,7 +1,7 @@
 """Professor lookup.
 
 Real records come from scripts/fetch_professors.py and stay out of git, because SUTD's terms ask
-for written permission before its content is republished. Without that file, Sam links to SUTD's
+for written permission before its content is republished. Without that file, SAM links to SUTD's
 own search instead. The bundled sample records are invented and only used in tests.
 """
 

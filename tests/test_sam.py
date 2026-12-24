@@ -1,4 +1,4 @@
-"""Many of these cases are real failures observed in the original Sam."""
+"""Many of these cases are real failures observed in the original SAM."""
 
 import asyncio
 from types import SimpleNamespace

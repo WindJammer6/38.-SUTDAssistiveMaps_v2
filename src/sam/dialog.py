@@ -180,7 +180,7 @@ class Dialog:
 
     def answer(self, chat_id: int, message: str) -> Reply:
         if GREETING.fullmatch(plain(message)):
-            return Reply("Hi, I'm Sam v2.\n\n" + HELP)
+            return Reply("Hi, I'm SAM v2.\n\n" + HELP)
         topic = self._follow_up_topic(message)
         if topic:
             return self._follow_up(chat_id, topic)

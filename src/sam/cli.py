@@ -1,4 +1,4 @@
-"""Chat with Sam in the terminal, no Telegram needed."""
+"""Chat with SAM in the terminal, no Telegram needed."""
 
 import re
 import sys

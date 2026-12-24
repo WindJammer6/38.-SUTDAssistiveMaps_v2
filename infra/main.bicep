@@ -1,8 +1,8 @@
-// Everything Sam needs on Azure, in one resource group:
+// Everything SAM needs on Azure, in one resource group:
 //   az deployment group create -g sam-test -f infra/main.bicep -p infra/test.bicepparam
 // Sized to stay inside Container Apps' free monthly allowance. See stage 5 in PLAN.md.
 
-@description('Short name for this copy of Sam, such as test or live.')
+@description('Short name for this copy of SAM, such as test or live.')
 @allowed(['test', 'live'])
 param stage string
 
@@ -36,7 +36,7 @@ resource storage 'Microsoft.Storage/storageAccounts@2023-05-01' = {
   sku: { name: 'Standard_LRS' }
   properties: {
     allowBlobPublicAccess: false
-    allowSharedKeyAccess: false // only Sam's own identity gets in, so no password can leak
+    allowSharedKeyAccess: false // only SAM's own identity gets in, so no password can leak
     minimumTlsVersion: 'TLS1_2'
     supportsHttpsTrafficOnly: true
   }
@@ -121,7 +121,7 @@ resource app 'Microsoft.App/containerApps@2025-01-01' = {
   }
 }
 
-// Lets Sam read and write its table, and nothing else.
+// Lets SAM read and write its table, and nothing else.
 var tableContributor = subscriptionResourceId(
   'Microsoft.Authorization/roleDefinitions',
   '0a9a7e1f-b9d0-4cc4-a60d-0319b160aaa3' // Storage Table Data Contributor

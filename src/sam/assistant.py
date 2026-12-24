@@ -120,7 +120,7 @@ class Assistant:
         turn = (self._clock(), question[:MAX_QUESTION], answer[:600])
         self._turns[chat_id] = [*self._recent(chat_id), turn][-MAX_TURNS:]
 
-    # The server saves a chat after each message, because Sam may be asleep before the next one.
+    # The server saves a chat after each message, because SAM may be asleep before the next one.
 
     def snapshot(self, chat_id: int) -> dict:
         state = {"last": self._dialog.last_place(chat_id), "turns": self._recent(chat_id)}

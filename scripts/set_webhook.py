@@ -1,7 +1,7 @@
-"""Tells Telegram where Sam runs. Needs TELEGRAM_BOT_TOKEN, and WEBHOOK_SECRET to turn it on.
+"""Tells Telegram where SAM runs. Needs TELEGRAM_BOT_TOKEN, and WEBHOOK_SECRET to turn it on.
 
-    python scripts/set_webhook.py https://...    send messages to Sam at this address
-    python scripts/set_webhook.py --off          stop, so Sam can run on a laptop again
+    python scripts/set_webhook.py https://...    send messages to SAM at this address
+    python scripts/set_webhook.py --off          stop, so SAM can run on a laptop again
 
 A bot can use a webhook or a laptop, never both: turning the webhook on stops a laptop copy.
 """
@@ -26,7 +26,7 @@ async def main(target: str) -> None:
                 target.rstrip("/") + "/telegram",
                 secret_token=os.environ["WEBHOOK_SECRET"],
                 allowed_updates=["message", "edited_message", "callback_query"],
-                max_connections=10,  # messages sent to Sam at the same time
+                max_connections=10,  # messages sent to SAM at the same time
             )
             await bot.set_my_commands([BotCommand(*item) for item in COMMANDS.items()])
         print(f"@{bot.username}: webhook {'off' if target == '--off' else 'on'}")

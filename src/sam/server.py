@@ -1,4 +1,4 @@
-"""Web front end: Telegram sends each message here, so Sam can stop when nobody is using it.
+"""Web front end: Telegram sends each message here, so SAM can stop when nobody is using it.
 
     python -m uvicorn --factory sam.server:create_app
 
@@ -72,7 +72,7 @@ class Webhook:
 
 def build_webhook() -> Webhook:
     store = TableStore(open_table())
-    # time.time, because saved ages must still mean the same after Sam has slept.
+    # time.time, because saved ages must still mean the same after SAM has slept.
     sam = build_assistant(clock=time.time, limits=store, lazy=True)
     return Webhook(build_app(os.environ["TELEGRAM_BOT_TOKEN"], sam), sam, store)
 
@@ -90,11 +90,11 @@ def create_app(build=build_webhook) -> FastAPI:
     async def lifespan(app: FastAPI):
         app.state.webhook = build()
         await app.state.webhook.start()
-        log.info("Sam is ready")
+        log.info("SAM is ready")
         yield
         await app.state.webhook.stop()
 
-    # Without the automatic documentation pages, which would describe Sam to strangers.
+    # Without the automatic documentation pages, which would describe SAM to strangers.
     app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 
     @app.get("/health")

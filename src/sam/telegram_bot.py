@@ -28,7 +28,7 @@ from sam.dialog import HELP, Pin, Reply
 
 log = logging.getLogger("sam")
 
-WELCOME = """Hi, I'm Sam v2. Welcome!
+WELCOME = """Hi, I'm SAM v2. Welcome!
 
 SAM stands for SUTD Assistive Maps. I'm here to help you find your way around: rooms, labs, \
 lecture theatres and the nearest lift. I can also check buses, rain, food and printing.
@@ -41,7 +41,7 @@ I'm a student project, not an official SUTD service."""
 
 # Telegram's Menu button lists these, in this order.
 COMMANDS = {
-    "start": "Meet Sam v2",
+    "start": "Meet SAM v2",
     "help": "All commands, with example questions",
     "buses": "All buses around SUTD and arrival times",
     "busstops": "Pick a bus stop for its times and map pin",

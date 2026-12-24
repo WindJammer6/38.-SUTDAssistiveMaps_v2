@@ -1,4 +1,4 @@
-"""Sam as a web server, with Telegram simulated.
+"""SAM as a web server, with Telegram simulated.
 
 The table is simulated too. Set AZURITE_TABLES to also run these against Microsoft's emulator:
     docker run --rm -p 10002:10002 mcr.microsoft.com/azure-storage/azurite
@@ -51,7 +51,7 @@ class Row(dict):
 
 
 class FakeTable:
-    """The parts of TableClient that Sam uses."""
+    """The parts of TableClient that SAM uses."""
 
     def __init__(self):
         self.rows, self.down = {}, False
@@ -123,7 +123,7 @@ def table(request):
 
 @pytest.fixture
 def sent(monkeypatch):
-    """What Sam sent to Telegram, as (method, fields)."""
+    """What SAM sent to Telegram, as (method, fields)."""
     calls = []
 
     async def do_request(self, url, method, request_data=None, **timeouts):
@@ -131,7 +131,7 @@ def sent(monkeypatch):
         fields = request_data.json_parameters if request_data else {}
         if name != "getMe":
             calls.append((name, fields))
-        me = {"id": 1, "is_bot": True, "first_name": "Sam", "username": "sam_test_bot"}
+        me = {"id": 1, "is_bot": True, "first_name": "SAM", "username": "sam_test_bot"}
         message = {"message_id": 1, "date": 0, "chat": {"id": 7, "type": "private"}}
         result = me if name == "getMe" else True if name.startswith("answer") else message
         return 200, json.dumps({"ok": True, "result": result}).encode()
@@ -150,7 +150,7 @@ class FakeAgent:
 
 
 def make_webhook(table, time, agent=None):
-    """A freshly woken Sam, which shares only the table with earlier ones."""
+    """A freshly woken SAM, which shares only the table with earlier ones."""
     store = TableStore(table, clock=lambda: time.now)
     dialog = make_dialog(clock=lambda: time.now)
     sam = Assistant(dialog, agent, clock=lambda: time.now, now=lambda: NOW, limits=store)
@@ -293,7 +293,7 @@ def test_the_last_questions_are_not_given_out_twice(table):
     store = TableStore(table)
     with ThreadPoolExecutor(8) as pool:
         given = list(pool.map(lambda chat: store.take("2026-12-24", chat, 5, 6), range(24)))
-    # When it's too busy to count safely Sam refuses, so fewer is fine but more is not.
+    # When it's too busy to count safely SAM refuses, so fewer is fine but more is not.
     assert 1 <= sum(given) <= 6
 
 

@@ -1,4 +1,4 @@
-# Sam as a web server, for Azure Container Apps or any other host that runs Docker images.
+# SAM as a web server, for Azure Container Apps or any other host that runs Docker images.
 #   docker build --platform linux/amd64 -t sam-bot .
 FROM python:3.12-slim AS packages
 RUN pip install --no-cache-dir uv

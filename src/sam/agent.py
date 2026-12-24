@@ -33,7 +33,7 @@ MAX_TOOL_ROUNDS = 5
 MAX_RESULTS = 10
 MAX_RETRIES = 2  # one nudge to use a tool, one to fix unsupported details
 
-SYSTEM = """You are Sam (short for SUTD Assistive Maps), a campus assistant for the Singapore \
+SYSTEM = """You are SAM (short for SUTD Assistive Maps), a campus assistant for the Singapore \
 University of Technology and Design (SUTD), answering in a Telegram chat.
 
 Use the tools for every fact. Your own knowledge of SUTD is out of date, so if the tools don't \
@@ -314,7 +314,7 @@ class CampusAgent:
             text = f"Sample data: these people are invented.\n\n{text}"
         if "halal" in text.lower() and "certif" not in text.lower():
             text += "\n\nI can't confirm halal certification. Please ask the outlet."
-        # Without a tool, a word like "hostel" is just a word, not a place Sam looked up.
+        # Without a tool, a word like "hostel" is just a word, not a place SAM looked up.
         places = tuple(p for p in self._places if used and _says(text, p.code))
         return AgentAnswer(text, places, tuple(used))
 

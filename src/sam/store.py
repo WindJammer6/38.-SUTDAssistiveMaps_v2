@@ -1,8 +1,8 @@
 """What has to survive between messages: recent chat, daily limits and updates already handled.
 
-On a laptop Sam keeps these in memory. On Azure Sam stops when nobody is using it, so they live in
+On a laptop SAM keeps these in memory. On Azure SAM stops when nobody is using it, so they live in
 one Azure table. Every row has an `expires` time. The table doesn't delete old rows by itself, so
-Sam does it while awake.
+SAM does it while awake.
 """
 
 import json
@@ -19,7 +19,7 @@ TABLE = "sam"
 
 
 class MemoryLimits:
-    """Counts agent questions for one running copy of Sam."""
+    """Counts agent questions for one running copy of SAM."""
 
     def __init__(self):
         self._day = None
@@ -40,7 +40,7 @@ class LimitReached(Exception):
 
 
 def open_table():
-    """TABLE_ENDPOINT on Azure, where Sam's own identity is the key, so there is no password.
+    """TABLE_ENDPOINT on Azure, where SAM's own identity is the key, so there is no password.
     TABLE_CONNECTION_STRING for the emulator on a laptop."""
     from azure.data.tables import TableClient
 
@@ -55,7 +55,7 @@ def open_table():
 
 
 class TableStore:
-    """If the table can't be reached, Sam forgets the chat and skips the LLM, but still answers."""
+    """If the table can't be reached, SAM forgets the chat and skips the LLM, but still answers."""
 
     def __init__(self, table, clock=time.time):
         self._table = table
