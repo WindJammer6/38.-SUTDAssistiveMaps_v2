@@ -17,6 +17,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from itertools import count
+from time import sleep
 from types import SimpleNamespace
 
 import pytest
@@ -281,6 +282,17 @@ def test_many_chats_at_once_stay_apart(table, sent, time):
 def test_two_quick_messages_in_one_chat_stay_in_order(table, sent, time):
     Awake(table, time).receive(message(1, "TT20"), message(2, "which floor is it on"))
     assert sorted(texts(sent))[-1] == "Think Tank 20 is on Level 3 of Building 2."
+
+
+def test_a_later_message_cannot_overtake(sent, time):
+    class SlowFirst(FakeTable):
+        def create_entity(self, row):
+            if row["RowKey"] == "1":
+                sleep(0.3)
+            super().create_entity(row)
+
+    Awake(SlowFirst(), time).receive(message(1, "TT20"), message(2, "which floor is it on"))
+    assert texts(sent)[-1] == "Think Tank 20 is on Level 3 of Building 2."
 
 
 def test_total_limit(table):

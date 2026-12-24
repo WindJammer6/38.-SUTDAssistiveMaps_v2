@@ -33,7 +33,7 @@ CLEAN_UP_SECONDS = 10 * 60
 class Webhook:
     def __init__(self, app, sam, store):
         self._app, self._sam, self._store = app, sam, store
-        self._locks: WeakValueDictionary[int, asyncio.Lock] = WeakValueDictionary()
+        self._locks: WeakValueDictionary[int | str, asyncio.Lock] = WeakValueDictionary()
         self._cleaned_at = float("-inf")
 
     async def start(self) -> None:
@@ -46,19 +46,20 @@ class Webhook:
         await self._app.shutdown()
 
     async def receive(self, data: dict) -> None:
-        # The store waits on the network, so it runs in threads and other chats carry on.
-        if not await asyncio.to_thread(self._store.is_new, data["update_id"]):
-            log.info("Skipped a repeated update")
-            return
         update = Update.de_json(data, self._app.bot)
         chat = update.effective_chat
-        if chat is None:
-            await self._app.process_update(update)
-        else:
-            # One message at a time per chat, so "which floor" waits for the room before it.
-            async with self._locks.setdefault(chat.id, asyncio.Lock()):
+        # One message at a time per chat, so "which floor" waits for the room before it. A message
+        # joins the queue before anything slow happens, or a later one could overtake it.
+        queue = chat.id if chat else f"update {update.update_id}"
+        async with self._locks.setdefault(queue, asyncio.Lock()):
+            # The store waits on the network, so it runs in threads and other chats carry on.
+            if not await asyncio.to_thread(self._store.is_new, update.update_id):
+                log.info("Skipped a repeated update")
+                return
+            if chat:
                 self._sam.restore(chat.id, await asyncio.to_thread(self._store.load, chat.id))
-                await self._app.process_update(update)
+            await self._app.process_update(update)
+            if chat:
                 state = self._sam.snapshot(chat.id)
                 await asyncio.to_thread(self._store.save, chat.id, state, MEMORY_SECONDS)
         await self._clean_up()
