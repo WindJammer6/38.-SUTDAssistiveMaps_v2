@@ -13,6 +13,7 @@ SUTD Assistive Maps, or SAM, is a Telegram bot that helps students and visitors 
 
 Link to original SAM: https://t.me/SUTDMapBot  
 Link to SAM v2: https://t.me/sam_version2_bot  
+Link to SAM v2 (for testing): https://t.me/sam_version2_test_bot
 
 **Disclaimers:**
 - SAM v2 is a student project. It is not affiliated with SUTD (thought it is built by me, a student of SUTD).
