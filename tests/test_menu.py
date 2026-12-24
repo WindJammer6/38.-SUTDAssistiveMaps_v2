@@ -48,6 +48,7 @@ def test_start_introduces_sam_and_leaves_the_details_to_help():
     assert text.startswith("Hi, I'm SAM v2.")
     assert "SUTD Assistive Maps" in text
     assert "/help" in text and HELP not in text
+    assert "source code here:\nhttps://github.com/WindJammer6/38.-SUTDAssistiveMaps_v2" in text
 
 
 def test_start_lists_each_feature_separately():

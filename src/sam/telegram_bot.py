@@ -46,7 +46,10 @@ I can also help with:
 
 Send /help for example questions.
 
-I'm a student project, not an official SUTD service."""
+I'm a student project, not an official SUTD service.
+
+Check out the source code here:
+https://github.com/WindJammer6/38.-SUTDAssistiveMaps_v2"""
 
 # Telegram's Menu button lists these, in this order.
 COMMANDS = {
