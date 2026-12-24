@@ -31,7 +31,7 @@ def az(*command: str) -> dict:
         timeout=600,
     )
     if run.returncode:
-        raise RuntimeError(run.stderr.strip()[-600:])
+        raise RuntimeError(run.stderr.rpartition("ERROR: ")[2].strip())  # without the spinner
     return json.loads(run.stdout)
 
 

@@ -194,6 +194,9 @@ Decisions:
   one in the `sam-test` group, and share its log. Don't delete that group while the main bot runs.
 - GitHub signs in to Azure without a stored password, only from the `main` branch. It can change
   SAM's two copies and nothing else. Whoever can push to `main` can release SAM.
+- Don't try images from another registry on these copies. It removed the test copy's sign-in to
+  GitHub's registry, so the next release was refused and rolled back. Running `infra/main.bicep`
+  again restores it. Azure also remembers the refusal for that image, so release a new commit.
 - A release counts as working when `/health` reports the new commit. That shows SAM started, not
   that its answers are good. The tests cover the answers.
 - Azure downloads the image with a GitHub token that can only read packages. It expires on
