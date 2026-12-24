@@ -169,10 +169,10 @@ def test_food_can_be_narrowed(message, expected, absent):
     assert absent not in text
 
 
-def test_printing_is_sourced_and_marked_unconfirmed():
+def test_printing_is_marked_unconfirmed_and_gives_no_dead_link():
     text = make_dialog().answer(1, "Where can I print?").text
     assert "Library\nBuilding 1" in text
-    assert "Not confirmed yet" in text and "mylibrary.sutd.edu.sg" in text
+    assert "Not confirmed yet" in text and "http" not in text and "None" not in text
 
 
 def test_3d_printing_is_not_sent_to_the_paper_printers():

@@ -7,6 +7,10 @@ on:
 permissions:
   contents: read
 
+# One run at a time for each branch, so an older change can't be released after a newer one.
+concurrency:
+  group: ci-${{ github.ref }}
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -37,7 +41,7 @@ jobs:
         run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/sam-bot:$GITHUB_SHA" >> "$GITHUB_ENV"
       - name: Build
         run: >-
-          docker build --platform linux/amd64 -t "$IMAGE"
+          docker build --platform linux/amd64 -t "$IMAGE" --build-arg "VERSION=$GITHUB_SHA"
           --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" .
       - name: Check that it starts, and that the libraries it loads later are there
         run: |
@@ -49,3 +53,37 @@ jobs:
         run: |
           echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           docker push "$IMAGE"
+
+  # Puts the new image on Azure: the test bot first, then the main bot. If a copy doesn't start,
+  # release.py puts its old image back and this job fails, so the main bot never gets a version
+  # that failed on the test bot. There is no password: Azure trusts this repository's main branch.
+  # The IDs below only say which account to sign in to.
+  release:
+    needs: image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      TENANT: 3476b776-e990-4f72-b950-62489831623d
+      SUBSCRIPTION: 30de5679-7e02-4640-a81a-0851128485dd
+    steps:
+      - uses: actions/checkout@v4
+      - name: Name the image
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/sam-bot:$GITHUB_SHA" >> "$GITHUB_ENV"
+      - name: Sign in for the test bot
+        uses: azure/login@v2
+        with:
+          client-id: 4918d28c-57fd-43bb-971e-33e288a713a9
+          tenant-id: ${{ env.TENANT }}
+          subscription-id: ${{ env.SUBSCRIPTION }}
+      - name: Release to the test bot
+        run: python3 scripts/release.py test "$IMAGE"
+      - name: Sign in for the main bot
+        uses: azure/login@v2
+        with:
+          client-id: d58ffb98-27de-47d0-a8db-aae689d76bb3
+          tenant-id: ${{ env.TENANT }}
+          subscription-id: ${{ env.SUBSCRIPTION }}
+      - name: Release to the main bot
+        run: python3 scripts/release.py live "$IMAGE"

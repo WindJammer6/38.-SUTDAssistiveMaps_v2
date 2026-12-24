@@ -48,8 +48,8 @@ look it up with search_places.
 - You can't see the user's location. For "near me", tell them to send: near me
 - Write room codes, numbers and times exactly as the tools give them. Don't add up or convert \
 them, and write counts as words ("three rooms").
-- For anyone who teaches at SUTD, use find_professor. If it returns a link, give the link \
-exactly as written, and never state an office or email it didn't return.
+- You have no staff records. To find someone who teaches at SUTD, tell the user to send "prof" \
+and the name.
 - If the question isn't about campus life at SUTD, say what you can help with instead.
 
 Reply in plain text without Markdown, in at most about 80 words.
@@ -182,13 +182,6 @@ def make_tools(dialog: Dialog, search: CampusSearch) -> list:
         return json.dumps({"from": _describe(start), "places": rows[:5]}, ensure_ascii=False)
 
     @tool
-    def find_professor(query: str) -> str:
-        """Find a professor by name or pillar (ASD, DAI, EPD, ESD, HASS, ISTD, SMT). `query` is
-        "prof" and the name or pillar. May return a link to SUTD's own page instead of details.
-        For a pillar's main office, use search_places."""
-        return dialog.professor_text(query)
-
-    @tool
     def find_services(kind: str, query: str = "") -> str:
         """List places to eat (kind="food") or print (kind="printing"). `query` can narrow food
         by dish, outlet or "halal"."""
@@ -209,7 +202,6 @@ def make_tools(dialog: Dialog, search: CampusSearch) -> list:
     return [
         search_places,
         find_nearby,
-        find_professor,
         find_services,
         get_bus_times,
         get_rain_forecast,
@@ -303,7 +295,8 @@ class CampusAgent:
                     "background": background,
                     "problems": [],
                     "retries": 0,
-                }
+                },
+                {"run_name": "SAM agent"},  # its name in LangSmith, if tracing is on
             )
         except AgentError:
             raise
@@ -311,12 +304,7 @@ class CampusAgent:
             raise AgentError(type(error).__name__) from error
         text = state["messages"][-1].text.strip()
         used = [m.name for m in state["messages"] if isinstance(m, ToolMessage)]
-        # Don't rely on the LLM for warnings that must always be there.
-        sample = any(
-            "Sample data" in m.text for m in state["messages"] if isinstance(m, ToolMessage)
-        )
-        if sample and "sample data" not in text.lower():
-            text = f"Sample data: these people are invented.\n\n{text}"
+        # Don't rely on the LLM for a warning that must always be there.
         if "halal" in text.lower() and "certif" not in text.lower():
             text += "\n\nI can't confirm halal certification. Please ask the outlet."
         # Without a tool, a word like "hostel" is just a word, not a place SAM looked up.

@@ -100,7 +100,7 @@ def create_app(build=build_webhook) -> FastAPI:
 
     @app.get("/health")
     async def health() -> dict:
-        return {"ok": True}
+        return {"ok": True, "version": os.environ.get("SAM_VERSION", "dev")}
 
     @app.post("/telegram")
     async def telegram(request: Request) -> dict:

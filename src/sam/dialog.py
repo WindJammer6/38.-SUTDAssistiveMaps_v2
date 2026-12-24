@@ -40,7 +40,7 @@ HELP = (
     "• think tanks in building 2\n\n"
     'After I find a place you can ask "which floor is it on?".\n\n'
     'Say "near me" or share your location to see what is close.\n'
-    'Ask for "prof tan" or "ISTD professors" to find someone\'s office and email.\n\n'
+    'Ask for "prof tan" or "ISTD professors" for SUTD\'s page about them.\n\n'
     'I also answer "bus", "will it rain", "food" and "where can I print".'
 )
 
@@ -333,9 +333,8 @@ class Dialog:
         if "halal" in plain(message).split():
             lines.append(HALAL_NOTE)
         oldest = date.fromisoformat(min(s.checked_on for s in services))
-        sources = "\n".join(dict.fromkeys(s.source for s in services))
-        lines.append(f"\nListed on {oldest.day} {oldest:%b %Y}; outlets can change.\n{sources}")
-        return "\n".join(lines)
+        lines.append(f"\nListed on {oldest.day} {oldest:%b %Y}; outlets can change.")
+        return "\n".join([*lines, *dict.fromkeys(s.source for s in services if s.source)])
 
     def _live_answer(self, message: str) -> Reply | None:
         text = plain(message)
@@ -535,10 +534,6 @@ class Dialog:
         return Reply("\n".join(lines), place=place, pin=pin)
 
     # Plain-text answers for the LLM agent's tools.
-
-    def professor_text(self, query: str) -> str:
-        reply = self._find_professor(-1, query)
-        return "\n".join([reply.text, *(c.label for c in reply.choices)])
 
     def service_text(self, kind: str, query: str) -> str:
         return self._list_services(self._services.of_kind(kind, query), query)

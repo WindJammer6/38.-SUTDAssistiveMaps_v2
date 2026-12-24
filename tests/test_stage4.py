@@ -125,7 +125,7 @@ def test_text_tools():
     assert "does not stop" in named["get_bus_times"].invoke({"service": "999"})
     assert "Showers" in named["get_rain_forecast"].invoke({})
     assert "Gomgom" in named["find_services"].invoke({"kind": "food", "query": "halal"})
-    assert "Sample data" in named["find_professor"].invoke({"query": "sample"})
+    assert not any("prof" in name for name in named)  # those questions get a link instead
 
 
 # The graph
@@ -179,9 +179,7 @@ def test_answers_without_a_tool_are_nudged_once():
     assert len(model.seen) == 2 and answer.places == ()
 
 
-def test_warnings_are_added_by_code():
-    agent, _ = make_agent(call("find_professor", query="ada"), AIMessage("Ada is in SAMPLE-01."))
-    assert agent.answer("ada?").text.startswith("Sample data")
+def test_the_halal_warning_is_added_by_code():
     agent, _ = make_agent(
         call("find_services", kind="food", query="halal"), AIMessage("Gomgom has halal food.")
     )

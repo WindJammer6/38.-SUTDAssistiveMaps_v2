@@ -34,6 +34,7 @@ PILLAR_IDS = {
 }
 AFTER_NAME = {"about", "regarding", "teach", "teaches", "teaching", "sit", "sits", "work", "works"}
 INTENT = re.compile(r"\b(prof|profs|professor|professors|dr|lecturer|lecturers|faculty)\b")
+WHO_TEACHES = re.compile(r"\bwho\b.*\b(teach|teaches|teaching)\b")
 # Words around a name that are not part of it.
 FILLER = STOPWORDS | set(
     """prof profs professor professors dr lecturer lecturers faculty office offices room number
@@ -109,7 +110,7 @@ def directory_link(query: str) -> tuple[str, str]:
     """What was asked for, and the page of SUTD's site that lists it."""
     words = _words(query)
     pillar = next((w for w in words if w in PILLAR_IDS), None)
-    name = _name_after_title(words)
+    name = _name_after_title(words) if INTENT.search(simplify(query)) else []
     if 1 <= len(name) <= 4:
         query = urlencode({"keyword": " ".join(name), "search-type": "people"})
         return " ".join(name).title(), f"{PEOPLE_URL}?{query}#tabs"
@@ -130,7 +131,8 @@ class ProfessorSearch:
 
     @staticmethod
     def is_about_professors(query: str) -> bool:
-        return INTENT.search(simplify(query)) is not None
+        text = simplify(query)
+        return bool(INTENT.search(text) or WHO_TEACHES.search(text))
 
     def is_named_in(self, query: str, min_words: int) -> bool:
         """Is the query just someone's name, even though it never says "professor"?"""

@@ -2,7 +2,6 @@
 
 import pytest
 from fakes import make_dialog
-from test_stage4 import call, make_agent
 
 from sam import dialog as dialog_module
 from sam.professors import FACULTY_URL, ProfessorSearch, directory_link, real_professors
@@ -30,13 +29,15 @@ def test_a_name_opens_the_people_search(dialog, message, name):
 
 
 @pytest.mark.parametrize(
-    "message, number", [("istd professors", 11), ("list the HASS faculty", 56)]
+    "message, number",
+    [("istd professors", 11), ("list the HASS faculty", 56), ("who teaches in ESD", 99)],
 )
 def test_a_pillar_opens_its_faculty_list(dialog, message, number):
     assert f"{FACULTY_URL}?pillar-cluster={number}\n" in dialog.answer(1, message).text
 
 
 def test_no_name_or_an_odd_one_opens_the_whole_list():
+    assert directory_link("who teaches machine learning") == ("", FACULTY_URL)
     assert directory_link("professors") == ("", FACULTY_URL)
     assert directory_link("prof one two three four five")[1] == FACULTY_URL
 
@@ -60,11 +61,3 @@ def test_without_the_collected_file_the_bot_links_instead(tmp_path, monkeypatch)
     monkeypatch.setattr(dialog_module, "real_professors", lambda: nobody)
     text = dialog_module.build_dialog(None).answer(1, "prof ada").text
     assert text.count("https://www.sutd.edu.sg/") == 1 and "Sample" not in text
-
-
-def test_the_agent_passes_the_link_on(dialog):
-    url = directory_link("prof tan")[1]
-    from langchain_core.messages import AIMessage
-
-    agent, _ = make_agent(call("find_professor", query="prof tan"), AIMessage(url), dialog=dialog)
-    assert agent.answer("who is tan").text == url

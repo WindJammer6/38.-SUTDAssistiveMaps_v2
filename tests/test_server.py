@@ -379,8 +379,10 @@ def test_strangers_are_turned_away(door, sent, secret):
     assert not sent
 
 
-def test_nothing_else_is_public(door):
-    assert door.get("/health").json() == {"ok": True}
+def test_nothing_else_is_public(door, monkeypatch):
+    assert door.get("/health").json() == {"ok": True, "version": "dev"}
+    monkeypatch.setenv("SAM_VERSION", "abc123")  # set when GitHub builds the image
+    assert door.get("/health").json()["version"] == "abc123"
     for path in ("/", "/docs", "/redoc", "/openapi.json", "/telegram"):
         assert door.get(path).status_code in (404, 405)
 

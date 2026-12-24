@@ -23,7 +23,7 @@ class Service:
     about: str
     hours: str | None
     keywords: tuple[str, ...]
-    source: str
+    source: str | None  # None: its page can't be opened, so there is no link to give
     checked_on: str
     confirmed: bool  # False: we could not read the source page ourselves
     lat: float | None = None
@@ -46,7 +46,8 @@ def load_services(path: Path = DATA / "services.json") -> list[Service]:
     services = [Service(**{**row, "keywords": tuple(row["keywords"])}) for row in rows]
     for service in services:
         date.fromisoformat(service.checked_on)
-        if service.kind not in SERVICES or not service.source.startswith("https://"):
+        sourced = (service.source or "").startswith("https://")
+        if service.kind not in SERVICES or (service.confirmed and not sourced):
             raise ValueError(f"{service.name} needs a known kind and a source link")
     return services
 

@@ -14,6 +14,9 @@ COPY src src
 ENV PYTHONPATH=/sam/src:/packages PYTHONUNBUFFERED=1
 RUN python -m compileall -q src && useradd --no-create-home sam
 USER sam
+# Which commit this is, so a release can check that the new version really is the one running.
+ARG VERSION=dev
+ENV SAM_VERSION=$VERSION
 EXPOSE 8080
 CMD ["python", "-m", "uvicorn", "--factory", "sam.server:create_app", \
      "--host", "0.0.0.0", "--port", "8080", "--no-access-log"]
