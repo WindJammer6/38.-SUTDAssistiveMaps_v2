@@ -51,7 +51,8 @@ def open_table():
     from azure.identity import ManagedIdentityCredential
 
     endpoint = os.environ["TABLE_ENDPOINT"]
-    return TableClient(endpoint, TABLE, credential=ManagedIdentityCredential(), **options)
+    credential = ManagedIdentityCredential(client_id=os.environ.get("AZURE_CLIENT_ID"))
+    return TableClient(endpoint, TABLE, credential=credential, **options)
 
 
 class TableStore:

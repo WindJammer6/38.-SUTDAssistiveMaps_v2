@@ -59,7 +59,7 @@ resource logs 'Microsoft.OperationalInsights/workspaces@2023-09-01' = {
   }
 }
 
-resource environment 'Microsoft.App/managedEnvironments@2025-01-01' = {
+resource environment 'Microsoft.App/managedEnvironments@2026-07-01' = {
   name: '${name}-env'
   location: location
   properties: {
@@ -70,18 +70,23 @@ resource environment 'Microsoft.App/managedEnvironments@2025-01-01' = {
         sharedKey: logs.listKeys().primarySharedKey
       }
     }
-    // Pay only while awake. A Dedicated profile would add a monthly fee.
-    workloadProfiles: [{ name: 'Consumption', workloadProfileType: 'Consumption' }]
+    // Billed only while awake. Wakes in about 6 seconds; the standard kind took 46.
+    environmentMode: 'Express'
   }
 }
 
-resource app 'Microsoft.App/containerApps@2025-01-01' = {
+// How SAM signs in to its table without a password. Express doesn't support the built-in kind.
+resource identity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = {
   name: name
   location: location
-  identity: { type: 'SystemAssigned' }
+}
+
+resource app 'Microsoft.App/containerApps@2026-07-01' = {
+  name: name
+  location: location
+  identity: { type: 'UserAssigned', userAssignedIdentities: { '${identity.id}': {} } }
   properties: {
     environmentId: environment.id
-    workloadProfileName: 'Consumption'
     configuration: {
       ingress: { external: true, targetPort: 8080, allowInsecure: false }
       registries: [
@@ -108,13 +113,13 @@ resource app 'Microsoft.App/containerApps@2025-01-01' = {
             { name: 'GOOGLE_API_KEY', secretRef: 'google-key' }
             { name: 'LLM_MODEL', value: llmModel }
             { name: 'TABLE_ENDPOINT', value: storage.properties.primaryEndpoints.table }
+            { name: 'AZURE_CLIENT_ID', value: identity.properties.clientId } // which identity to use
           ]
         }
       ]
       scale: {
         minReplicas: 0 // asleep costs nothing
         maxReplicas: 1 // the most this can cost is one copy, always awake
-        cooldownPeriod: 120 // seconds awake after the last message; Azure's default is 300
         rules: [{ name: 'http', http: { metadata: { concurrentRequests: '50' } } }]
       }
     }
@@ -127,11 +132,11 @@ var tableContributor = subscriptionResourceId(
   '0a9a7e1f-b9d0-4cc4-a60d-0319b160aaa3' // Storage Table Data Contributor
 )
 resource access 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
-  name: guid(storage::tables::table.id, app.id, tableContributor)
+  name: guid(storage::tables::table.id, identity.id, tableContributor)
   scope: storage::tables::table
   properties: {
     roleDefinitionId: tableContributor
-    principalId: app.identity.principalId
+    principalId: identity.properties.principalId
     principalType: 'ServicePrincipal'
   }
 }

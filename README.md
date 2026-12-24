@@ -23,7 +23,7 @@ SAM v2 also relies on open data from [modSUTD](https://github.com/modsutd-commun
 
 **Disclaimers:**
 - SAM v2 is a student project. It is not affiliated with SUTD.
-- It isn't hosted yet. For now it runs on a laptop, so it is sometimes offline. The Azure setup is written and tested locally, but not released.
+- The main bot still runs on a laptop, so it is sometimes offline. A test copy runs on Azure, and the main bot will move there next.
 - Most records have not been checked in person.
 - "Closest" means a straight line on the map, not a walking route.
 - Food information can't confirm halal certification. Please ask the outlet.
@@ -61,7 +61,7 @@ Frameworks and tools used:
 
 ## Architecture <a name="architecture"></a>
 
-Solid lines work today. Dashed lines are built or planned, but not live yet.
+Solid lines are the main bot today. Dashed lines are the test copy on Azure, which the main bot will move to next.
 
 ```mermaid
 %%{init: {"flowchart": {"subGraphTitleMargin": {"top": 6, "bottom": 28}}}}%%
@@ -70,7 +70,7 @@ flowchart TB
 
     subgraph hosting[" "]
         laptop["<b>Laptop, today</b><br/>telegram_bot.py<br/>Long polling: SAM asks for new messages"]
-        azure["<b>Azure Container Apps, next</b><br/>FastAPI in a Docker image, server.py<br/>Webhook: Telegram sends each message"]
+        azure["<b>Azure Container Apps, test copy</b><br/>FastAPI in a Docker image, server.py<br/>Webhook: Telegram sends each message"]
     end
 
     telegram <-->|polling| laptop
@@ -96,8 +96,8 @@ flowchart TB
     subgraph delivery["How a change reaches users (CI/CD)"]
         direction LR
         github["Code on GitHub"] -->|CI| actions["<b>GitHub Actions</b><br/>Ruff and pytest"]
-        actions -.->|CD, planned| image["Docker image in<br/>GitHub's registry"]
-        image -.->|infra/main.bicep| release["Release to<br/>Azure"]
+        actions -->|if the tests pass| image["Docker image in<br/>GitHub's registry"]
+        image -.->|by hand for now| release["Release to Azure<br/>infra/main.bicep"]
     end
 
     release -.-> azure
@@ -180,11 +180,11 @@ SUTD's website terms ask for written permission before its content is republishe
 | Step | What it does | Status |
 |---|---|---|
 | CI | GitHub Actions checks the code with Ruff and runs about 300 tests on every push, including against Microsoft's table emulator | Working |
-| Docker | `Dockerfile` packages SAM, its libraries and its data into one 438 MB image | Built and tested on a laptop |
-| Infrastructure as code | `infra/main.bicep` describes everything SAM needs on Azure, so it can be recreated with one command | Checked, not released |
+| Docker | `Dockerfile` packages SAM, its libraries and its data into one 438 MB image. GitHub Actions builds it after the tests pass and keeps it in GitHub's registry | Working |
+| Infrastructure as code | `infra/main.bicep` describes everything SAM needs on Azure, so it can be recreated with one command. `infra/alerts.bicep` emails a warning when a month's spending passes US$5 and US$20 | Running a test copy |
 | CD | Automatic release and rollback from GitHub | Planned |
 
-On Azure, SAM sleeps two minutes after the last message, and at most one copy runs. That is meant to keep it within the free monthly allowance.
+On Azure, SAM sleeps about five minutes after the last message, takes about six seconds to wake, and never runs more than one copy. That is meant to keep it within the free monthly allowance.
 
 <br>
 
@@ -194,7 +194,7 @@ On Azure, SAM sleeps two minutes after the last message, and at most one copy ru
 38.-SUTDAssistiveMaps_v2/
 ├── .github/
 │   └── workflows/
-│       └── ci.yml                  Tests every change on GitHub (CI)
+│       └── ci.yml                  Tests every change, then builds the Docker image
 ├── data/                           The facts SAM answers from
 │   ├── modsutd/
 │   │   ├── LICENSE                 Apache 2.0, modSUTD's licence
@@ -210,6 +210,7 @@ On Azure, SAM sleeps two minutes after the last message, and at most one copy ru
 │   ├── questions.json              The 100 main questions
 │   └── run.py                      Scores SAM, with or without the LLM
 ├── infra/                          The Azure setup
+│   ├── alerts.bicep                Emails a warning about spending
 │   ├── main.bicep                  Everything to create on Azure
 │   └── test.bicepparam             Settings for the test copy
 ├── scripts/                        Run by hand when needed

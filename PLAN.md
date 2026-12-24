@@ -143,10 +143,11 @@ Telegram -> Azure Container Apps (FastAPI + SAM in a Docker image) -> Gemini, LT
 ```
 
 - [x] SAM runs as a web server, tested against Microsoft's table emulator and a simulated Telegram
-- [x] Docker image (438 MB) and the Azure setup in `infra/main.bicep`, checked but not yet released
+- [x] Docker image (438 MB), built and stored by GitHub after the tests pass
 - [x] Code on GitHub, private until SUTD replies about its content
-- [ ] First release with a separate test bot; spending alerts at US$5 and US$20
-- [ ] Time real wake-ups, and check that Container Apps costs US$0
+- [x] First release with a separate test bot, on 24 Dec 2026; spending alerts at US$5 and US$20
+- [x] Time real wake-ups: about 6 seconds (measured twice: 6.6 and 6.1)
+- [ ] Check that Container Apps costs US$0 after a few days
 - [ ] Automatic test, release and rollback from GitHub
 - [ ] Move @sam_version2_bot over and stop the laptop copy
 
@@ -156,9 +157,13 @@ Size and cost:
   Malaysia West, Japan East and Indonesia Central. Japan East is the fallback.
 - Half a processor and 1 GB, at most one copy. The free monthly allowance is then about 100
   hours awake. Beyond it, an hour costs about 6.5 US cents from the US$100 yearly credit.
-- SAM sleeps 2 minutes after the last message (`cooldownPeriod`; Azure's default is 5).
+- SAM sleeps about 5 minutes after the last message, so the free hours cover about 1,000
+  separate chats a month. Express, the kind of environment used, has no setting for this.
+- The standard kind could sleep sooner but took about 46 seconds to wake (45.8 and 47.6), too
+  long to wait for a reply. Express also needs a user-assigned identity.
 - On a laptop at this size, SAM wakes in about 4.5 seconds. The first question that needs the
-  LLM takes about 10 seconds more, because its libraries load only then. Azure isn't timed yet.
+  LLM takes about 10 seconds more, because its libraries load only then. On Azure that first question took 16 seconds while
+  SAM was already awake.
 - Azure for Students can't be renewed after graduation, so SAM moves to another host first.
   Only `store.py` and `infra/` are specific to Azure.
 
@@ -174,7 +179,13 @@ Decisions:
   until SAM is next awake. Shared locations are never saved.
 - If the table is down, SAM still answers but doesn't use the LLM, as it can't check limits.
 - The professor records aren't in git, so an image built by GitHub links to SUTD's pages
-  unless the build collects them. Decide when setting up the release.
+  unless the build collects them. The test copy does this. Decide before moving the main bot.
+- Azure downloads the image with a GitHub token that can only read packages. It expires on
+  24 Dec 2027, and SAM can't start on Azure without it.
+- A chat's messages join its queue as they arrive. SAM first looked up repeats before queueing,
+  so of two quick messages the second could be answered first. Found while checking
+  why a GitHub test run failed.
+
 ### Agent tools (stage 4)
 
 | Tool | Answers | Available from |

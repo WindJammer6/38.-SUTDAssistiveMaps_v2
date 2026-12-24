@@ -20,6 +20,7 @@ from itertools import count
 from time import sleep
 from types import SimpleNamespace
 
+import azure.identity
 import pytest
 from azure.core.credentials import AzureNamedKeyCredential
 from azure.core.exceptions import (
@@ -443,7 +444,13 @@ def test_the_table_opens_with_an_identity_or_the_emulator(monkeypatch):
 
     monkeypatch.delenv("TABLE_CONNECTION_STRING", raising=False)
     monkeypatch.setenv("TABLE_ENDPOINT", "https://example.table.core.windows.net/")
+    monkeypatch.setenv("AZURE_CLIENT_ID", "sam-identity")
+    real, used = azure.identity.ManagedIdentityCredential, []
+    monkeypatch.setattr(
+        azure.identity, "ManagedIdentityCredential", lambda **ids: used.append(ids) or real(**ids)
+    )
     assert re.match(r"https://example\.table\.core\.windows\.net", open_table().url)
+    assert used == [{"client_id": "sam-identity"}]  # Express needs to be told which one
     monkeypatch.setenv(
         "TABLE_CONNECTION_STRING",
         f"DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey={AZURITE_KEY};"
