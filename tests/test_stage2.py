@@ -96,6 +96,35 @@ def test_every_type_button_works_and_fits_telegrams_limit(dialog):
         assert dialog.pick(1, choice.data).choices
 
 
+@pytest.mark.parametrize(
+    "message",
+    ["Nearest think tank to think tank 1", "closest think tank to TT1?", "think tanks near 1.308"],
+)
+def test_nearest_of_a_type_to_a_place(dialog, message):
+    reply = dialog.answer(1, message)
+    assert reply.sure and [c.label for c in reply.choices][0] == "Think Tank 2 (Wee Hur) (1.309)"
+    assert "1.308" not in [c.data for c in reply.choices]
+    assert dialog.pick(1, reply.choices[0].data).place.code == "1.309"
+
+
+def test_a_room_floors_away_is_not_the_nearest(dialog):
+    reply = dialog.answer(1, "is there a lab near the physics lab")
+    first = dialog.search.get(reply.choices[0].data)
+    assert (first.building, first.floor, first.type) == ("2", 4, "Lab")
+
+
+def test_near_a_place_understands_lifts_and_anything(dialog):
+    assert "Lift Lobby C" in dialog.answer(1, "nearest lift to the library").text
+    assert len(dialog.answer(1, "what is near the library").choices) == 5
+
+
+@pytest.mark.parametrize(
+    "message", ["quiet think tank near the library", "nearest think tank to the auditorium"]
+)
+def test_an_unclear_nearest_question_is_left_to_the_llm(dialog, message):
+    assert not dialog.answer(1, message).sure
+
+
 def test_approximate_positions_are_marked(dialog):
     library = SEARCH.get("Library")
     text = dialog.pick(1, f"near:Facility:{library.lat:.5f},{library.lng:.5f}").text

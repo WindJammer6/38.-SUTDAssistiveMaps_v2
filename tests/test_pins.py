@@ -106,9 +106,9 @@ def test_llm_tool_covers_food_and_stops(dialog):
     assert stops[0]["name"] == "Opp SUTD"
 
 
-def test_telegram_sends_the_pin(dialog):
+def test_telegram_sends_a_pin_when_there_is_no_photo(dialog):
     bot = SimpleNamespace(send_message=AsyncMock(), send_venue=AsyncMock())
     update = SimpleNamespace(effective_chat=SimpleNamespace(id=7, type="private"))
-    asyncio.run(send(update, SimpleNamespace(bot=bot), dialog.pick(7, "food:Hafu")))
+    asyncio.run(send(update, SimpleNamespace(bot=bot), dialog.pick(7, "stop:96449")))
     sent = bot.send_venue.call_args.kwargs
-    assert (sent["title"], sent["latitude"], sent["longitude"]) == ("Hafu", 1.340793, 103.962179)
+    assert (sent["title"], sent["latitude"], sent["longitude"]) == ("SUTD", 1.339802, 103.963882)

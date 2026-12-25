@@ -16,6 +16,14 @@ or a live bus feed. An LLM may interpret a question, never supply a fact.
 
 ## Feature details
 
+### Nearest to a room (added 25 Dec 2026)
+
+- "Nearest think tank to TT1" is answered by the simple search, so it works when Gemini's daily
+  limit is used up. Questions with extra conditions, such as "quiet", still go to Gemini.
+- Each floor up or down counts as 25 m when ranking. That is a guess, so change
+  `METRES_PER_FLOOR` in `nearby.py` if the order looks wrong. "Near me" doesn't use it, because a
+  shared location has no floor.
+
 ### Near me (stage 2)
 
 - You share a location in Telegram and pick a type of place. SAM lists the closest.
@@ -89,6 +97,28 @@ or a live bus feed. An LLM may interpret a question, never supply a fact.
 - **Still to do:** find the music rooms' numbers on the doors, and add them to
   `data/sports_and_music.json`.
 
+### Photos (added 25 Dec 2026)
+
+- A place's reply is a photo, with the address as a Google Maps link. Without a photo, SAM sends a
+  map pin as before.
+- The photos come from Wikimedia Commons. Each one was matched to a building by the position saved
+  in the photo, and its caption says when it shows only the building.
+- SUTD's website terms forbid copying its photos without written permission. Ask SUTD if more are
+  needed, or take your own.
+- To add your own: put it in `data/photos/` and add a line to `data/photos.json` with the room code
+  under "places". Remove its location data first, and avoid faces.
+- **Still to do:** SUTD's [virtual tour](https://virtualtour.sutd.edu.sg/) shows about 30 of these
+  places, such as the pool and cohort classrooms. It was down on 25 Dec 2026. If it can open at one
+  scene, SAM could link to it.
+
+### Other languages (added 25 Dec 2026)
+
+- A message that isn't in English skips the simple search and goes to Gemini, which looks things up
+  in English and replies in the user's language. Room codes and place names stay in English.
+- When Gemini's daily limit is used up, SAM says that it only understands English for now.
+- `evals/languages.json` has 11 questions to check this. In the last run 10 were marked correct. The
+  other was right too, in Chinese with "10 min", and the check now accepts that.
+
 ### Food and printing (stage 3)
 
 - Records live in `data/services.json`, each with a source link and a checked date.
@@ -112,6 +142,10 @@ or a live bus feed. An LLM may interpret a question, never supply a fact.
   Simei from memory, so the prompt now forbids that. In the rerun, 87 questions were all correct,
   but the other 13 hit Gemini's limit of 500 requests a day, so they weren't rechecked. Tests and
   both bots share that limit: a full run uses about 150.
+- **Check on 25 Dec 2026, after adding languages and photos:** 97 correct, 1 unsure, 2 wrong, and
+  all 9 train questions correct. Asked for a lab near the Physics Lab on level 4, it gave one on
+  level 7, because "near" compared map positions only (fixed the same day, below). Asked for the Wi-Fi password, it sent the
+  user to IT Care, which is sensible but isn't in the records.
 - **Results, 23 Dec 2026**, `gemini-3.5-flash-lite` on the free tier:
 
   | | Correct | Unsure | Wrong |

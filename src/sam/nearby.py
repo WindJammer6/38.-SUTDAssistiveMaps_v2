@@ -6,6 +6,7 @@ from sam.directory import Place
 
 METRES_PER_DEGREE = 111_195
 OFF_CAMPUS_METRES = 1000
+METRES_PER_FLOOR = 25  # a guess at the extra walk, to rank rooms above and below each other
 
 
 def distance(lat: float, lng: float, place) -> float:
@@ -14,6 +15,18 @@ def distance(lat: float, lng: float, place) -> float:
     north = place.lat - lat
     east = (place.lng - lng) * cos(radians(lat))
     return METRES_PER_DEGREE * hypot(north, east)
+
+
+def nearest_to(start: Place, places: list[Place], kind: str | None = None, limit: int = 5):
+    """The places closest to another place, as (metres, place). The metres are only across the
+    map, but the order also counts the floors between them."""
+    found = [(distance(start.lat, start.lng, p), p) for p in places if kind in (None, p.type)]
+
+    def walk(pair: tuple[float, Place]) -> tuple:
+        metres, place = pair
+        return metres + METRES_PER_FLOOR * abs(place.floor - start.floor), place.code
+
+    return sorted((pair for pair in found if pair[1] != start), key=walk)[:limit]
 
 
 def nearest(

@@ -24,7 +24,7 @@ from langgraph.prebuilt import ToolNode
 
 from sam.dialog import EXTRA_TYPES, FOOD, Dialog
 from sam.directory import Place
-from sam.nearby import nearest
+from sam.nearby import nearest_to
 from sam.search import CampusSearch
 
 log = logging.getLogger("sam.agent")
@@ -52,6 +52,11 @@ Don't add up or convert them. Only when you count the results yourself, use a wo
 and times they return. Never give a route, a line to change to or a travel time from memory.
 - You have no staff records. To find someone who teaches at SUTD, tell the user to send "prof" \
 and the name.
+- Users write in many languages. Reply in the language of the question, even if earlier messages \
+used another. The tools only understand English, so translate what you look up. Always \
+give the English name of a place or bus stop exactly as the tools do, so it matches the signs, \
+such as "图书馆 (Library)". Write numbers with the digits 0-9, and times as the tools do \
+("3:05 pm").
 - If the question isn't about campus life at SUTD, say what you can help with instead.
 
 Reply in plain text without Markdown, in at most about 80 words.
@@ -60,16 +65,19 @@ Named places you can look up: {names}."""
 
 NUDGE = (
     "Automatic check: you answered without using a tool. If the question is about anything at "
-    "SUTD, look it up now and answer from the result. If it isn't, repeat your answer."
+    "SUTD, look it up now and answer from the result, in the language of the question. If it "
+    "isn't, repeat your answer."
 )
 
 RETRY = (
     "Automatic check: your answer contains details that no tool returned: {problems}. "
-    "Answer again using only what the tools returned, or say you don't know."
+    "Answer again in the same language, using only what the tools returned, or say you don't know."
 )
 
 NUMBER = re.compile(r"\d+(?:[.:]\d+)*(?:[a-z](?![a-z]))?")
-LINK = re.compile(r"\S+@\S+\.\w+|https?://\S+")
+# [!-~] is any plain character: Chinese has no space to mark where a link ends.
+LINK = re.compile(r"[!-~]+@[!-~]+\.\w+|https?://[!-~]+")
+HALAL = re.compile("halal|清真|حلال|ஹலால்|हलाल|হালাল|халяль|ハラ[ルー]|할랄", re.I)
 LIST_MARKER = re.compile(r"^\s*\d+[.)]\s", re.M)
 
 
@@ -158,7 +166,8 @@ def make_tools(dialog: Dialog, search: CampusSearch) -> list:
     @tool
     def find_nearby(place: str, type: str = "") -> str:
         """List the places closest to a named place or room code, optionally of one type,
-        which can also be "Food" or "Bus stop". Distances are straight lines."""
+        which can also be "Food" or "Bus stop". Best first: the order also counts the floors
+        between them, but the metres don't."""
         result = search.search(place)
         if len(result.places) != 1:
             options = [_describe(p) for p in result.places[:MAX_RESULTS]]
@@ -178,11 +187,9 @@ def make_tools(dialog: Dialog, search: CampusSearch) -> list:
         kind = next((p.type for p in search.places if p.type.lower() == type.lower()), None)
         if type and not kind:
             return json.dumps({"error": f"Unknown type. Use one of: {types}, Food, Bus stop"})
-        close = nearest(search.places, start.lat, start.lng, kind, limit=6)
-        rows = [
-            {**_describe(p), "metres": int(round(metres, -1))} for metres, p in close if p != start
-        ]
-        return json.dumps({"from": _describe(start), "places": rows[:5]}, ensure_ascii=False)
+        close = nearest_to(start, search.places, kind)
+        rows = [{**_describe(p), "metres": int(round(metres, -1))} for metres, p in close]
+        return json.dumps({"from": _describe(start), "places": rows}, ensure_ascii=False)
 
     @tool
     def find_services(kind: str, query: str = "") -> str:
@@ -220,7 +227,9 @@ def make_tools(dialog: Dialog, search: CampusSearch) -> list:
 
 def _says(text: str, phrase: str) -> bool:
     """Whole words only: "Think Tank 20" does not say "Think Tank 2"."""
-    return re.search(rf"(?<![\w.]){re.escape(phrase)}(?!\w|[.-]\d)", text, re.I) is not None
+    # ASCII, so that a code still counts when Chinese touches it: "在2.305室".
+    pattern = rf"(?<![\w.]){re.escape(phrase)}(?!\w|[.-]\d)"
+    return re.search(pattern, text, re.I | re.A) is not None
 
 
 def unsupported(answer: str, evidence: str, places: list[Place]) -> list[str]:
@@ -297,7 +306,9 @@ class CampusAgent:
         return "agent" if state["problems"] else END
 
     def answer(self, question: str, background: str = "") -> AgentAnswer:
-        content = f"{background}\n\nQuestion: {question}" if background else question
+        # Beside the question, because an English tool result can make the LLM forget the language.
+        asked = f"Question (reply in the language it is written in): {question}"
+        content = f"{background}\n\n{asked}" if background else asked
         try:
             state = self.graph.invoke(
                 {
@@ -315,7 +326,7 @@ class CampusAgent:
         text = state["messages"][-1].text.strip()
         used = [m.name for m in state["messages"] if isinstance(m, ToolMessage)]
         # Don't rely on the LLM for a warning that must always be there.
-        if "halal" in text.lower() and "certif" not in text.lower():
+        if HALAL.search(text) and "certif" not in text.lower():
             text += "\n\nI can't confirm halal certification. Please ask the outlet."
         # Without a tool, a word like "hostel" is just a word, not a place SAM looked up.
         places = tuple(p for p in self._places if used and _says(text, p.code))

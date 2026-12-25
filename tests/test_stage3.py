@@ -68,7 +68,6 @@ def test_bus_times():
         "  5 to Simei, then Bukit Merah: 5 min\n  24 to Expo, then Ang Mo Kio: 10 min" in text
     )  # the 5 that left is gone
     assert "Opp SUTD, Upp Changi Rd East (96041)\n  No buses reported." in text
-    assert "Rain: none forecast (until 3:00 pm)." in text
     assert "* From the timetable" in text
 
 
@@ -76,7 +75,14 @@ def test_one_service():
     text = make_dialog(buses=bus_feed(STOPS)).answer(1, "when is bus 24").text
     assert "24 to Expo, then Ang Mo Kio: 10 min" in text
     assert "  20" not in text and "  5" not in text
-    assert "Rain: I couldn't check" in text
+
+
+def test_bus_replies_leave_the_weather_out_unless_asked():
+    dialog = make_dialog(rain=forecast_feed("Light Rain"), buses=bus_feed(STOPS))
+    for reply in (dialog.answer(1, "bus"), dialog.pick(1, "stop:96449"), dialog.pick(1, "bus:24")):
+        assert "rain" not in reply.text.lower()
+    both = dialog.answer(1, "when is bus 24 and will it rain").text
+    assert "24 to Expo" in both and "Light Rain" in both
 
 
 def test_one_stop():

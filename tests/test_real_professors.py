@@ -56,7 +56,7 @@ def test_finds_the_office_email_and_area(dialog, message):
 
 def test_unknown_area_or_missing_office_has_no_pin(dialog):
     far = dialog.answer(1, "prof boon wah")
-    assert "Office: 9.999.01" in far.text and far.pin is None and "map pin" not in far.text
+    assert "Office: 9.999.01" in far.text and far.pin is None and "The map shows" not in far.text
     none = dialog.answer(1, "prof zorblat")
     assert "Office: not listed\n" in none.text and none.pin is None
 

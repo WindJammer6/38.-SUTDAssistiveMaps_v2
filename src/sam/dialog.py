@@ -20,7 +20,7 @@ from sam.live import (
     now_in_singapore,
     wait_text,
 )
-from sam.nearby import OFF_CAMPUS_METRES, distance, nearest
+from sam.nearby import OFF_CAMPUS_METRES, distance, nearest, nearest_to
 from sam.professors import (
     PILLARS,
     Professor,
@@ -67,6 +67,15 @@ NEAR_ME = re.compile(
 NEAR_BUTTON = re.compile(r"near:([^:]+):(-?\d+\.\d+),(-?\d+\.\d+)")
 # "think tanks near the library": about the surroundings, not the place itself.
 AROUND = re.compile(r"\b(?:near|nearby|nearest|closest|close|around|beside)\b")
+# "nearest think tank to TT1", "is there a lab near 2.305"
+NEAR_PLACE = (
+    re.compile(r"\b(?:nearest|closest)\s+(?P<kind>.+?)\s+(?:to|from|near)\s+(?P<start>.+)", re.I),
+    re.compile(
+        r"(?P<kind>.*?)\b(?:near|(?:nearest|closest|close|next) to|around|beside)\s+(?P<start>.+)",
+        re.I,
+    ),
+)
+ANY_PLACE = {"any", "anything", "else", "place", "room", "other", "another"}
 ANY_TYPE = "Anything"
 FOOD = "Food"
 BUS_STOP = "Bus stop"
@@ -113,7 +122,7 @@ class Pin:
 @dataclass(frozen=True)
 class Reply:
     text: str
-    place: Place | None = None  # send a map pin for this place
+    place: Place | None = None  # send its photo or a map pin
     pin: Pin | None = None  # or for something that isn't a campus place
     choices: tuple[Choice, ...] = ()  # show these as buttons
     ask_location: bool = False  # offer a "share my location" button
@@ -143,7 +152,7 @@ def describe(place: Place) -> str:
     if place.capacity:
         lines.append(f"Capacity: {place.capacity}")
     if place.approximate:
-        lines.append("The map pin is approximate.")
+        lines.append("Its position on the map is approximate.")
     return "\n".join(lines)
 
 
@@ -209,7 +218,11 @@ class Dialog:
         if topic:
             return self._follow_up(chat_id, topic)
         if not NEGATION.search(plain(message)):
-            live = self._food_or_stop_nearby(message) or self._live_answer(message)
+            live = (
+                self._food_or_stop_nearby(message)
+                or self._near_place(message)
+                or self._live_answer(message)
+            )
             if live:
                 self._last.pop(chat_id, None)
                 return live
@@ -284,10 +297,10 @@ class Dialog:
         if len(services) == 1 and mapped:
             pin = service_pin(services[0])
             if services[0].approximate:
-                text += "\n\nThe map pin is approximate."
+                text += "\n\nIts position on the map is approximate."
         elif mapped:
             choices = tuple(Choice(s.name, f"food:{s.name}") for s in mapped)
-            text += "\n\nTap one for its map pin."
+            text += "\n\nTap one to see where it is."
         if places:
             text += "\n\nYou also mentioned: " + ", ".join(p.name for p in places) + "."
         choices = (*choices, *place_choices(places))[:MAX_BUTTONS]
@@ -315,6 +328,36 @@ class Dialog:
             text += "\n\n" + self._list_services(self._outlets(message), message)
         return Reply(text, ask_location=True)
 
+    def _near_place(self, message: str) -> Reply | None:
+        """ "nearest think tank to TT1". None if either half isn't clear."""
+        found = next(filter(None, (pattern.search(message) for pattern in NEAR_PLACE)), None)
+        start = self.search.search(found["start"]) if found else None
+        if not start or start.kind is not Kind.FOUND:
+            return None
+        place, wanted = start.places[0], [w for w in tokenize(found["kind"]) if w not in ANY_PLACE]
+        if wanted in (["lift"], ["lift", "lobby"]) and place.lift_lobby:
+            return Reply(f"The nearest lift to {place.name} is {place.lift_lobby}.")
+        kind = next((t for t in self._types if tokenize(t) == wanted), None)
+        if wanted and not kind:
+            return None
+        of_kind = f" ({kind})" if kind else ""
+        lines = [f"Closest to {place.label}, {place.where}{of_kind}:"]
+        close = nearest_to(place, self.search.places, kind)
+        lines += self._numbered(close)
+        lines.append(
+            "\nDistances are straight lines, so the walk is longer. Rooms on other floors are "
+            "listed as if they were further away."
+        )
+        return Reply("\n".join(lines), choices=place_choices(p for _, p in close))
+
+    @staticmethod
+    def _numbered(found: list[tuple[float, Place]]) -> list[str]:
+        return [
+            f"{number}. {place.label}: {place.where}, about {max(10, round(metres, -1)):.0f} m"
+            + (", position approximate" if place.approximate else "")
+            for number, (metres, place) in enumerate(found, 1)
+        ]
+
     def extras_by_distance(
         self, kind: str, lat: float, lng: float, message: str = ""
     ) -> list[tuple[float, Service | BusStop]]:
@@ -339,7 +382,7 @@ class Dialog:
                 f"{number}. {item.name}: about {max(10, round(metres, -1)):.0f} m. {where}"
             )
         lines.append(
-            "\nDistances are straight lines, so the walk is longer. Tap one for its map pin."
+            "\nDistances are straight lines, so the walk is longer. Tap one to see where it is."
         )
         if "halal" in plain(message).split():
             lines.append(HALAL_NOTE)
@@ -368,13 +411,16 @@ class Dialog:
             other = re.search(r"\bbus(?:es)?(?: service| number| no)? (\d{1,3}[a-z]?)\b", text)
             if other and not asked:
                 return Reply(f"I don't have bus {other[1].upper()} at the stops beside SUTD.")
-            return self._bus_times(asked)
+            reply = self._bus_times(asked)
+            if RAIN.search(text):  # "bus 24, and will it rain?"
+                reply = replace(reply, text=f"{reply.text}\n\n{self._rain_text()}")
+            return reply
         if TRAIN.search(text) and set(TRAIN_NAMES.sub(" ", text).split()) <= TRAIN_WORDS:
             wants_hours = FIRST_LAST.search(text)
             reply = Reply(self._train_hours() if wants_hours else self._next_trains())
             if re.search(r"\b(?:wheres?|get|go|near|nearest|closest)\b", text):
                 t = self._trains
-                reply = replace(reply, pin=Pin(t.station, t.address, t.lat, t.lng))
+                reply = replace(reply, pin=Pin("Upper Changi MRT", t.address, t.lat, t.lng))
             return reply
         if RAIN.search(text):
             return Reply(self._rain_text())
@@ -434,16 +480,8 @@ class Dialog:
             f"NEA updated it at {clock_time(forecast.updated)}."
         )
 
-    def _rain_line(self) -> str:
-        try:
-            forecast = self._rain.current()
-        except FeedError:
-            return "Rain: I couldn't check the forecast."
-        text = f"{forecast.text}, so bring an umbrella" if forecast.is_wet else "none forecast"
-        return f"Rain: {text} (until {clock_time(forecast.end)})."
-
     def bus_stops(self) -> Reply:
-        """One button per stop; pressing it shows that stop's times and map pin."""
+        """One button per stop; pressing it shows that stop's times and map."""
         choices = tuple(
             Choice(f"{s.name} (bus {', '.join(s.services)})", f"stop:{s.code}") for s in self._stops
         )
@@ -493,7 +531,7 @@ class Dialog:
         if live and len(live) < len(found):
             notes.append("Some stops didn't answer, so they have no times.")
         refresh = (Choice("Refresh", f"bus:{asked}"),) if self._buses.is_set_up else ()
-        return Reply("\n".join([*lines, self._rain_line(), *notes]), choices=refresh)
+        return Reply("\n".join([*lines, *notes]).rstrip(), choices=refresh)
 
     @staticmethod
     def _stop_lines(stop: BusStop, result: StopTimes, service: str, now: datetime) -> list[str]:
@@ -533,12 +571,7 @@ class Dialog:
         if not found:
             return Reply("That option has expired. Please share your location again.")
         lines = [f"Closest to you ({kind}):" if kind != ANY_TYPE else "Closest to you:"]
-        for number, (metres, place) in enumerate(found, 1):
-            note = ", position approximate" if place.approximate else ""
-            lines.append(
-                f"{number}. {place.label}: {place.where}, "
-                f"about {max(10, round(metres, -1)):.0f} m{note}"
-            )
+        lines += self._numbered(found)
         lines.append(
             "\nDistances are straight lines, so the walk is longer. I can't tell which floor "
             "you're on."
@@ -603,7 +636,7 @@ class Dialog:
         if area:
             level = f"Building {code[1]}, Level {code[2]}"
             pin = Pin(f"Office area {code[0]}", level, area.lat, area.lng)
-            lines.append(f"\nThe map pin is for office area {code[0]}, not the exact room.")
+            lines.append(f"\nThe map shows office area {code[0]}, not the exact room.")
         return Reply("\n".join(lines), place=place, pin=pin)
 
     # Plain-text answers for the LLM agent's tools.

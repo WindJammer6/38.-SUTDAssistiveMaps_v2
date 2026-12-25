@@ -1,8 +1,9 @@
-"""Telegram front end, using long polling."""
+"""Telegram front end: commands, buttons, photos and map links."""
 
 import asyncio
 import logging
 import os
+from html import escape
 
 import httpx
 from telegram import (
@@ -14,7 +15,8 @@ from telegram import (
     ReplyKeyboardMarkup,
     Update,
 )
-from telegram.error import TelegramError
+from telegram.constants import MessageLimit, ParseMode
+from telegram.error import BadRequest, TelegramError
 from telegram.ext import (
     Application,
     CallbackQueryHandler,
@@ -27,6 +29,7 @@ from telegram.request import HTTPXRequest
 
 from sam.assistant import Assistant, build_assistant
 from sam.dialog import HELP, Pin, Reply
+from sam.photos import Photo, Photos
 
 log = logging.getLogger("sam")
 
@@ -38,11 +41,13 @@ the library?"
 
 I can also help with:
 /buses: bus arrival times
-/busstops: one bus stop, with a map pin
+/busstops: one bus stop, with a map
 /trains: Upper Changi MRT train times
 /weather: weather forecast
 /food: places to eat
 /printing: where to print
+
+You can write in English, 中文, Bahasa Melayu, தமிழ் or another language.
 
 Send /help for example questions.
 
@@ -56,12 +61,54 @@ COMMANDS = {
     "start": "Meet SAM v2",
     "help": "All commands, with example questions",
     "buses": "Bus arrival times around SUTD",
-    "busstops": "Pick a bus stop for its times and map pin",
+    "busstops": "Pick a bus stop for its times and map",
     "trains": "Upper Changi MRT train times",
     "weather": "Weather forecast for the next 2 hours",
     "food": "Places to eat on campus",
     "printing": "Where to print on campus",
 }
+
+
+PHOTOS = Photos()
+# Telegram keeps each photo after the first time, so SAM can send its short ID instead of the file.
+_sent_photos: dict[str, str] = {}
+
+
+def map_link(pin: Pin) -> str:
+    return f"https://www.google.com/maps/search/?api=1&query={pin.lat},{pin.lng}"
+
+
+def with_map_link(text: str, pin: Pin) -> str:
+    """The reply as HTML, with the address linked to the map."""
+    text, address = escape(text), escape(pin.address)
+    link = f'<a href="{escape(map_link(pin))}">{address}</a>'
+    if address in text:
+        return text.replace(address, link, 1)
+    return f"{text}\n\nMap: {link}"
+
+
+def photo_note(photo: Photo, exact: bool) -> str:
+    note = f"Photo: {escape(photo.shows)}, {photo.year}"
+    if not exact:
+        note += " (not the exact spot)"
+    if photo.by:
+        note += f'. By <a href="{escape(photo.source)}">{escape(photo.by)}</a>, {photo.license}'
+    return note + "."
+
+
+async def send_photo(bot, chat_id: int, photo: Photo, caption: str, keyboard) -> bool:
+    """False if Telegram refuses the photo, so the caller can send a map pin instead."""
+    for picture in filter(None, (_sent_photos.get(photo.file), photo.path)):
+        try:
+            sent = await bot.send_photo(
+                chat_id, picture, caption=caption, parse_mode=ParseMode.HTML, reply_markup=keyboard
+            )
+        except BadRequest as error:
+            log.warning("Telegram refused %s: %s", photo.file, error)
+            continue
+        _sent_photos[photo.file] = sent.photo[-1].file_id
+        return True
+    return False
 
 
 async def send(update: Update, context: ContextTypes.DEFAULT_TYPE, reply: Reply) -> None:
@@ -80,16 +127,24 @@ async def send(update: Update, context: ContextTypes.DEFAULT_TYPE, reply: Reply)
             resize_keyboard=True,
             one_time_keyboard=True,
         )
+    pin, names = reply.pin, [reply.pin.name] if reply.pin else []
+    if reply.place:
+        place = reply.place
+        pin, names = Pin(place.name, place.where, place.lat, place.lng), [place.code, place.name]
+    text = with_map_link(reply.text, pin) if pin else reply.text
+    found = PHOTOS.find(pin.address, *names) if pin else None
+    # Telegram counts only the text people see, so leave room for the photo's credit.
+    if found and len(reply.text) < MessageLimit.CAPTION_LENGTH - 250:
+        caption = f"{text}\n\n{photo_note(*found)}"
+        if await send_photo(context.bot, chat_id, found[0], caption, keyboard):
+            return
     await context.bot.send_message(
         chat_id,
-        reply.text,
+        text,
+        parse_mode=ParseMode.HTML if pin else None,
         reply_markup=keyboard,
         link_preview_options=LinkPreviewOptions(is_disabled=True),
     )
-    pin, place = reply.pin, reply.place
-    if place:
-        address = place.note or f"SUTD {place.where}"
-        pin = Pin(place.name, address, place.lat, place.lng)
     if pin:
         await context.bot.send_venue(
             chat_id,

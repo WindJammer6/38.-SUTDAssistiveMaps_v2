@@ -2,8 +2,10 @@
 
 import logging
 import os
+import re
 import threading
 import time
+import unicodedata
 
 from sam.dialog import MAX_BUTTONS, MEMORY_SECONDS, Dialog, Reply, build_dialog, place_choices
 from sam.live import clock_time, now_in_singapore
@@ -15,6 +17,27 @@ MAX_QUESTION = 400  # characters
 MAX_TURNS = 3  # earlier exchanges the agent can see
 DAILY_LIMIT = 200  # agent questions a day, for everyone together
 CHAT_LIMIT = 30  # and for one chat
+
+ENGLISH_ONLY = (
+    'Sorry, right now I can only understand English. Please try something like "library", '
+    '"2.305" or "next bus", or ask again in your language later.'
+)
+# Words that show a message isn't in English even though it has only plain letters. The simple
+# search would miss them if the message also has a word it knows, as in "bus 24 kapan datang".
+OTHER_LANGUAGES = set(
+    """mana dimana bila kapan berapa bagaimana saya boleh hujan cuaca perpustakaan tandas datang
+    donde cuando quiero llega autobus biblioteca quand trouve bibliotheque wo wann ist komme
+    bibliothek saan nasaan paano kailan""".split()
+)
+
+
+def is_english(message: str) -> bool:
+    """A quick guess. Accents don't count, because of words like "café"."""
+    plain = unicodedata.normalize("NFKD", message.lower())
+    plain = "".join(c for c in plain if not unicodedata.combining(c))
+    if any(c.isalpha() and not c.isascii() for c in plain.replace("ø", "o")):
+        return False
+    return not OTHER_LANGUAGES & set(re.findall(r"[a-z]+", plain))
 
 
 class LazyAgent:
@@ -72,12 +95,15 @@ class Assistant:
         return reply
 
     def answer(self, chat_id: int, message: str) -> Reply:
+        english = is_english(message)
         reply = self._dialog.answer(chat_id, message)
-        if not reply.sure and self._may_ask_agent(chat_id, message):
+        if not (reply.sure and english) and self._may_ask_agent(chat_id, message):
             found = self._ask_agent(chat_id, message)
             if found:
                 self._remember(chat_id, message, found.text)
                 return found
+        if not english and not reply.sure and not reply.choices:
+            reply = Reply(ENGLISH_ONLY)
         log.info("Answered by the simple search")
         self._remember(chat_id, message, reply.text)
         return reply

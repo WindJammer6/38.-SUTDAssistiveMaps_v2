@@ -2,14 +2,15 @@
 SUTD Assistive Maps, or SAM, is a Telegram bot that helps students and visitors find their way around the Singapore University of Technology and Design (SUTD). Ask it the way you'd ask a friend, such as "where is TT20?". It is a rebuild of the original SAM bot, created by **Cherdon** ([GitHub](https://github.com/cherdon), [LinkedIn](https://sg.linkedin.com/in/cherdon)). Its code isn't publicly available, so SAM v2 was written from scratch and left public, inspired by how the original works.
 
 **Features:**
-- Location finder in SUTD: rooms, labs, lecture theatres, hostel blocks, sports courts and music rooms
-- Find nearest location to your current location
+- Location finder in SUTD: rooms, labs, lecture theatres, hostel blocks, sports courts and music rooms, with a photo and a map link
+- Find nearest location to your current location, or to another room
 - Professor finder in SUTD
 - Bus timings for bus stops near SUTD
 - Train timing for Upper Changi MRT (the closest MRT to SUTD)
 - Food stores
 - Printing locations
 - Weather forecast for the next two hours
+- Understands other languages, such as Chinese, Malay and Tamil, and replies in them
 
 **Commands:** `/buses`, `/busstops`, `/trains`, `/weather`, `/food` and `/printing`, or just ask in your own words. `/help` shows examples.
 
@@ -130,14 +131,14 @@ flowchart TB
         simple["<b>Simple search</b><br/>dialog.py and search.py<br/>Free, no LLM"]
         agent["<b>LangGraph agent</b><br/>agent.py, with Google Gemini"]
         assistant -->|1. always first| simple
-        assistant -->|2. only if not sure| agent
+        assistant -->|2. if not sure, or not in English| agent
         agent -->|looks facts up with tools| simple
     end
 
     laptop -.-> assistant
     azure --> assistant
 
-    simple --> records[("<b>Records in data/</b><br/>Rooms, hostel, courts, music rooms,<br/>food, printing and bus stops")]
+    simple --> records[("<b>Records in data/</b><br/>Rooms, hostel, courts, music rooms,<br/>food, printing, bus stops and photos")]
     simple --> trains["<b>Trains at Upper Changi MRT</b><br/>LTA's timetable, plus<br/>live disruption notices"]
     simple --> live["<b>Live feeds</b><br/>LTA bus times<br/>NEA weather forecast"]
     agent <--> gemini["Google Gemini API"]
@@ -158,9 +159,9 @@ What happens to a message:
 
 1. Telegram passes it to SAM, by polling on a laptop or by webhook on Azure.
 2. The simple search tries to answer it from the records or a live feed.
-3. If the simple search isn't sure and today's limit isn't used up, the question goes to the agent.
+3. If the simple search isn't sure, or the message isn't in English, the question goes to the agent, as long as today's limit isn't used up. Only the agent understands other languages. The buttons, `/` commands and photo captions are always in English.
 4. If the agent fails, or its answer doesn't pass the check, SAM sends the simple reply instead.
-5. SAM replies, with a map pin when it knows the place.
+5. SAM replies. For a place, it sends a photo with the address as a link to Google Maps, or a map pin if it has no photo.
 
 <br>
 
@@ -199,7 +200,7 @@ flowchart TB
 | Tool | Answers |
 |---|---|
 | `search_places` | Where is it, and which room fits what I need? |
-| `find_nearby` | What is close to this place? |
+| `find_nearby` | What is close to this place? The simple search answers plain ones, such as "nearest think tank to TT1" |
 | `find_services` | Where can I eat or print? |
 | `get_bus_times` | When is the next bus? |
 | `get_train_times` | When is the next train, and the last one tonight? |
@@ -217,6 +218,7 @@ Bus times, train disruptions and the weather are fetched live when someone asks.
 | Hostel blocks 51, 53, 55, 57 and 59 | © OpenStreetMap contributors (ODbL). They replace modSUTD's single "Hostel" | `data/hostel_blocks.json` |
 | Music rooms, squash courts, outdoor basketball court and street soccer (futsal) court | © OpenStreetMap contributors (ODbL), copied on 25 December 2026. SUTD's [sports centre page](https://www.sutd.edu.sg/Campus-Life/Sports-and-Recreation-Centre) confirms that it has them. Neither gives room numbers. OpenStreetMap doesn't name the soccer court's sport, so that was checked against photos | `data/sports_and_music.json` |
 | Food and printing | [SUTD's website](https://www.sutd.edu.sg/campus-life/fnb-and-services), with a source link and checked date for each. Food positions © OpenStreetMap contributors (ODbL) | `data/services.json` |
+| Photos | Ten photos from [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Singapore_University_of_Technology_and_Design), made smaller, by Smuconlaw, Wzhkevin and zhenkang ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). Most were taken in 2015. A few show the place itself. The rest show its building, and say so. Rooms in Building 5 mostly have none | `data/photos/`, listed in `data/photos.json` |
 | Bus stops and headings | [SUTD's website](https://www.sutd.edu.sg/contact-us/directions-to-sutd/), [BusRouter SG](https://busrouter.sg) and LTA DataMall | `data/bus_stops.json` |
 | Bus times | [LTA DataMall](https://datamall.lta.gov.sg), live, reused for up to 20 seconds | Not saved |
 | Train times at Upper Changi MRT | [LTA DataMall](https://datamall.lta.gov.sg)'s train timetable, copied on 25 December 2026. It covers the extension to Sungei Bedok, and ends on 31 December 2027 | `data/train_times.json` |
@@ -225,7 +227,7 @@ Bus times, train disruptions and the weather are fetched live when someone asks.
 | Weather forecast, for the next two hours | NEA, through [data.gov.sg](https://data.gov.sg), live, reused for up to 5 minutes. It uses Tampines, the forecast area closest to SUTD | Not saved |
 | Professors | Links to [SUTD's faculty directory](https://www.sutd.edu.sg/about/people/faculty/) | Not saved |
 
-SUTD's website terms ask for written permission before its content is republished, so SAM links to SUTD's pages for professors instead of copying them. `data/professors.sample.json` holds invented people, used only in tests.
+SUTD's website terms ask for written permission before its content is republished, so SAM links to SUTD's pages for professors instead of copying them, and doesn't use SUTD's photos. `data/professors.sample.json` holds invented people, used only in tests.
 
 **What SAM keeps about you:** on Azure, a chat's last three exchanges and its last place are used for 10 minutes, and deleted the next time SAM is awake. Shared locations are never saved or sent to the LLM. Questions that go to the agent are sent to Google, which may use them to improve its products while SAM is on Gemini's free tier. LangSmith gets a record of the steps the agent took: the main bot sends times, tools and token counts but not what anyone wrote, while the test bot sends the text too.
 
@@ -238,7 +240,7 @@ CI/CD is set up in one file, `.github/workflows/ci.yml`. Every push to `main` ru
 | Step | What it does | Status |
 |---|---|---|
 | CI | GitHub Actions checks the code with Ruff and runs about 400 pytest tests on every push, including against Microsoft's table emulator. The tests use pretend versions of Telegram, Gemini and the live feeds | Working |
-| Docker | `Dockerfile` packages SAM, its libraries and its data into one 438 MB image. GitHub Actions builds it after the tests pass and keeps it in GitHub's registry | Working |
+| Docker | `Dockerfile` packages SAM, its libraries and its data into one image of about 440 MB. GitHub Actions builds it after the tests pass and keeps it in GitHub's registry | Working |
 | Infrastructure as code | `infra/main.bicep` describes everything SAM needs on Azure, so it can be recreated with one command. `infra/alerts.bicep` emails a warning when a month's spending passes US$5 and US$20 | Working |
 | CD | After the tests pass, GitHub Actions releases the new image to the test bot. If it starts, the main bot gets it too. If it doesn't, `scripts/release.py` puts the old version back and stops there | Working |
 
@@ -261,8 +263,10 @@ On Azure, SAM sleeps about five minutes after the last message, takes about six 
 │   │   ├── LICENSE                 Apache 2.0, modSUTD's licence
 │   │   ├── NOTICE                  modSUTD's credits and conditions
 │   │   └── venues.json             225 rooms and places
+│   ├── photos/                     Photos of places and buildings
 │   ├── bus_stops.json              Bus stops beside SUTD, and where each bus goes
 │   ├── hostel_blocks.json          The five hostel blocks
+│   ├── photos.json                 What each photo shows, and who took it
 │   ├── professors.sample.json      Invented professors, for tests
 │   ├── public_holidays.json        Days when trains follow the Sunday timetable
 │   ├── services.json               Food and printing
@@ -270,6 +274,7 @@ On Azure, SAM sleeps about five minutes after the last message, takes about six 
 │   └── train_times.json            Every train at Upper Changi MRT
 ├── evals/                          Measures how well SAM answers
 │   ├── holdout.json                25 separate questions
+│   ├── languages.json              11 questions in other languages
 │   ├── questions.json              The 100 main questions
 │   ├── run.py                      Scores SAM, with or without the LLM
 │   └── trains.json                 9 questions about trains
@@ -295,19 +300,22 @@ On Azure, SAM sleeps about five minutes after the last message, takes about six 
 │       ├── directory.py            Loads the rooms and places
 │       ├── live.py                 Fetches bus times, train disruptions and the weather forecast
 │       ├── nearby.py               Finds the places closest to a point
+│       ├── photos.py               Finds a photo of a place or its building
 │       ├── professors.py           Links to SUTD's page for a professor or pillar
 │       ├── search.py               Decides which place a message means
 │       ├── server.py               The FastAPI web server, for Azure
 │       ├── services.py             Loads food, printing and bus stops
 │       ├── store.py                Remembers recent chat and daily limits
-│       ├── telegram_bot.py         Telegram commands, buttons and map pins
+│       ├── telegram_bot.py         Telegram commands, buttons, photos and maps
 │       └── trains.py               Finds the next, first and last trains
 ├── tests/                          All run without the internet or an LLM
 │   ├── fakes.py                    Pretend bus, train and rain feeds
 │   ├── test_connection.py          Trying again when Telegram or Gemini fails
 │   ├── test_faculty_links.py       Links to SUTD's pages for professors
 │   ├── test_hostel.py              Hostel blocks, sports courts and music rooms
+│   ├── test_languages.py           Questions in other languages
 │   ├── test_menu.py                Telegram's command menu
+│   ├── test_photos.py              Photos and map links
 │   ├── test_pins.py                Map pins for food and bus stops
 │   ├── test_real_professors.py     Professor search and collection
 │   ├── test_release.py             Automatic release and rollback
@@ -324,7 +332,7 @@ On Azure, SAM sleeps about five minutes after the last message, takes about six 
 ├── .gitattributes                  Same line endings on Windows and Linux
 ├── .gitignore                      Files that must not be uploaded
 ├── Dockerfile                      How to build SAM's Docker image
-├── LICENSE                         MIT, for SAM's own code
+├── LICENSE                         MIT, for SAM's own code (not the data or photos)
 ├── PLAN.md                         Stages, decisions, results and known problems
 ├── pyproject.toml                  The libraries SAM uses, and tool settings
 ├── README.md                       This page

@@ -149,15 +149,18 @@ def test_naming_a_place_is_not_a_follow_up(dialog):
 
 
 def fake_context():
-    return SimpleNamespace(bot=SimpleNamespace(send_message=AsyncMock(), send_venue=AsyncMock()))
+    return SimpleNamespace(
+        bot=SimpleNamespace(
+            send_message=AsyncMock(), send_venue=AsyncMock(), send_photo=AsyncMock()
+        )
+    )
 
 
-def test_telegram_sends_text_and_pin(dialog):
+def test_telegram_sends_a_place(dialog):
     update = SimpleNamespace(effective_chat=SimpleNamespace(id=7))
     context = fake_context()
     asyncio.run(send(update, context, dialog.answer(7, "TT20")))
-    assert "Room 2.305" in context.bot.send_message.call_args.args[1]
-    assert context.bot.send_venue.call_args.kwargs["title"] == "Think Tank 20"
+    assert "Room 2.305" in context.bot.send_photo.call_args.kwargs["caption"]
 
 
 def test_telegram_buttons_lead_to_a_place(dialog):

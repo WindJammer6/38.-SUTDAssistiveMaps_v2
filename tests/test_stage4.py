@@ -300,9 +300,9 @@ def test_providers_load_and_accept_the_tools(monkeypatch, name, variable):
 
 def test_questions_about_surroundings_reach_the_llm():
     agent = FakeAgent()
-    make_assistant(agent).answer(1, "which think tank is closest to 2.403")
+    make_assistant(agent).answer(1, "which quiet room is closest to 2.403")
     assert agent.calls
-    text = make_assistant(None).answer(1, "which think tank is closest to 2.403").text
+    text = make_assistant(None).answer(1, "which quiet room is closest to 2.403").text
     assert text.startswith("I can't look around a place yet")
 
 
