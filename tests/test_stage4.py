@@ -12,8 +12,15 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 
-from sam.agent import AgentError, CampusAgent, load_model, make_tools, unsupported
-from sam.assistant import CHAT_LIMIT, DAILY_LIMIT, Assistant
+from sam.agent import (
+    AgentError,
+    CampusAgent,
+    NoReplyError,
+    load_model,
+    make_tools,
+    unsupported,
+)
+from sam.assistant import CHAT_LIMIT, DAILY_LIMIT, LIMIT_REACHED, Assistant, LazyAgent
 
 
 class ScriptedModel(BaseChatModel):
@@ -169,6 +176,18 @@ def test_bad_runs_raise_instead_of_answering(script):
         agent.answer("laptop")
 
 
+def test_only_a_failure_of_the_llm_itself_is_free():
+    failed, _ = make_agent(ConnectionError("down"))
+    with pytest.raises(NoReplyError):
+        failed.answer("laptop")
+    rejected, _ = make_agent(AIMessage("It's in 2.777."))
+    with pytest.raises(AgentError) as error:
+        rejected.answer("laptop")
+    assert not isinstance(error.value, NoReplyError)
+    with pytest.raises(NoReplyError):
+        LazyAgent(lambda: 1 / 0).answer("laptop")  # such as a missing key
+
+
 def test_answers_without_a_tool_are_nudged_once():
     agent, model = make_agent(
         AIMessage("Ask the hostel team."),
@@ -277,6 +296,34 @@ def test_limits():
     day.now = NOW.replace(day=24)
     sam.answer(1, "my laptop is broken")
     assert len(agent.calls) == DAILY_LIMIT + 1
+
+
+def test_failed_questions_are_given_back():
+    agent = FakeAgent(error=NoReplyError("GoogleRateLimitError"))
+    sam = make_assistant(agent)
+    for _ in range(CHAT_LIMIT + 5):
+        assert LIMIT_REACHED not in sam.answer(1, "my laptop is broken").text
+    agent.calls, agent.error = [], None
+    for _ in range(CHAT_LIMIT + 5):
+        sam.answer(1, "my laptop is broken")
+    assert len(agent.calls) == CHAT_LIMIT
+
+
+def test_rejected_answers_still_count():
+    agent = FakeAgent(error=AgentError("Unsupported details"))
+    sam = make_assistant(agent)
+    for _ in range(CHAT_LIMIT + 5):
+        sam.answer(1, "my laptop is broken")
+    assert len(agent.calls) == CHAT_LIMIT
+
+
+def test_people_are_told_about_the_limit():
+    sam = make_assistant(FakeAgent())
+    for _ in range(CHAT_LIMIT):
+        assert LIMIT_REACHED not in sam.answer(1, "my laptop is broken").text
+    assert sam.answer(1, "my laptop is broken").text.endswith(LIMIT_REACHED)
+    assert LIMIT_REACHED not in sam.answer(1, "TT20").text  # it never needed the LLM
+    assert LIMIT_REACHED not in sam.answer(2, "my laptop is broken").text
 
 
 def test_very_long_messages_stay_out_of_the_llm():

@@ -88,6 +88,10 @@ class AgentError(Exception):
     """No trustworthy answer. The caller falls back to the simple reply."""
 
 
+class NoReplyError(AgentError):
+    """The LLM itself failed, for example because Google's free limit was reached."""
+
+
 class State(TypedDict):
     messages: Annotated[list[AnyMessage], add_messages]
     background: str  # earlier turns and the time: also counts as known
@@ -327,7 +331,7 @@ class CampusAgent:
         except AgentError:
             raise
         except Exception as error:  # any provider's network, quota or format error
-            raise AgentError(type(error).__name__) from error
+            raise NoReplyError(type(error).__name__) from error
         text = state["messages"][-1].text.strip()
         used = [m.name for m in state["messages"] if isinstance(m, ToolMessage)]
         # Don't rely on the LLM for a warning that must always be there.

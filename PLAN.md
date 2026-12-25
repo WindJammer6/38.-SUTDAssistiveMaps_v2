@@ -147,7 +147,9 @@ or a live bus feed. An LLM may interpret a question, never supply a fact.
   no tool returned, sends the answer back once, then falls back to the simple reply.
   It can't catch every mistake, such as pairing a real room with the wrong purpose.
 - `LLM_MODEL` in `.env` picks the provider, so models can be compared on the same test.
-- Caps: 5 rounds of tools a question, 30 questions a day per chat, 200 a day in total.
+- Caps: 5 rounds of tools a question, 30 questions a day per chat, 200 a day in total. A question
+  isn't counted if Gemini fails, for example because Google's free limit was reached. It is counted
+  if Gemini answered but SAM's check rejected the answer. At the limit, SAM says so.
 - The LLM provider sees the question and up to three recent exchanges in that chat. It
   never sees a shared location.
 - `evals/questions.json` has 100 questions. Before the agent, the simple search got 60

@@ -35,6 +35,10 @@ class MemoryLimits:
         self._used[chat_id] += 1
         return True
 
+    def give_back(self, day: str, chat_id: int) -> None:
+        if day == self._day and self._used[chat_id] > 0:
+            self._used[chat_id] -= 1
+
 
 class LimitReached(Exception):
     pass
@@ -105,20 +109,31 @@ class TableStore:
         except AzureError as error:
             log.error("Couldn't save a chat: %s", type(error).__name__)
 
-    def take(self, day: str, chat_id: int, chat_limit: int, total_limit: int) -> bool:
+    def take(self, day: str, chat_id: int, chat_limit: int, total_limit: int) -> bool | None:
+        """Counts one question. False at the limit, None if the table can't be reached."""
         from azure.core.exceptions import AzureError
 
         try:
-            self._add_one(f"{day}_{chat_id}", chat_limit)
-            self._add_one(day, total_limit)
+            self._count(f"{day}_{chat_id}", 1, chat_limit)
+            self._count(day, 1, total_limit)
         except LimitReached:
             return False
         except AzureError as error:
             log.error("Couldn't check the daily limit: %s", type(error).__name__)
-            return False
+            return None
         return True
 
-    def _add_one(self, key: str, limit: int) -> None:
+    def give_back(self, day: str, chat_id: int) -> None:
+        """Takes one question off the count again."""
+        from azure.core.exceptions import AzureError
+
+        try:
+            self._count(f"{day}_{chat_id}", -1)
+            self._count(day, -1)
+        except (LimitReached, AzureError) as error:
+            log.error("Couldn't give back a question: %s", type(error).__name__)
+
+    def _count(self, key: str, change: int, limit: int | None = None) -> None:
         """Only counts if nobody else changed the row in between, so two questions at the same
         moment can't both take the last one."""
         from azure.core import MatchConditions
@@ -136,9 +151,9 @@ class TableStore:
             except ResourceNotFoundError:
                 found = None
             asked = found["asked"] if found else 0
-            if asked >= limit:
+            if limit is not None and asked >= limit:
                 raise LimitReached
-            row["asked"] = asked + 1
+            row["asked"] = max(0, asked + change)
             try:
                 if found is None:
                     self._table.create_entity(row)

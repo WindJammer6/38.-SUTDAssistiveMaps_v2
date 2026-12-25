@@ -6,6 +6,7 @@ import re
 import threading
 import time
 import unicodedata
+from dataclasses import replace
 
 from sam.dialog import MAX_BUTTONS, MEMORY_SECONDS, Dialog, Reply, build_dialog, place_choices
 from sam.live import clock_time, now_in_singapore
@@ -18,6 +19,10 @@ MAX_TURNS = 3  # earlier exchanges the agent can see
 DAILY_LIMIT = 200  # agent questions a day, for everyone together
 CHAT_LIMIT = 30  # and for one chat
 
+LIMIT_REACHED = (
+    "I've reached today's limit for harder questions, so this is my simple answer. "
+    "I can answer them again after midnight."
+)
 ENGLISH_ONLY = (
     'Sorry, right now I can only understand English. Please try something like "library", '
     '"2.305" or "next bus", or ask again in your language later.'
@@ -50,14 +55,14 @@ class LazyAgent:
         self._lock = threading.Lock()
 
     def answer(self, question: str, background: str = ""):
-        from sam.agent import AgentError
+        from sam.agent import NoReplyError
 
         with self._lock:
             if self._agent is None:
                 try:
                     self._agent = self._load()
                 except Exception as error:  # such as a missing key; the simple reply still works
-                    raise AgentError(f"Couldn't load: {type(error).__name__}") from error
+                    raise NoReplyError(f"Couldn't load: {type(error).__name__}") from error
         return self._agent.answer(question, background)
 
 
@@ -97,19 +102,26 @@ class Assistant:
     def answer(self, chat_id: int, message: str) -> Reply:
         english = is_english(message)
         reply = self._dialog.answer(chat_id, message)
-        if not (reply.sure and english) and self._may_ask_agent(chat_id, message):
-            found = self._ask_agent(chat_id, message)
+        limited = False
+        if self._agent and len(message) <= MAX_QUESTION and not (reply.sure and english):
+            today = self._now().date().isoformat()
+            allowed = self._limits.take(today, chat_id, CHAT_LIMIT, DAILY_LIMIT)
+            found = self._ask_agent(chat_id, message, today) if allowed else None
             if found:
                 self._remember(chat_id, message, found.text)
                 return found
+            limited = allowed is False
         if not english and not reply.sure and not reply.choices:
             reply = Reply(ENGLISH_ONLY)
+        if limited:
+            log.warning("Agent limit reached for today")
+            reply = replace(reply, text=f"{reply.text}\n\n{LIMIT_REACHED}")
         log.info("Answered by the simple search")
         self._remember(chat_id, message, reply.text)
         return reply
 
-    def _ask_agent(self, chat_id: int, message: str) -> Reply | None:
-        from sam.agent import AgentError
+    def _ask_agent(self, chat_id: int, message: str, today: str) -> Reply | None:
+        from sam.agent import AgentError, NoReplyError
 
         now = self._now()
         lines = [f"Time in Singapore: {now:%A} {now.day} {now:%B %Y}, {clock_time(now)}"]
@@ -119,21 +131,14 @@ class Assistant:
             found = self._agent.answer(message, "\n".join(lines))
         except AgentError as error:
             log.warning("Agent gave no usable answer: %s", error)
+            if isinstance(error, NoReplyError):
+                self._limits.give_back(today, chat_id)  # nobody should pay for Google's failure
             return None
         log.info("Answered by the agent using %s", ", ".join(found.tools_used) or "no tools")
         if len(found.places) == 1:
             self._dialog.remember_place(chat_id, found.places[0])
             return Reply(found.text, place=found.places[0])
         return Reply(found.text, choices=place_choices(found.places[:MAX_BUTTONS]))
-
-    def _may_ask_agent(self, chat_id: int, message: str) -> bool:
-        if not self._agent or len(message) > MAX_QUESTION:
-            return False
-        today = self._now().date().isoformat()
-        if not self._limits.take(today, chat_id, CHAT_LIMIT, DAILY_LIMIT):
-            log.warning("Agent limit reached for today")
-            return False
-        return True
 
     def _recent(self, chat_id: int) -> list[tuple[float, str, str]]:
         cutoff = self._clock() - MEMORY_SECONDS

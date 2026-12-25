@@ -36,7 +36,7 @@ from telegram.request import HTTPXRequest
 from test_usage_report import report
 
 from sam import server
-from sam.assistant import CHAT_LIMIT, Assistant, LazyAgent
+from sam.assistant import CHAT_LIMIT, LIMIT_REACHED, Assistant, LazyAgent
 from sam.dialog import MEMORY_SECONDS
 from sam.store import DAY, TableStore
 from sam.telegram_bot import build_app
@@ -308,6 +308,27 @@ def test_total_limit(table):
     store = TableStore(table)
     assert [store.take("2026-12-24", chat, 5, 3) for chat in range(5)] == [True] * 3 + [False] * 2
     assert store.take("2026-12-25", 1, 5, 3)
+
+
+def test_a_question_can_be_given_back(table):
+    store = TableStore(table)
+    day = "2026-12-24"
+    assert [store.take(day, 1, 2, 9) for _ in range(3)] == [True, True, False]
+    store.give_back(day, 1)
+    assert [store.take(day, 1, 2, 9) for _ in range(2)] == [True, False]
+    assert store.take(day, 2, 2, 3)
+    assert not store.take(day, 3, 2, 3)  # everyone's total
+    store.give_back(day, 2)
+    assert store.take(day, 4, 2, 3)
+
+
+def test_a_broken_table_is_not_called_a_limit(sent, time):
+    table, agent = FakeTable(), FakeAgent()
+    sam = Awake(table, time, agent)
+    table.down = True
+    sam.receive(message(1, "my laptop is broken"))
+    assert not agent.backgrounds and LIMIT_REACHED not in texts(sent)[0]
+    TableStore(table).give_back("2026-12-24", 1)  # only logs the problem
 
 
 def test_the_last_questions_are_not_given_out_twice(table):
