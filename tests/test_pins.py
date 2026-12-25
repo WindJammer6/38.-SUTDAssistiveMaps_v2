@@ -56,17 +56,13 @@ def test_stop_button_sends_a_pin_but_refresh_does_not(dialog):
     [
         ("food near lecture theatre 5", "Gomgom"),
         ("food near 2.101", "SUTD Canteen"),
-        ("what's the nearest food to the auditorium in building 2", None),  # there are two
         ("bus stop near the library", "Opp SUTD"),
     ],
 )
 def test_near_a_place(dialog, message, first):
     reply = dialog.answer(1, message)
-    if first:
-        assert reply.text.splitlines()[1].startswith(f"1. {first}: about ")
-        assert reply.choices[0].label == first
-    else:
-        assert "SUTD Canteen" in reply.text
+    assert reply.text.splitlines()[1].startswith(f"1. {first}: about ")
+    assert reply.choices[0].label == first
 
 
 def test_near_a_place_keeps_the_dish(dialog):

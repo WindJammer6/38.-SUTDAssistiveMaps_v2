@@ -302,6 +302,7 @@ On Azure, SAM sleeps about five minutes after the last message, takes about six 
 │       ├── dialog.py               Turns a message into a reply
 │       ├── directory.py            Loads the rooms and places
 │       ├── live.py                 Fetches bus times, train disruptions and the weather forecast
+│       ├── around.py               Reads "nearest think tank to TT1": where from, and what for
 │       ├── nearby.py               Finds the places closest to a point
 │       ├── photos.py               Finds a photo of a place or its building
 │       ├── professors.py           Links to SUTD's page for a professor or pillar

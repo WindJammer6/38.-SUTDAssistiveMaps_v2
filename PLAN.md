@@ -27,8 +27,13 @@ or a live bus feed. An LLM may interpret a question, never supply a fact.
 
 ### Nearest to a room (added 25 Dec 2026)
 
-- "Nearest think tank to TT1" is answered by the simple search, so it works when Gemini's daily
-  limit is used up. Questions with extra conditions, such as "quiet", still go to Gemini.
+- `around.py` splits a question into where to start and what to look for. Both have to be clear.
+  "Nearest think tank to TT1" and "I'm at TT1, where's the nearest think tank" are then answered by
+  the simple search, so they work when Gemini's daily limit is used up.
+- The start can be a room, a food outlet, a whole building, the MRT station, or "it" for the last
+  place. The target can be a type of room, food, a bus stop, a lift or a name such as "gym".
+- Questions with extra conditions, such as "quiet", go to Gemini. If it can't answer, SAM lists
+  everything close by and says which words it didn't know.
 - Each floor up or down counts as 25 m when ranking. That is a guess, so change
   `METRES_PER_FLOOR` in `nearby.py` if the order looks wrong. "Near me" doesn't use it, because a
   shared location has no floor.

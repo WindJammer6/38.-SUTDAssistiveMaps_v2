@@ -1,7 +1,9 @@
 """Finds the places closest to a point, in a straight line."""
 
+from collections.abc import Iterable
 from math import cos, hypot, radians
 
+from sam.around import Start
 from sam.directory import Place
 
 METRES_PER_DEGREE = 111_195
@@ -17,16 +19,17 @@ def distance(lat: float, lng: float, place) -> float:
     return METRES_PER_DEGREE * hypot(north, east)
 
 
-def nearest_to(start: Place, places: list[Place], kind: str | None = None, limit: int = 5):
+def nearest_to(start: Start, places: Iterable[Place], limit: int = 5) -> list[tuple[float, Place]]:
     """The places closest to another place, as (metres, place). The metres are only across the
     map, but the order also counts the floors between them."""
-    found = [(distance(start.lat, start.lng, p), p) for p in places if kind in (None, p.type)]
 
     def walk(pair: tuple[float, Place]) -> tuple:
         metres, place = pair
-        return metres + METRES_PER_FLOOR * abs(place.floor - start.floor), place.code
+        floors = 0 if start.floor is None else abs(place.floor - start.floor)
+        return metres + METRES_PER_FLOOR * floors, place.code
 
-    return sorted((pair for pair in found if pair[1] != start), key=walk)[:limit]
+    found = ((distance(start.lat, start.lng, p), p) for p in places if p != start.place)
+    return sorted(found, key=walk)[:limit]
 
 
 def nearest(

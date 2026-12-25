@@ -8,6 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
 
+from sam.around import BUS_STOP, FOOD, LIFT, STATION_KIND, Around, Start, Wanted
 from sam.directory import Place, load_places
 from sam.live import (
     FORECAST_AREA,
@@ -62,23 +63,15 @@ TOPICS = {
 }
 # "nearest lift to the library" is about the library, not about you.
 NEAR_ME = re.compile(
-    r"\b(?:near|around|close to) me\b|\bnearby$|\b(?:nearest|closest)\b(?!.* to (?!me\b))"
+    r"\b(?:near|around|close to) me\b|\bnearby$|\b(?:nearest|closest)\b(?!.* to (?!me\b|here\b))"
 )
 NEAR_BUTTON = re.compile(r"near:([^:]+):(-?\d+\.\d+),(-?\d+\.\d+)")
 # "think tanks near the library": about the surroundings, not the place itself.
 AROUND = re.compile(r"\b(?:near|nearby|nearest|closest|close|around|beside)\b")
-# "nearest think tank to TT1", "is there a lab near 2.305"
-NEAR_PLACE = (
-    re.compile(r"\b(?:nearest|closest)\s+(?P<kind>.+?)\s+(?:to|from|near)\s+(?P<start>.+)", re.I),
-    re.compile(
-        r"(?P<kind>.*?)\b(?:near|(?:nearest|closest|close|next) to|around|beside)\s+(?P<start>.+)",
-        re.I,
-    ),
-)
-ANY_PLACE = {"any", "anything", "else", "place", "room", "other", "another"}
+FROM_BUTTON = re.compile(r"from:([^:]+):(.*)")
+HOW_FAR = re.compile(r"\b(?:how far|distance)\b")
+STRAIGHT_LINES = "\nDistances are straight lines, so the walk is longer."
 ANY_TYPE = "Anything"
-FOOD = "Food"
-BUS_STOP = "Bus stop"
 EXTRA_TYPES = (FOOD, BUS_STOP)  # not campus rooms, so they have their own records
 BUS = re.compile(r"\b(?:bus|buses|leaving campus|leave campus)\b")
 RAIN = re.compile(r"\b(?:rain|raining|rainy|weather|umbrella|forecast)\b")
@@ -179,6 +172,8 @@ class Dialog:
         self._trains = trains
         self._alerts = alerts
         self._now = now
+        station = Start("Upper Changi MRT", trains.address, trains.lat, trains.lng)
+        self.around = Around(search, services, station)
         self._types = [t for t, _ in Counter(p.type for p in search.places).most_common()]
         self._clock = clock
         self._last: dict[int, tuple[float, Place]] = {}
@@ -206,6 +201,8 @@ class Dialog:
             if person:
                 self._last.pop(chat_id, None)
                 return self._person(person)
+        if (begin := FROM_BUTTON.fullmatch(data)) and (place := self.search.get(begin[1])):
+            return self._closest(chat_id, Start.at(place), self.around.wanted(begin[2]), begin[2])
         place = self.search.get(data)
         if place is None:
             return Reply("That option has expired. Please search again.")
@@ -217,12 +214,12 @@ class Dialog:
         topic = self._follow_up_topic(message)
         if topic:
             return self._follow_up(chat_id, topic)
+        around = None
         if not NEGATION.search(plain(message)):
-            live = (
-                self._food_or_stop_nearby(message)
-                or self._near_place(message)
-                or self._live_answer(message)
-            )
+            around = self._near_place(chat_id, message)
+            if around and around.sure:
+                return around
+            live = self._food_or_stop_nearby(message) or self._live_answer(message)
             if live:
                 self._last.pop(chat_id, None)
                 return live
@@ -237,12 +234,14 @@ class Dialog:
             message, min_words=2
         ):
             return self._find_professor(chat_id, message)
+        if around:
+            return around
 
         result = self.search.search(message)
         if result.kind is Kind.FOUND:
             found = self._found(chat_id, result.places[0])
             if AROUND.search(plain(message)):
-                text = f"I can't look around a place yet, but here it is:\n\n{found.text}"
+                text = f"I'm not sure what you want near it, but here it is:\n\n{found.text}"
                 return replace(found, text=text, sure=False)
             return found
 
@@ -328,32 +327,83 @@ class Dialog:
             text += "\n\n" + self._list_services(self._outlets(message), message)
         return Reply(text, ask_location=True)
 
-    def _near_place(self, message: str) -> Reply | None:
-        """ "nearest think tank to TT1". None if either half isn't clear."""
-        found = next(filter(None, (pattern.search(message) for pattern in NEAR_PLACE)), None)
-        start = self.search.search(found["start"]) if found else None
-        if not start or start.kind is not Kind.FOUND:
+    def _near_place(self, chat_id: int, message: str) -> Reply | None:
+        """ "nearest think tank to TT1". None if the message names no place to look around."""
+        if HOW_FAR.search(plain(message)):
+            return self._how_far(message)
+        saved_at, last = self._last.get(chat_id, (0.0, None))
+        if self._clock() - saved_at > MEMORY_SECONDS:
+            last = None
+        question = self.around.read(message, last)
+        if not question:
             return None
-        place, wanted = start.places[0], [w for w in tokenize(found["kind"]) if w not in ANY_PLACE]
-        if wanted in (["lift"], ["lift", "lobby"]) and place.lift_lobby:
-            return Reply(f"The nearest lift to {place.name} is {place.lift_lobby}.")
-        kind = next((t for t in self._types if tokenize(t) == wanted), None)
-        if wanted and not kind:
-            return None
-        of_kind = f" ({kind})" if kind else ""
-        lines = [f"Closest to {place.label}, {place.where}{of_kind}:"]
-        close = nearest_to(place, self.search.places, kind)
-        lines += self._numbered(close)
-        lines.append(
-            "\nDistances are straight lines, so the walk is longer. Rooms on other floors are "
-            "listed as if they were further away."
+        if len(question.starts) == 1:
+            return self._closest(chat_id, question.starts[0], question.wanted, question.asked)
+        choices = tuple(
+            Choice(s.name, f"from:{s.place.code}:{question.asked}") for s in question.starts
         )
-        return Reply("\n".join(lines), choices=place_choices(p for _, p in close))
+        if not question.wanted or any(len(c.data.encode()) > 64 for c in choices):
+            return None
+        return Reply("More than one place has that name. Which one do you mean?", choices=choices)
+
+    def _closest(self, chat_id: int, start: Start, wanted: Wanted | None, asked: str) -> Reply:
+        self._last.pop(chat_id, None)
+        if start.place:
+            self._found(chat_id, start.place)  # so "nearest lab to it" works next
+        kind = wanted.kind if wanted else ""
+        if kind == LIFT:
+            lift = start.place.lift_lobby if start.place else None
+            if lift:
+                return Reply(f"The nearest lift to {start.name} is {lift}.")
+            return Reply(f"I don't know which lift is nearest to {start.name}.", sure=False)
+        if kind == STATION_KIND:
+            t = self._trains
+            metres = max(10, round(distance(start.lat, start.lng, t), -1))
+            text = f"Upper Changi MRT is about {metres:.0f} m from {start.name}.\n{STRAIGHT_LINES}"
+            return Reply(text, pin=Pin("Upper Changi MRT", t.address, t.lat, t.lng))
+        if kind in EXTRA_TYPES:
+            return self._extras_near(kind, start.lat, start.lng, start.name, asked)
+        places = wanted.places if wanted else self.search.places
+        close = nearest_to(start, places)
+        if not close:
+            return Reply(f"I don't know of another one near {start.name}.", sure=False)
+        where = "" if start.where == start.name else f", {start.where}"
+        lines = [f"Closest to {start.name}{where}{f' ({kind})' if kind else ''}:"]
+        if not wanted:
+            lines.insert(0, f'I don\'t have "{asked}" in my records, but these places are close.\n')
+        lines += self._numbered(close, start)
+        lines.append(STRAIGHT_LINES)
+        if start.floor is not None and any(p.floor != start.floor for _, p in close):
+            lines[-1] += " Places on other floors are listed as if they were further away."
+        return Reply(
+            "\n".join(lines), choices=place_choices(p for _, p in close), sure=wanted is not None
+        )
+
+    def _how_far(self, message: str) -> Reply | None:
+        places = self.search.mentioned(message)
+        if len(places) != 2:
+            return None
+        one, two = places
+        metres = max(10, round(distance(one.lat, one.lng, two), -1))
+        lines = [f"{one.label} and {two.label} are about {metres:.0f} m apart.\n"]
+        lines += [f"{p.name}: {p.where}" for p in places]
+        lines.append(STRAIGHT_LINES)
+        if one.floor != two.floor:
+            lines[-1] += " It doesn't count the floors between them."
+        return Reply("\n".join(lines), choices=place_choices(places))
 
     @staticmethod
-    def _numbered(found: list[tuple[float, Place]]) -> list[str]:
+    def _numbered(found: list[tuple[float, Place]], start: Start | None = None) -> list[str]:
+        def floors(place: Place) -> str:
+            if not start or start.floor in (None, place.floor) or start.building != place.building:
+                return ""
+            apart = place.floor - start.floor
+            plural = "" if abs(apart) == 1 else "s"
+            return f" ({abs(apart)} floor{plural} {'up' if apart > 0 else 'down'})"
+
         return [
-            f"{number}. {place.label}: {place.where}, about {max(10, round(metres, -1)):.0f} m"
+            f"{number}. {place.label}: {place.where}{floors(place)}, "
+            f"about {max(10, round(metres, -1)):.0f} m"
             + (", position approximate" if place.approximate else "")
             for number, (metres, place) in enumerate(found, 1)
         ]

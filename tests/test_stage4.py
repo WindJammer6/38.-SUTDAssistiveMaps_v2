@@ -303,7 +303,7 @@ def test_questions_about_surroundings_reach_the_llm():
     make_assistant(agent).answer(1, "which quiet room is closest to 2.403")
     assert agent.calls
     text = make_assistant(None).answer(1, "which quiet room is closest to 2.403").text
-    assert text.startswith("I can't look around a place yet")
+    assert text.startswith('I don\'t have "quiet room" in my records')
 
 
 # The question set

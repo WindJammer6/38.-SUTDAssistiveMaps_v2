@@ -98,7 +98,19 @@ def test_every_type_button_works_and_fits_telegrams_limit(dialog):
 
 @pytest.mark.parametrize(
     "message",
-    ["Nearest think tank to think tank 1", "closest think tank to TT1?", "think tanks near 1.308"],
+    [
+        "Nearest think tank to think tank 1",
+        "closest think tank to TT1?",
+        "think tanks near 1.308",
+        "I'm at TT1, where is the nearest think tank",
+        "i am at TT1. nearest think tank?",
+        "from TT1, which is the closest think tank",
+        "my class is at 1.308, any think tanks close by?",
+        "where's the nearest think tank if I'm in TT1",
+        "TT1 nearest think tank",
+        "which think tank is closest to TT1",
+        "nearest TT to TT1",
+    ],
 )
 def test_nearest_of_a_type_to_a_place(dialog, message):
     reply = dialog.answer(1, message)
@@ -119,10 +131,78 @@ def test_near_a_place_understands_lifts_and_anything(dialog):
 
 
 @pytest.mark.parametrize(
-    "message", ["quiet think tank near the library", "nearest think tank to the auditorium"]
+    "message, first",
+    [
+        ("nearest think tank to gomgom", "2.203"),  # a food outlet
+        ("nearest think tank to the canteen", "2.201"),
+        ("nearest classroom to TT1", "1.407"),
+        ("closest capstone room to 1.411", "1.412"),
+        ("nearest gym to hostel block 55", "61.103"),
+        ("nearest meeting room to TT1", "1.507"),
+        ("what's nearby TT20", "2.304"),
+        ("nearest places to TT20", "2.304"),
+        ("think tanks near building 2", "2.514"),
+        ("nearest food to TT1", "food:Gomgom"),
+        ("I'm at the library, where's the nearest food", "food:Hafu"),
+        ("nearest bus stop to gomgom", "stop:96049"),
+    ],
 )
-def test_an_unclear_nearest_question_is_left_to_the_llm(dialog, message):
-    assert not dialog.answer(1, message).sure
+def test_many_kinds_of_start_and_target(dialog, message, first):
+    reply = dialog.answer(1, message)
+    assert reply.sure and reply.choices[0].data == first
+
+
+def test_nearest_to_the_last_place(dialog):
+    dialog.answer(1, "TT1")
+    for _ in range(2):  # and again, straight after a list
+        assert "Closest to Think Tank 1 (1.308)" in dialog.answer(1, "nearest lab to it").text
+    assert "Closest to" not in dialog.answer(2, "nearest lab to it").text  # another chat
+
+
+def test_floors_are_counted_and_shown(dialog):
+    text = dialog.answer(1, "nearest think tank to TT1").text
+    assert "3. Think Tank 6 (1.408): Building 1, Level 4 (1 floor up), about 10 m" in text
+    assert (
+        "floor"
+        not in dialog.answer(1, "nearest think tank to the swimming pool").text.split("\n\n")[0]
+    )  # floors of different buildings aren't compared
+
+
+def test_an_unclear_start_is_asked_about(dialog):
+    reply = dialog.answer(1, "nearest think tank to the auditorium")
+    assert [c.label for c in reply.choices] == ["Auditorium (2.101)", "Auditorium (2.302)"]
+    picked = dialog.pick(1, reply.choices[1].data)
+    assert picked.text.startswith("Closest to Auditorium (2.302)")
+    assert "Think Tank" in picked.choices[0].label
+    reply = dialog.answer(1, "what's the nearest food to the auditorium in building 2")
+    assert dialog.pick(1, reply.choices[0].data).choices[0].label == "SUTD Canteen"
+
+
+def test_how_far_and_the_station(dialog):
+    assert "about 90 m apart" in dialog.answer(1, "how far is TT1 from TT20").text
+    reply = dialog.answer(1, "nearest mrt to TT1")
+    assert "Upper Changi MRT is about" in reply.text and reply.pin
+    assert dialog.answer(1, "think tanks near the MRT").choices
+
+
+@pytest.mark.parametrize(
+    "message, unknown",
+    [
+        ("quiet think tank near the library", "quiet think tank"),
+        ("nearest toilet to TT1", "toilet"),
+    ],
+)
+def test_an_unclear_nearest_question_is_left_to_the_llm(dialog, message, unknown):
+    reply = dialog.answer(1, message)
+    assert not reply.sure
+    assert f'"{unknown}"' in reply.text and len(reply.choices) == 5  # if there is no LLM
+
+
+@pytest.mark.parametrize("message", ["nearest think tank", "nearest think tank to me", "near here"])
+def test_without_a_start_it_is_about_you(dialog, message):
+    dialog.answer(1, "TT1")
+    assert "Closest to" not in dialog.answer(1, message).text
+    assert dialog.answer(1, "nearest think tank to here").ask_location
 
 
 def test_approximate_positions_are_marked(dialog):

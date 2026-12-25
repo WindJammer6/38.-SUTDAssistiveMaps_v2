@@ -22,7 +22,8 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 from langgraph.prebuilt import ToolNode
 
-from sam.dialog import EXTRA_TYPES, FOOD, Dialog
+from sam.around import FOOD, LIFT, STATION_KIND
+from sam.dialog import EXTRA_TYPES, Dialog
 from sam.directory import Place
 from sam.nearby import nearest_to
 from sam.search import CampusSearch
@@ -45,6 +46,8 @@ have something, say you don't know. Never fill a gap with a guess.
 about that, say so, and offer places of the right type.
 - Never name an office, team or service from memory. Pick the closest one in the list below and \
 look it up with search_places.
+- For anything near, nearest or closest to a place, call find_nearby with that place. If the user \
+means a place from earlier in the chat, use that one.
 - You can't see the user's location. For "near me", tell them to send: near me
 - Write room codes, capacities, numbers and times exactly as the tools give them, in digits. \
 Don't add up or convert them. Only when you count the results yourself, use a word ("three rooms").
@@ -165,16 +168,19 @@ def make_tools(dialog: Dialog, search: CampusSearch) -> list:
 
     @tool
     def find_nearby(place: str, type: str = "") -> str:
-        """List the places closest to a named place or room code, optionally of one type,
-        which can also be "Food" or "Bus stop". Best first: the order also counts the floors
-        between them, but the metres don't."""
-        result = search.search(place)
-        if len(result.places) != 1:
-            options = [_describe(p) for p in result.places[:MAX_RESULTS]]
+        """List the places closest to a named place, room code, food outlet, building or the MRT
+        station. `type` can be a type of place, "Food", "Bus stop", or a name such as "gym". Best
+        first: the order also counts the floors between them, but the metres don't."""
+        starts = dialog.around.starts(place)
+        if len(starts) != 1:
+            guesses = [s.place for s in starts] or search.search(place).places
+            options = [_describe(p) for p in guesses[:MAX_RESULTS]]
             return json.dumps({"error": "Which place?", "options": options}, ensure_ascii=False)
-        start = result.places[0]
-        extra = next((t for t in EXTRA_TYPES if t.lower() == type.lower()), None)
-        if extra:
+        start = starts[0]
+        origin = _describe(start.place) if start.place else {"name": start.name}
+        wanted = dialog.around.wanted(type)
+        extra = wanted.kind if wanted else ""
+        if extra in EXTRA_TYPES:
             rows = [
                 {
                     "name": item.name,
@@ -183,13 +189,12 @@ def make_tools(dialog: Dialog, search: CampusSearch) -> list:
                 }
                 for metres, item in dialog.extras_by_distance(extra, start.lat, start.lng)
             ]
-            return json.dumps({"from": _describe(start), "places": rows}, ensure_ascii=False)
-        kind = next((p.type for p in search.places if p.type.lower() == type.lower()), None)
-        if type and not kind:
+            return json.dumps({"from": origin, "places": rows}, ensure_ascii=False)
+        if not wanted or extra in (LIFT, STATION_KIND):
             return json.dumps({"error": f"Unknown type. Use one of: {types}, Food, Bus stop"})
-        close = nearest_to(start, search.places, kind)
+        close = nearest_to(start, wanted.places)
         rows = [{**_describe(p), "metres": int(round(metres, -1))} for metres, p in close]
-        return json.dumps({"from": _describe(start), "places": rows}, ensure_ascii=False)
+        return json.dumps({"from": origin, "places": rows}, ensure_ascii=False)
 
     @tool
     def find_services(kind: str, query: str = "") -> str:
