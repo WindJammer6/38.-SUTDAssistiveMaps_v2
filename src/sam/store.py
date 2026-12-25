@@ -1,8 +1,9 @@
-"""What has to survive between messages: recent chat, daily limits and updates already handled.
+"""What has to survive between messages: recent chat, daily limits, updates already handled and how
+many people have used SAM.
 
 On a laptop SAM keeps these in memory. On Azure SAM stops when nobody is using it, so they live in
-one Azure table. Every row has an `expires` time. The table doesn't delete old rows by itself, so
-SAM does it while awake.
+one Azure table. Rows have an `expires` time, except the all-time list of people. The table doesn't
+delete old rows by itself, so SAM does it while awake.
 """
 
 import json
@@ -152,6 +153,31 @@ class TableStore:
             except (ResourceExistsError, ResourceModifiedError):
                 continue  # someone else counted first
         raise LimitReached  # too busy to count safely, so don't use the LLM
+
+    def count_person(self, code: str, month: str) -> tuple[int, int] | None:
+        """How many different people used SAM this month and ever, this one included. The code
+        stands for one person and is all that is stored. None if the table can't be reached."""
+        from azure.core.exceptions import AzureError, ResourceExistsError
+
+        lists = {f"people {month}": {"expires": self._expires(40 * DAY)}, "people": {}}
+        try:
+            for name, extra in lists.items():
+                try:
+                    self._table.create_entity({"PartitionKey": name, "RowKey": code, **extra})
+                except ResourceExistsError:
+                    pass
+            return tuple(
+                sum(
+                    1
+                    for _ in self._table.query_entities(
+                        "PartitionKey eq @name", parameters={"name": name}, select=["RowKey"]
+                    )
+                )
+                for name in lists
+            )
+        except AzureError as error:
+            log.error("Couldn't count a person: %s", type(error).__name__)
+            return None
 
     def delete_expired(self) -> None:
         from azure.core import MatchConditions

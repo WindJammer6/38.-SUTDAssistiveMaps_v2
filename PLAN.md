@@ -16,6 +16,15 @@ or a live bus feed. An LLM may interpret a question, never supply a fact.
 
 ## Feature details
 
+### Counting people (added 25 Dec 2026)
+
+- The usage table shows how many different people used the main bot this month and ever. There is no
+  record from before this was added, so it starts from zero.
+- SAM's table keeps one scrambled code per person: for good in the all-time list, and for 40 days
+  in the month's list. SAM logs only the totals, so GitHub needs no access to the table.
+- The code is made with `WEBHOOK_SECRET`. If that changes, everyone gets a new code and the all-time
+  number counts them again. Moving away from Azure means copying the `people` rows.
+
 ### Nearest to a room (added 25 Dec 2026)
 
 - "Nearest think tank to TT1" is answered by the simple search, so it works when Gemini's daily

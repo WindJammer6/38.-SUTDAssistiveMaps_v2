@@ -33,6 +33,7 @@ from azure.data.tables import TableClient
 from fakes import NOW, make_dialog
 from fastapi.testclient import TestClient
 from telegram.request import HTTPXRequest
+from test_usage_report import report
 
 from sam import server
 from sam.assistant import CHAT_LIMIT, Assistant, LazyAgent
@@ -102,10 +103,13 @@ class FakeTable:
             self._check(at, etag)
             self.rows.pop(at, None)
 
-    def query_entities(self, query, parameters):
-        assert query == "expires lt @now"
+    def query_entities(self, query, parameters, select=None):
         self._check(None, None)
-        return [row for row in self.rows.values() if row["expires"] < parameters["now"]]
+        rows = list(self.rows.values())
+        if query == "PartitionKey eq @name":
+            return [row for row in rows if row["PartitionKey"] == parameters["name"]]
+        assert query == "expires lt @now"
+        return [row for row in rows if "expires" in row and row["expires"] < parameters["now"]]
 
     def list_entities(self):
         return list(self.rows.values())
@@ -159,7 +163,8 @@ def make_webhook(table, time, agent=None):
     store = TableStore(table, clock=lambda: time.now)
     dialog = make_dialog(clock=lambda: time.now)
     sam = Assistant(dialog, agent, clock=lambda: time.now, now=lambda: NOW, limits=store)
-    return server.Webhook(build_app("123:fake", sam), sam, store)
+    app = build_app("123:fake", sam)
+    return server.Webhook(app, sam, store, SECRET, clock=lambda: time.now)
 
 
 class Awake:
@@ -316,7 +321,7 @@ def test_the_last_questions_are_not_given_out_twice(table):
 # What is stored
 
 
-def test_every_row_expires_and_no_location_is_stored(table, sent, time):
+def test_rows_expire_and_no_location_is_stored(table, sent, time):
     sam = Awake(table, time, FakeAgent())
     place = message(1, "x")
     del place["message"]["text"]
@@ -325,19 +330,25 @@ def test_every_row_expires_and_no_location_is_stored(table, sent, time):
     sam.receive(message(2, "my laptop is broken"))
     rows = list(table.list_entities())
     now = datetime.fromtimestamp(time.now, UTC)
-    assert Counter(row["PartitionKey"] for row in rows) == {"update": 2, "limit": 2, "chat": 1}
-    assert all(row["expires"] > now for row in rows)
+    kinds = Counter(row["PartitionKey"] for row in rows)
+    assert kinds == {"update": 2, "limit": 2, "chat": 1, "people": 1, "people 1970-01": 1}
+    assert all(row["expires"] > now for row in rows if row["PartitionKey"] != "people")
     assert "103.96" not in json.dumps([dict(row) for row in rows], default=str)
+
+
+def other_rows(table):
+    rows = table.list_entities()
+    return {row["RowKey"] for row in rows if not row["PartitionKey"].startswith("people")}
 
 
 def test_expired_rows_are_deleted_on_waking(table, sent, time):
     Awake(table, time).receive(message(1, "TT20"))
     time.now += MEMORY_SECONDS + 1
     Awake(table, time).receive(message(2, "food", chat=8))
-    assert {row["RowKey"] for row in table.list_entities()} == {"1", "2"}  # chat 7 is gone
+    assert other_rows(table) == {"1", "2"}  # chat 7 is gone
     time.now += DAY + 1
     Awake(table, time).receive(message(3, "food", chat=8))
-    assert {row["RowKey"] for row in table.list_entities()} == {"3"}
+    assert other_rows(table) == {"3"}
 
 
 def test_sam_still_answers_without_its_table(sent, time):
@@ -348,6 +359,67 @@ def test_sam_still_answers_without_its_table(sent, time):
     sam.receive(message(2, "my laptop is broken"))
     assert "Room 2.305" in texts(sent)[0] and len(texts(sent)) == 2
     assert not agent.backgrounds  # no limit to check, so no LLM
+
+
+# How many people use SAM
+
+
+def totals(caplog):
+    lines = [f"{r.levelname} {r.name} {r.getMessage()}" for r in caplog.records]
+    return [m.groups() for line in lines if (m := re.search(report.PEOPLE, line))]
+
+
+def test_each_person_counts_once(table, sent, time, caplog):
+    caplog.set_level("INFO")
+    sam = Awake(table, time)
+    for number, chat in enumerate([7, 7, 8, 7, 8], 1):
+        sam.receive(message(number, "TT20", chat))
+    assert totals(caplog) == [("1", "1970-01", "1"), ("2", "1970-01", "2")]
+    Awake(table, time).receive(message(6, "TT20", 7))  # after sleeping
+    assert totals(caplog)[-1] == ("2", "1970-01", "2")
+
+
+def test_a_new_month_starts_again_but_the_total_stays(table, sent, time, caplog):
+    caplog.set_level("INFO")
+    Awake(table, time).receive(message(1, "TT20", 7), message(2, "TT20", 8))
+    time.now += 60 * DAY
+    sam = Awake(table, time)
+    sam.receive(message(3, "TT20", 8))
+    assert totals(caplog)[-1] == ("1", "1970-03", "2")
+    names = Counter(row["PartitionKey"] for row in table.list_entities())
+    assert names["people"] == 2 and "people 1970-01" not in names
+
+
+def test_a_group_counts_the_people_in_it(table, sent, time, caplog):
+    caplog.set_level("INFO")
+    sam = Awake(table, time)
+    for number, person in enumerate([7, 8], 1):
+        update = message(number, "/start", chat=-100)
+        update["message"]["from"]["id"] = person
+        update["message"]["chat"]["type"] = "group"
+        sam.receive(update)
+    assert totals(caplog)[-1] == ("2", "1970-01", "2")
+
+
+def test_the_real_id_is_not_kept_with_the_count(table, sent, time, caplog):
+    caplog.set_level("INFO")
+    person = 987_654_321
+    Awake(table, time).receive(message(1, "TT20", person))
+    kept = [dict(r) for r in table.list_entities() if r["PartitionKey"].startswith("people")]
+    assert kept and str(person) not in json.dumps(kept, default=str) + caplog.text
+    assert server.person_code(person, "one") != server.person_code(person, "two")
+
+
+def test_a_person_is_counted_later_if_the_table_was_down(sent, time, caplog):
+    caplog.set_level("INFO")
+    table = FakeTable()
+    sam = Awake(table, time)
+    table.down = True
+    sam.receive(message(1, "TT20"))
+    assert not totals(caplog) and "Room 2.305" in texts(sent)[0]
+    table.down = False
+    sam.receive(message(2, "TT20"))
+    assert totals(caplog) == [("1", "1970-01", "1")]
 
 
 # The door
@@ -423,6 +495,7 @@ def test_waking_does_not_load_the_llm_libraries():
         "print([m for m in ('langchain', 'langgraph', 'google.genai') if m in sys.modules])"
     )
     env = {**os.environ, "LLM_MODEL": "google_genai:any", "TELEGRAM_BOT_TOKEN": "123:fake"}
+    env["WEBHOOK_SECRET"] = SECRET
     env["PYTHONPATH"] = os.pathsep.join(sys.path)
     result = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True)
     assert result.stdout.strip() == "[]", result.stderr

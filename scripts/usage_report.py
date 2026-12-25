@@ -1,4 +1,5 @@
-"""Puts this month's usage in README.md: Azure's bill and awake time, and what Gemini was used for.
+"""Puts this month's usage in README.md: Azure's bill and awake time, what Gemini was used for, and
+how many people used SAM.
 
     python scripts/usage_report.py
 
@@ -6,6 +7,7 @@ GitHub runs this once a week (.github/workflows/usage.yml). To run it yourself, 
 `az login`. It only reads from Azure, and counts every copy of SAM there.
 """
 
+import re
 from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -25,6 +27,8 @@ PRICE_IN, PRICE_OUT = 0.30, 2.50  # US$ per million tokens, Gemini 3.5 Flash-Lit
 SIMPLE = "INFO sam.assistant Answered by the simple search"
 AGENT = "INFO sam.assistant Answered by the agent"
 TOKENS = r"^INFO sam.agent LLM call: (\d+) tokens in, (\d+) out"
+PEOPLE = r"^INFO sam.server People: (\d+) in (\d{4}-\d\d), (\d+) ever"
+PEOPLE_ROW = re.compile(r"\| People on the main bot \| [\d,]+ \| ([\d,]+) ever \|")
 
 QUERY = f"""
 ContainerAppConsoleLogs_CL
@@ -38,8 +42,18 @@ ContainerAppConsoleLogs_CL
 | summarize sum(seconds), sum(by_search), sum(by_agent), sum(tokens_in), sum(tokens_out)
 """
 
+# Only the main bot, because the test bot is for its developer.
+PEOPLE_QUERY = f"""
+ContainerAppConsoleLogs_CL
+| where TimeGenerated > ago(35d) and ContainerAppName_s == "sam-live"
+| extend people = extract(@"{PEOPLE}", 1, Log_s, typeof(long)),
+    month = extract(@"{PEOPLE}", 2, Log_s),
+    ever = extract(@"{PEOPLE}", 3, Log_s, typeof(long))
+| summarize maxif(people, month == "MONTH"), max(ever)
+"""
 
-def collect() -> dict:
+
+def collect(now: datetime) -> dict:
     credential = AzureCliCredential(process_timeout=30)
 
     def call(method: str, site: str, path: str, **options) -> dict:
@@ -56,9 +70,13 @@ def collect() -> dict:
 
     budget = "/providers/Microsoft.Consumption/budgets/sam-spending?api-version=2024-08-01"
     budget = call("GET", AZURE, root + budget)["properties"]
-    found = call("POST", LOGS, f"/v1{root}{LOG}/query", json={"query": QUERY})
-    row = found["tables"][0]["rows"][0]
-    seconds, simple, agent, tokens_in, tokens_out = (value or 0 for value in row)
+
+    def ask(query: str) -> list:
+        found = call("POST", LOGS, f"/v1{root}{LOG}/query", json={"query": query})
+        return [value or 0 for value in found["tables"][0]["rows"][0]]
+
+    seconds, simple, agent, tokens_in, tokens_out = ask(QUERY)
+    people, people_ever = ask(PEOPLE_QUERY.replace("MONTH", f"{now:%Y-%m}"))
     return {
         "bill": budget["currentSpend"]["amount"],
         "alert": budget["amount"],
@@ -67,7 +85,16 @@ def collect() -> dict:
         "agent": int(agent),
         "tokens_in": int(tokens_in),
         "tokens_out": int(tokens_out),
+        "people": int(people),
+        "people_ever": int(people_ever),
     }
+
+
+def last_total(page: str) -> int:
+    """The all-time number of people already on the page. The log forgets after 30 days, so this
+    keeps the total if nobody has used SAM since."""
+    found = PEOPLE_ROW.search(page)
+    return int(found[1].replace(",", "")) if found else 0
 
 
 def bar(part: float, whole: float) -> str:
@@ -83,6 +110,7 @@ def render(usage: dict, now: datetime) -> str:
     return f"""\
 | {now:%B %Y} so far | Used | Out of | |
 |---|---|---|---|
+| People on the main bot | {usage["people"]:,} | {usage["people_ever"]:,} ever | |
 | Azure bill | US${usage["bill"]:.2f} | US${usage["alert"]:.0f} alert | \
 {bar(usage["bill"], usage["alert"])} |
 | Azure hours awake | {usage["hours"]:.1f} | {FREE_HOURS} free | \
@@ -92,7 +120,8 @@ def render(usage: dict, now: datetime) -> str:
 | Gemini tokens | {usage["tokens_in"]:,} in, {usage["tokens_out"]:,} out | Free tier | \
 Would be US${paid:.4f} if paid |
 
-*Updated {now.day} {now:%B %Y, %H:%M}, Singapore time. Covers the main and test bots on Azure.*"""
+*Updated {now.day} {now:%B %Y, %H:%M}, Singapore time. \
+Except for people, it covers both the main and test bots.*"""
 
 
 def insert(page: str, table: str) -> str:
@@ -101,7 +130,10 @@ def insert(page: str, table: str) -> str:
 
 
 if __name__ == "__main__":
-    table = render(collect(), datetime.now(UTC).astimezone(timezone(timedelta(hours=8))))
+    now = datetime.now(UTC).astimezone(timezone(timedelta(hours=8)))
     page = README.read_bytes().decode()
+    usage = collect(now)
+    usage["people_ever"] = max(usage["people_ever"], last_total(page))
+    table = render(usage, now)
     README.write_bytes(insert(page, table).encode())
     print(table.encode("ascii", "replace").decode())

@@ -50,6 +50,7 @@ GitHub Actions updates this table every Sunday at about 11:37 pm, Singapore time
 
 | Row | Source |
 |---|---|
+| People on the main bot | SAM's log, which notes the totals each time someone new writes or taps a button. It counts Telegram accounts, from 25 December 2026. The test bot isn't included |
 | Azure bill | Azure's own spending figure for the month, read from the budget that sends the alerts. Azure can take about a day to add new spending |
 | Azure hours awake | SAM's log on Azure: the time from the first to the last log line of each spell awake, for both bots. This is an estimate, not Azure's own count |
 | Questions that needed Gemini | SAM's log, which notes whether the simple search or the agent answered |
@@ -67,6 +68,8 @@ The live numbers are on these pages, which only the project's owner can open:
 | GitHub Actions (CI/CD) | [Every run](https://github.com/WindJammer6/38.-SUTDAssistiveMaps_v2/actions) and [billing](https://github.com/settings/billing) | US$12 of free running time a month, about 2,000 minutes. Without a payment card, it stops there |
 
 LangGraph itself costs nothing. It is a library that runs inside SAM, so the only LLM cost is Gemini's tokens. SAM logs how many each call used and whether the simple search or the agent answered, but never the question itself.
+
+**What SAM keeps about people:** to count each person once, SAM turns their Telegram ID into a code using a secret key, and keeps the code. It isn't stored with a name, username or message, and it can't be turned back into an ID without the key. The log has only the totals. Recent chat and daily limits are stored separately under the chat's Telegram ID. SAM ignores chat older than 10 minutes and limits older than a day, and deletes them the next time it cleans up.
 
 <br>
 
@@ -305,7 +308,7 @@ On Azure, SAM sleeps about five minutes after the last message, takes about six 
 │       ├── search.py               Decides which place a message means
 │       ├── server.py               The FastAPI web server, for Azure
 │       ├── services.py             Loads food, printing and bus stops
-│       ├── store.py                Remembers recent chat and daily limits
+│       ├── store.py                Remembers recent chat, daily limits and the number of people
 │       ├── telegram_bot.py         Telegram commands, buttons, photos and maps
 │       └── trains.py               Finds the next, first and last trains
 ├── tests/                          All run without the internet or an LLM

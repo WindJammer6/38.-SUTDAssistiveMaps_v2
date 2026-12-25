@@ -8,11 +8,13 @@ Settings: the lines in .env, plus
 """
 
 import asyncio
+import hashlib
 import hmac
 import logging
 import os
 import time
 from contextlib import asynccontextmanager
+from datetime import datetime, timedelta, timezone
 from weakref import WeakValueDictionary
 
 from fastapi import FastAPI, HTTPException, Request
@@ -28,11 +30,20 @@ log = logging.getLogger("sam.server")
 
 SECRET_HEADER = "x-telegram-bot-api-secret-token"
 CLEAN_UP_SECONDS = 10 * 60
+SINGAPORE = timezone(timedelta(hours=8))
+
+
+def person_code(user_id: int, secret: str) -> str:
+    """The same code each time for one person. Without the secret, nobody can work out who it is or
+    check whether someone they know is on the list."""
+    return hmac.new(secret.encode(), f"person {user_id}".encode(), hashlib.sha256).hexdigest()[:32]
 
 
 class Webhook:
-    def __init__(self, app, sam, store):
+    def __init__(self, app, sam, store, secret: str, clock=time.time):
         self._app, self._sam, self._store = app, sam, store
+        self._secret, self._clock = secret, clock
+        self._counted: set[tuple[str, str]] = set()  # since SAM woke, to save asking the table
         self._locks: WeakValueDictionary[int | str, asyncio.Lock] = WeakValueDictionary()
         self._cleaned_at = float("-inf")
 
@@ -62,7 +73,21 @@ class Webhook:
             if chat:
                 state = self._sam.snapshot(chat.id)
                 await asyncio.to_thread(self._store.save, chat.id, state, MEMORY_SECONDS)
+        if update.effective_user:
+            await self._count(update.effective_user.id)
         await self._clean_up()
+
+    async def _count(self, user_id: int) -> None:
+        """Logs only the totals, which scripts/usage_report.py reads."""
+        month = f"{datetime.fromtimestamp(self._clock(), SINGAPORE):%Y-%m}"
+        person = person_code(user_id, self._secret), month
+        if person in self._counted:
+            return
+        self._counted.add(person)
+        if totals := await asyncio.to_thread(self._store.count_person, *person):
+            log.info("People: %d in %s, %d ever", totals[0], month, totals[1])
+        else:
+            self._counted.discard(person)  # try again with their next message
 
     async def _clean_up(self) -> None:
         if time.monotonic() - self._cleaned_at < CLEAN_UP_SECONDS:
@@ -75,7 +100,8 @@ def build_webhook() -> Webhook:
     store = TableStore(open_table())
     # time.time, because saved ages must still mean the same after SAM has slept.
     sam = build_assistant(clock=time.time, limits=store, lazy=True)
-    return Webhook(build_app(os.environ["TELEGRAM_BOT_TOKEN"], sam), sam, store)
+    app = build_app(os.environ["TELEGRAM_BOT_TOKEN"], sam)
+    return Webhook(app, sam, store, os.environ["WEBHOOK_SECRET"])
 
 
 def create_app(build=build_webhook) -> FastAPI:

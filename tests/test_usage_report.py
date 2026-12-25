@@ -23,6 +23,8 @@ USAGE = {
     "agent": 10,
     "tokens_in": 1_000_000,
     "tokens_out": 100_000,
+    "people": 12,
+    "people_ever": 1_340,
 }
 
 
@@ -47,6 +49,8 @@ def test_sam_writes_the_lines_the_report_counts(caplog, monkeypatch):
 def test_table():
     table = report.render(USAGE, datetime(2027, 1, 5, 9, 30))
     assert "| January 2027 so far |" in table
+    assert "| People on the main bot | 12 | 1,340 ever | |" in table
+    assert report.last_total(table) == 1340 and report.last_total("a new page") == 0
     assert "| US$0.00 | US$20 alert | `░░░░░░░░░░` 0% |" in table
     assert "| 25.0 | 100 free | `██░░░░░░░░` 25% |" in table
     assert "| 10 | 40 asked | `██░░░░░░░░` 25% |" in table
