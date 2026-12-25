@@ -406,7 +406,10 @@ def test_the_real_id_is_not_kept_with_the_count(table, sent, time, caplog):
     person = 987_654_321
     Awake(table, time).receive(message(1, "TT20", person))
     kept = [dict(r) for r in table.list_entities() if r["PartitionKey"].startswith("people")]
-    assert kept and str(person) not in json.dumps(kept, default=str) + caplog.text
+    # Not caplog.text: that includes Azure's own request lines, which SAM turns off (create_app).
+    logged = [r.getMessage() for r in caplog.records if r.name.startswith("sam.")]
+    assert kept and logged
+    assert str(person) not in json.dumps([kept, logged], default=str)
     assert server.person_code(person, "one") != server.person_code(person, "two")
 
 
