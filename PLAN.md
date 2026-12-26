@@ -223,8 +223,8 @@ Size and cost:
 - On a laptop at this size, SAM wakes in about 4.5 seconds. The first question that needs the
   LLM takes about 10 seconds more, because its libraries load only then. On Azure that first question took 16 seconds while
   SAM was already awake.
-- Azure for Students can't be renewed after graduation, so SAM moves to another host first.
-  Only `store.py` and `infra/` are specific to Azure.
+- Azure for Students can't be renewed after graduation, so SAM moves to another host first. See
+  "Moving off Azure" below.
 
 Decisions:
 
@@ -255,6 +255,70 @@ Decisions:
 - A chat's messages join its queue as they arrive. SAM first looked up repeats before queueing,
   so of two quick messages the second could be answered first. Found while checking
   why a GitHub test run failed.
+
+### Moving off Azure (planned 25 Dec 2026)
+
+Graduation is in May 2027. The move to Vercel's free Hobby plan should be finished in April.
+
+Why then:
+
+- Microsoft's pages say Azure for Students is for students and can be renewed only while you are
+  one. They don't say what happens to a year that has already started, so it may run on until about
+  December 2027. Don't count on it.
+- The Azure account signs in with an SUTD email. If that login stops working, nobody can manage
+  SAM on Azure. SUTD's alumni FAQ says graduates keep their SUTD email, but the page is old, so ask
+  SUTD IT.
+- Azure also stops when the credit runs out, and its token for GitHub's images expires on
+  24 Dec 2027.
+
+Hosts compared, from their own pages on 25 Dec 2026:
+
+| | Vercel Hobby (the pick) | Render free (the backup) |
+|---|---|---|
+| Free each month | 4 processor hours, 360 GB-hours of memory, 1 million requests | 750 hours |
+| Waking up | Not measured yet | About a minute |
+| Runs SAM's Docker image | Not stated, so SAM would run as plain Python | Yes |
+| Singapore | Yes (`sin1`) | Not stated |
+| Over the limit | SAM is paused, not billed. It may need restarting by hand | SAM is suspended until next month |
+
+Vercel's pages don't say whether Hobby needs a payment card. If it asks for one, use Render.
+
+What changes:
+
+| Part | Now | After |
+|---|---|---|
+| `store.py` | Azure Table Storage | Upstash Redis: 500,000 commands a month and one free database, so both bots share it |
+| `server.py` | Started by Docker | Also gives Vercel a ready-made `app` |
+| One message at a time per chat | A lock inside the only copy | A lock in Redis, because Vercel may run several copies |
+| Usage table and people count | Read from Azure's log | Counted in Redis, because Hobby keeps logs for only 1 hour |
+| `release.py` and `ci.yml` | Azure, test bot first, with rollback | Vercel, with the same order and rollback |
+| `infra/` | Sets up Azure | Removed at the end |
+
+The search, the agent, the campus data and the Telegram bots stay the same. Users notice nothing.
+
+Steps:
+
+1. **January and February: accounts.** Ask SUTD IT how long the login lasts. Make sure GitHub,
+   Google (Gemini), LangSmith and LTA each sign in with a personal email. Add a personal email to
+   GitHub but keep the SUTD one listed, so past commits still count as yours.
+2. **March: code.** Add the Redis store, with the same tests as the Azure one. Then add the Vercel
+   entry point, the Redis lock and the usage counts. Azure keeps running meanwhile.
+3. **Early April: test bot.** Move only the test bot, for two weeks. Go on only if it needs no
+   card, wakes in under 10 seconds, passes all the tests and stays well inside the free limits.
+4. **Late April: main bot.** Copy the list of people and keep the same `WEBHOOK_SECRET`, or everyone
+   would be counted twice. Then point Telegram at the new address. To undo it, point Telegram back.
+5. **End of May: tidy up.** After a month without problems, delete SAM from Azure and cancel its
+   GitHub token. Until then Azure stays asleep as a backup and costs almost nothing.
+
+Afterwards: Upstash deletes a free database after about 30 days without requests, so the weekly
+usage job must also read from it.
+
+Sources: [Vercel Hobby](https://vercel.com/docs/plans/hobby),
+[Vercel regions](https://vercel.com/docs/regions),
+[Render free](https://render.com/docs/free), [Render Docker](https://render.com/hosting/docker),
+[Upstash](https://upstash.com/docs/redis/help/faq),
+[Azure for Students](https://azure.microsoft.com/en-us/free/students),
+[SUTD alumni FAQ](https://alumniuat.sutd.edu.sg/faqs/).
 
 ### Agent tools (stage 4)
 
