@@ -10,7 +10,9 @@ SUTD Assistive Maps, or SAM, is a Telegram bot that helps students and visitors 
 - Food stores
 - Printing locations
 - Weather forecast for the next two hours
-- Understands other languages, such as Chinese, Malay and Tamil, and replies in them
+- Understands other languages and replies in them. Chinese, Malay, Tamil, Spanish, French and Japanese have been tested. Others may work too
+  - **How it works:** `assistant.py` checks the language of each message. The simple search only knows English, so other languages go to the agent in `agent.py`. There, Gemini looks the answer up in English with SAM's tools, then replies in the user's language
+  - **At the daily limit:** without Gemini, SAM goes back to English until midnight. It can still find a room code such as 2.305, but otherwise asks for the question in English. See [Daily limits](#limits)
 
 **Commands:** `/buses`, `/busstops`, `/trains`, `/weather`, `/food` and `/printing`, or just ask in your own words. `/help` shows examples.
 
@@ -19,6 +21,7 @@ Link to SAM v2: https://t.me/sam_version2_bot
 Link to SAM v2 (for testing): https://t.me/sam_version2_test_bot
 
 **Disclaimers:**
+- Each chat can ask 30 harder questions a day, the ones that need Gemini. After that, SAM gives simpler answers, in English only, until midnight. See [Daily limits](#limits).
 - SAM v2 is a student project. It is not affiliated with SUTD (though it is built by me, a student of SUTD).
 - SAM runs on Azure and sleeps when nobody is using it, so the first reply after a quiet spell takes a few seconds longer.
 - Most records have not been checked in person.
@@ -29,6 +32,12 @@ Link to SAM v2 (for testing): https://t.me/sam_version2_test_bot
 <br>
 
 ## Usage and spending monitoring <a name="usage"></a>
+**Daily limits:** <a name="limits"></a> SAM can ask Gemini **30 questions a day for each chat**, and 200 a day for everyone together. Everyone shares one free quota, so this stops one person from using it all, and limits the damage from spam.
+
+- **Counts:** questions the simple search isn't sure about, and every question in another language.
+- **Doesn't count:** questions the simple search can answer, such as "TT20" or "next bus", buttons and `/` commands, and questions where Gemini fails.
+- **At the limit:** SAM says so and gives its simple answer, in English. The count starts again at midnight, Singapore time.
+
 Links here are only accessible to the author of this project.
 
 [![CI](https://github.com/WindJammer6/38.-SUTDAssistiveMaps_v2/actions/workflows/ci.yml/badge.svg)](https://github.com/WindJammer6/38.-SUTDAssistiveMaps_v2/actions/workflows/ci.yml)
@@ -227,7 +236,7 @@ Gemini never talks to the user directly. `assistant.py` and `agent.py` decide wh
 | Limited input | It sees the question, the time and the chat's last three exchanges. Questions over 400 characters aren't sent |
 | Fact check | Plain code, not another LLM, looks for every number, link and known place name in what the tools returned. It can miss a real room paired with the wrong detail |
 | Fallback | If Gemini fails, or its answer doesn't pass the check, SAM sends the simple reply |
-| Daily limits | 30 Gemini questions for one chat and 200 in total, because everyone shares one free quota. It also limits the damage from spam. Questions the simple search answers don't count, and neither do ones where Gemini fails. At the limit, SAM says so |
+| Daily limits | 30 Gemini questions for one chat and 200 in total. See [Daily limits](#limits) |
 
 ### Loop engineering: when to try again, and when to stop
 There are two loops. The first runs inside SAM for each question, and is drawn in the section above:
