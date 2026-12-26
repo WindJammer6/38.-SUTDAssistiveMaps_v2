@@ -105,6 +105,7 @@ Frameworks and tools used:
 ## Table of Contents
 + [Architecture](#architecture)
 + [The LangGraph agent and its tools](#agent)
++ [How the agent is controlled, scored and tracked](#engineering)
 + [Where the information comes from](#data)
 + [Testing, CI/CD and Azure](#cicd)
 + [Directory](#directory)
@@ -212,6 +213,54 @@ flowchart TB
 
 <br>
 
+## How the agent is controlled, scored and tracked <a name="engineering"></a>
+
+An LLM on its own can invent a room, repeat itself forever or use up the free quota. This is what SAM has around Gemini to prevent that, and to show how well it works.
+
+### Harness: the code around the LLM
+Gemini never talks to the user directly. `assistant.py` and `agent.py` decide what it sees, what it can do and whether its answer is sent.
+
+| Part | What it does |
+|---|---|
+| Simple search first | Gemini is only asked when the simple search isn't sure, or the message isn't in English |
+| Tools | Gemini gets the six tools above. They can only look things up, not change anything |
+| Limited input | It sees the question, the time and the chat's last three exchanges. Questions over 400 characters aren't sent |
+| Fact check | Plain code, not another LLM, looks for every number, link and known place name in what the tools returned. It can miss a real room paired with the wrong detail |
+| Fallback | If Gemini fails, or its answer doesn't pass the check, SAM sends the simple reply |
+| Daily limits | 30 Gemini questions for one chat and 200 in total, because everyone shares one free quota. It also limits the damage from spam. Questions the simple search answers don't count, and neither do ones where Gemini fails. At the limit, SAM says so |
+
+### Loop engineering: when to try again, and when to stop
+There are two loops. The first runs inside SAM for each question, and is drawn in the section above:
+
+1. Gemini reads the question and picks tools. SAM runs them and hands back the results. This can repeat for up to 5 rounds.
+2. When Gemini answers, the check decides what happens next. If it used no tool, it is told once to look the answer up. If a detail came from nowhere, it is told which one and gets one more try.
+3. If it still fails, or asks for a sixth round, the loop stops and SAM sends the simple reply.
+
+The second loop is how SAM was improved: score it, read every wrong answer, fix the cause, then score it again. On the 100 questions, this took it from about 82 correct to 98 on 23 December 2026.
+
+### Evals: how well it answers
+`evals/run.py` asks SAM a fixed set of questions and marks each reply **correct**, **unsure** (no answer, but nothing misleading) or **wrong**. The marking is done by code that looks for the expected facts, such as a room code. The live feeds are faked, so the right answers never change.
+
+| Questions | Correct | Unsure | Wrong |
+|---|---|---|---|
+| 100 main questions, simple search only | 66 | 34 | 0 |
+| 100 main questions, with Gemini | 99 | 0 | 1 |
+| 9 questions about trains, with Gemini | 9 | 0 | 0 |
+
+These are from 25 December 2026. Scores vary a little between runs. The 99 is also optimistic, because the fixes were made after reading earlier mistakes on the same questions. On 25 questions kept aside for a fairer test, SAM got 20 right on 23 December 2026, and two of the five misses were a rate limit and a network failure.
+
+### Tracing: what happened inside one answer
+LangSmith records each step the agent took: every call to Gemini, the tools it picked, how long each step took and the tokens used. When an answer is wrong, this shows whether Gemini picked the wrong tool or misread the result. The main bot's records leave out what people wrote and what SAM replied.
+
+### LLMOps: running it after release
+- **Prompt and model:** the prompt is in `agent.py`, so Git keeps every version. The model is a setting, `LLM_MODEL`, so another one can be scored on the same questions.
+- **Release:** a change to the prompt or code goes through the same tests, test bot and rollback as everything else. See [Testing, CI/CD and Azure](#cicd).
+- **Cost:** SAM logs the tokens each call used, and the [usage table](#usage) adds them up every week.
+
+**Not done yet:** the evals with Gemini are run by hand, not before every release, because one full run uses about 150 of the 500 free requests a day. Nothing scores the live bot's real answers either.
+
+<br>
+
 ## Where the information comes from <a name="data"></a>
 
 Bus times, train disruptions and the weather are fetched live when someone asks. SAM reuses each answer for a short while, so that many questions at once don't flood those services. Professors are links to SUTD's pages. Everything else is a copy, which changes only when someone updates it.
@@ -243,7 +292,7 @@ CI/CD is set up in one file, `.github/workflows/ci.yml`. Every push to `main` ru
 
 | Step | What it does | Status |
 |---|---|---|
-| CI | GitHub Actions checks the code with Ruff and runs about 400 pytest tests on every push, including against Microsoft's table emulator. The tests use pretend versions of Telegram, Gemini and the live feeds | Working |
+| CI | GitHub Actions checks the code with Ruff and runs about 490 pytest tests on every push, including against Microsoft's table emulator. The tests use pretend versions of Telegram, Gemini and the live feeds | Working |
 | Docker | `Dockerfile` packages SAM, its libraries and its data into one image of about 440 MB. GitHub Actions builds it after the tests pass and keeps it in GitHub's registry | Working |
 | Infrastructure as code | `infra/main.bicep` describes everything SAM needs on Azure, so it can be recreated with one command. `infra/alerts.bicep` emails a warning when a month's spending passes US$5 and US$20 | Working |
 | CD | After the tests pass, GitHub Actions releases the new image to the test bot. If it starts, the main bot gets it too. If it doesn't, `scripts/release.py` puts the old version back and stops there | Working |
