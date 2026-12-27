@@ -88,5 +88,27 @@
     "source": null,
     "checked_on": "2026-12-23",
     "confirmed": false
+  },
+  {
+    "kind": "printing",
+    "name": "Pi Lab",
+    "location": "Building 1, Level 5 (1.505)",
+    "about": "printing services",
+    "hours": null,
+    "keywords": [],
+    "source": null,
+    "checked_on": "2026-12-28",
+    "confirmed": false
+  },
+  {
+    "kind": "printing",
+    "name": "Hostel meeting rooms",
+    "location": "Some meeting rooms in the hostel blocks have a printer",
+    "about": "For residents' privacy, I don't have much information about the inside of the hostels",
+    "hours": null,
+    "keywords": [],
+    "source": null,
+    "checked_on": "2026-12-28",
+    "confirmed": false
   }
 ]

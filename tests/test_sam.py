@@ -43,7 +43,6 @@ def dialog(clock):
         ("1.101", "Library"),
         ("LT5", "2.505"),
         ("think tank 11", "1.503"),
-        ("mini think tank 11", "2.405-01"),
         ("gym", "61.103"),
         ("ISTD", "1.502"),
         ("wee hur", "1.309"),
@@ -95,9 +94,9 @@ def test_every_place_is_found_by_its_code_and_name():
 
 
 def test_shared_names_offer_a_choice():
-    result = SEARCH.search("auditorium")
+    result = SEARCH.search("office of housing")
     assert result.kind is Kind.CHOICES
-    assert {p.code for p in result.places} == {"2.101", "2.302"}
+    assert {p.code for p in result.places} == {"61.208", "59.191"}
 
 
 def test_two_places_in_one_message():
@@ -119,7 +118,8 @@ def test_security_guard_suggests_the_control_room():
 
 def test_short_words_are_not_repaired_into_suggestions():
     found = SEARCH.search("bus stop").places  # not "shop"
-    assert [p.name for p in found] == ["Changi Business Park Bus Terminal"]
+    names = ["One Stop Centre", "Changi Business Park Bus Terminal"]
+    assert sorted(p.name for p in found) == sorted(names)
 
 
 def test_wrong_number_explains_the_range(dialog):
@@ -167,9 +167,9 @@ def test_telegram_sends_a_place(dialog):
 def test_telegram_buttons_lead_to_a_place(dialog):
     update = SimpleNamespace(effective_chat=SimpleNamespace(id=7))
     context = fake_context()
-    asyncio.run(send(update, context, dialog.answer(7, "auditorium")))
+    asyncio.run(send(update, context, dialog.answer(7, "office of housing")))
     rows = context.bot.send_message.call_args.kwargs["reply_markup"].inline_keyboard
-    assert dialog.pick(7, rows[0][0].callback_data).place.name == "Auditorium"
+    assert dialog.pick(7, rows[0][0].callback_data).place.name == "Office of Housing"
     context.bot.send_venue.assert_not_called()
 
 

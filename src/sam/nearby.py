@@ -25,7 +25,7 @@ def nearest_to(start: Start, places: Iterable[Place], limit: int = 5) -> list[tu
 
     def walk(pair: tuple[float, Place]) -> tuple:
         metres, place = pair
-        floors = 0 if start.floor is None else abs(place.floor - start.floor)
+        floors = abs(place.floors_from(start.floors)) if start.floors else 0
         return metres + METRES_PER_FLOOR * floors, place.code
 
     found = ((distance(start.lat, start.lng, p), p) for p in places if p != start.place)

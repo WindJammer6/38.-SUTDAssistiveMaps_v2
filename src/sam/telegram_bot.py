@@ -36,20 +36,20 @@ from sam.photos import Photo, Photos
 
 log = logging.getLogger("sam")
 
-WELCOME = """Hi, I'm SAM v2. Welcome!
+WELCOME = """Hi{name}, I'm SAM v2. Welcome! 👋
 
 SAM stands for SUTD Assistive Maps. I'm here to help you find your way around SUTD: rooms, labs, \
 lecture theatres and the nearest lift. Just ask the way you'd ask a friend, like "where is \
 the library?"
 
 I can also help with:
-/about: campus map, and how to read a room code
-/buses: bus arrival times
-/busstops: one bus stop, with a map
-/trains: Upper Changi MRT train times
-/weather: weather forecast
-/food: places to eat
-/printing: where to print
+🗺️ /about: campus map, and how to read a room code
+🚌 /buses: bus arrival times
+🚏 /busstops: one bus stop, with a map
+🚇 /trains: Upper Changi MRT train times
+🌦️ /weather: weather forecast
+🍽️ /food: places to eat
+🖨️ /printing: where to print
 
 You can write in English, 中文, Bahasa Melayu, தமிழ் or another language.
 
@@ -64,23 +64,34 @@ https://github.com/WindJammer6/38.-SUTDAssistiveMaps_v2"""
 COMMANDS = {
     "start": "Meet SAM v2",
     "help": "All commands, with example questions",
-    "about": "Campus map, and how to read a room code",
-    "buses": "Bus arrival times around SUTD",
-    "busstops": "Pick a bus stop for its times and map",
-    "trains": "Upper Changi MRT train times",
-    "weather": "Weather forecast for the next 2 hours",
-    "food": "Places to eat on campus",
-    "printing": "Where to print on campus",
+    "about": "🗺️ Campus map, and how to read a room code",
+    "buses": "🚌 Bus arrival times around SUTD",
+    "busstops": "🚏 Pick a bus stop for its times and map",
+    "trains": "🚇 Upper Changi MRT train times",
+    "weather": "🌦️ Weather forecast for the next 2 hours",
+    "food": "🍽️ Places to eat on campus",
+    "printing": "🖨️ Where to print on campus",
 }
 
+# Lines that start with one of these are headings, so they are shown in bold.
+HEADING = re.compile(r"^(?:🚌|🚏|🚇|📅|🗓|🍽|🍴|🖨|📄|⛈|🌧|🌫|💨|⛅|☁|🌙|☀).*$", re.M)
 
 PHOTOS = Photos()
+PHOTO_CREDITS = (
+    "https://github.com/WindJammer6/38.-SUTDAssistiveMaps_v2/blob/main/data/README.md#photo-credits"
+)
 # Telegram keeps each photo after the first time, so SAM can send its short ID instead of the file.
 _sent_photos: dict[str, str] = {}
 
 
 def map_link(pin: Pin) -> str:
     return f"https://www.google.com/maps/search/?api=1&query={pin.lat},{pin.lng}"
+
+
+def username(update: Update) -> str | None:
+    """Such as "@sam". Not everyone has one."""
+    user = update.effective_user
+    return f"@{user.username}" if user and user.username else None
 
 
 def with_map_link(text: str, pin: Pin) -> str:
@@ -92,18 +103,9 @@ def with_map_link(text: str, pin: Pin) -> str:
     return f"{text}\n\nMap: {link}"
 
 
-def photo_note(photos: list[Photo], exact: bool = True) -> str:
-    notes = []
-    for photo in photos:
-        note = f"{escape(photo.shows)}, {photo.year}"
-        if not exact:
-            note += " (not the exact spot)"
-        if photo.by:
-            note += f'. By <a href="{escape(photo.source)}">{escape(photo.by)}</a>, {photo.license}'
-        notes.append(f"{note}.")
-    if len(notes) == 1:
-        return f"Photo: {notes[0]}"
-    return "\n".join(["Photos:", *(f"{number}. {note}" for number, note in enumerate(notes, 1))])
+def photo_note(pin: Pin) -> str:
+    building = re.search(r"\bBuilding \d+", pin.address)[0]
+    return f"The photo shows {building}, not the exact spot."
 
 
 async def send_photos(bot, chat_id: int, photos: list[Photo], caption: str, keyboard=None) -> bool:
@@ -162,19 +164,20 @@ async def send(update: Update, context: ContextTypes.DEFAULT_TYPE, reply: Reply)
     pin, names = reply.pin, [reply.pin.name] if reply.pin else []
     if reply.place:
         place = reply.place
-        pin, names = Pin(place.name, place.where, place.lat, place.lng), [place.code, place.name]
-    text = with_map_link(reply.text, pin) if pin else reply.text
+        pin, names = Pin(place.name, place.where, place.lat, place.lng), [*place.codes, place.name]
+    text = with_map_link(reply.text, pin) if pin else escape(reply.text, quote=False)
+    text = HEADING.sub(r"<b>\g<0></b>", text)
     photos, exact = PHOTOS.find(pin.address, *names) if pin else ([], False)
     if keyboard:
         photos = photos[:1]  # Telegram doesn't allow buttons under an album
     if photos:
-        caption = f"{text}\n\n{photo_note(photos, exact)}"
+        caption = text if exact else f"{text}\n\n{photo_note(pin)}"
         if await send_photos(context.bot, chat_id, photos, caption, keyboard):
             return
     await context.bot.send_message(
         chat_id,
         text,
-        parse_mode=ParseMode.HTML if pin else None,
+        parse_mode=ParseMode.HTML,
         reply_markup=keyboard,
         link_preview_options=LinkPreviewOptions(is_disabled=True),
     )
@@ -197,7 +200,9 @@ async def set_menu(app: Application) -> None:
 
 def build_app(token: str, sam: Assistant) -> Application:
     async def on_start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-        await send(update, context, Reply(WELCOME))
+        user = update.effective_user
+        name = username(update) or (user.first_name if user else "")
+        await send(update, context, Reply(WELCOME.format(name=f" {name}" if name else "")))
 
     async def on_help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         commands = "\n".join(f"/{name}: {about}" for name, about in COMMANDS.items())
@@ -205,15 +210,16 @@ def build_app(token: str, sam: Assistant) -> Application:
 
     async def on_about(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         photos = PHOTOS.album("about")
-        caption = f"{escape(about_text())}\n\n{photo_note(photos)}"
+        caption = f'{escape(about_text())}\n\n<a href="{PHOTO_CREDITS}">Photo and map credits</a>'
         if not await send_photos(context.bot, update.effective_chat.id, photos, caption):
             await send(update, context, Reply(about_text()))
 
     async def answer(update: Update, context: ContextTypes.DEFAULT_TYPE, question: str) -> None:
         # A thread, because bus and rain answers wait on the network.
-        await send(
-            update, context, await asyncio.to_thread(sam.answer, update.effective_chat.id, question)
+        reply = await asyncio.to_thread(
+            sam.answer, update.effective_chat.id, question, username(update)
         )
+        await send(update, context, reply)
 
     async def on_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         await answer(update, context, update.effective_message.text)
@@ -257,7 +263,10 @@ def build_app(token: str, sam: Assistant) -> Application:
             await send(update, context, Reply("Something went wrong on my side. Please try again."))
 
     # Tries again only if the connection never opened, so nothing can be sent twice.
-    request = HTTPXRequest(httpx_kwargs={"transport": httpx.AsyncHTTPTransport(retries=3)})
+    # Telegram can take a while to confirm a photo. Giving up at the usual 5 seconds would tell the
+    # user that something went wrong, just before the photo arrives.
+    transport = httpx.AsyncHTTPTransport(retries=3)
+    request = HTTPXRequest(read_timeout=30, httpx_kwargs={"transport": transport})
     app = Application.builder().token(token).request(request).post_init(set_menu).build()
     app.add_handler(CommandHandler("start", on_start))
     app.add_handler(CommandHandler("help", on_help))

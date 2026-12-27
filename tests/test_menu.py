@@ -2,7 +2,6 @@
 
 import asyncio
 from datetime import datetime
-from html import unescape
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
@@ -21,7 +20,7 @@ class NoAgent:
         raise AssertionError(f"The LLM was asked: {question}")
 
 
-def run(text, send_album=None):
+def run(text, send_photo=None, user=None):
     """Send a command through the real handlers and return what SAM sends back."""
     feed = bus_feed({"96449": {"20": [bus(120)]}, "96049": {"24": [bus(300)], "5": [bus(60)]}})
     rain = forecast_feed("Light Rain")
@@ -29,7 +28,12 @@ def run(text, send_album=None):
     app = build_app("123:fake", sam)
     command = MessageEntity(MessageEntity.BOT_COMMAND, 0, len(text.split()[0]))
     message = Message(
-        1, datetime.now(), Chat(7, "private"), User(7, "T", False), text=text, entities=[command]
+        1,
+        datetime.now(),
+        Chat(7, "private"),
+        user or User(7, "Tan", False),
+        text=text,
+        entities=[command],
     )
     message.set_bot(SimpleNamespace(username="sam_test_bot"))
     update = Update(1, message=message)
@@ -39,7 +43,7 @@ def run(text, send_album=None):
             break
     args = match[0] if isinstance(match, tuple) else []
     context = SimpleNamespace(args=args, bot=SimpleNamespace(send_message=AsyncMock()))
-    context.bot.send_media_group = send_album or AsyncMock(side_effect=BadRequest("no"))
+    context.bot.send_photo = send_photo or AsyncMock(side_effect=BadRequest("no"))
     asyncio.run(handler.callback(update, context))
     sent = context.bot.send_message.call_args
     if not sent:
@@ -49,10 +53,23 @@ def run(text, send_album=None):
 
 def test_start_introduces_sam_and_leaves_the_details_to_help():
     text, _ = run("/start")
-    assert text.startswith("Hi, I'm SAM v2.")
+    assert text.startswith("Hi Tan, I'm SAM v2.")  # no username, so the first name
     assert "SUTD Assistive Maps" in text
     assert "/help" in text and HELP not in text
     assert "source code here:\nhttps://github.com/WindJammer6/38.-SUTDAssistiveMaps_v2" in text
+
+
+def test_start_greets_people_by_username():
+    text, _ = run("/start", user=User(7, "<b>Tan", False, username="tan_wei"))
+    assert text.startswith("Hi @tan_wei, I'm SAM v2.")
+    text, _ = run("/start", user=User(7, "<b>Tan", False))
+    assert text.startswith("Hi &lt;b&gt;Tan, I'm SAM v2.")  # a name can't break the message
+
+
+def test_headings_are_bold():
+    text, _ = run("/food")
+    assert "<b>🍽️ Places to eat on campus</b>" in text and "<b>🍴 Luckin Coffee</b>" in text
+    assert "\n📍 Building 2, Level 1" in text
 
 
 def test_start_lists_each_feature_separately():
@@ -61,13 +78,12 @@ def test_start_lists_each_feature_separately():
 
 
 def test_about_shows_the_campus_map_and_explains_room_codes():
-    photo = SimpleNamespace(photo=[SimpleNamespace(file_id="x")])
-    album = AsyncMock(side_effect=lambda _, album: [photo] * len(album))
-    assert run("/about", album) == (None, None)  # everything is in the album
-    first, *others = album.call_args.args[1]
-    assert "1. SUTD's campus map" in unescape(first.caption) and len(others) == 3
-    assert "Building 5: 6 floors" in first.caption and "no Building 4" in first.caption
-    assert "2.410 is Building 2, Level 4, room 10." in first.caption
+    photo = AsyncMock(return_value=SimpleNamespace(photo=[SimpleNamespace(file_id="x")]))
+    assert run("/about", photo) == (None, None)  # one picture, with the text under it
+    assert photo.call_args.kwargs["filename"] == "campus_map.png"
+    caption = photo.call_args.kwargs["caption"]
+    assert "Building 5: 6 floors" in caption and "no Building 4" in caption
+    assert "2.410 is Building 2, Level 4, room 10." in caption and "#photo-credits" in caption
 
 
 def test_about_still_answers_without_its_photos():
@@ -97,7 +113,7 @@ def test_buses_shows_every_stop_or_one_service():
 def test_busstops_offers_a_button_per_stop():
     text, markup = run("/busstops")
     buttons = [button for row in markup.inline_keyboard for button in row]
-    assert text == "Which bus stop?"
+    assert text == "<b>🚏 Which bus stop?</b>"
     assert len(buttons) == 4
     for button in buttons:
         code = button.callback_data.removeprefix("stop:")

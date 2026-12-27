@@ -5,6 +5,7 @@
 Run it after changing anything in data/. A test fails if the page is out of date.
 """
 
+import re
 from collections import defaultdict
 from pathlib import Path
 
@@ -25,6 +26,7 @@ TITLES = {
     "61": "Block 61, the Sports and Recreation Centre",
     "Off campus": "Off campus",
 }
+HOSTELS = range(51, 60)  # residents' rooms, so nobody should go looking for the gaps
 
 
 def photo_count(photos: Photos, address: str, *names: str) -> str:
@@ -40,12 +42,57 @@ def table(headings: list[str], rows: list[list[str]]) -> list[str]:
 
 
 def floor_title(place: Place) -> str:
-    return "Outdoors or on its own" if place.note else f"Level {place.floor}"
+    alone = place.note and "Level" not in place.note
+    return "Outdoors or on its own" if alone else f"Level {place.floor}"
+
+
+def missing_numbers(places: list[Place]) -> list[list[str]]:
+    """Room numbers skipped between 01 and the highest one SAM knows, on each level."""
+    seen = defaultdict(set)
+    for code in (code for p in places for code in (*p.codes, *p.extra_codes)):
+        if number := re.match(r"(\d+)\.(\d)(\d\d)", code):
+            seen[int(number[1]), number[2]].add(int(number[3]))
+    rows = []
+    for (building, level), numbers in sorted(seen.items()):
+        if building in HOSTELS:
+            continue
+        runs = []
+        for n in (n for n in range(1, max(numbers)) if n not in numbers):
+            if runs and runs[-1][-1] == n - 1:
+                runs[-1].append(n)
+            else:
+                runs.append([n])
+        codes = [[f"{building}.{level}{n:02}" for n in run] for run in runs]
+        if codes:
+            text = [f"{c[0]} to {c[-1]}" if len(c) > 2 else ", ".join(c) for c in codes]
+            rows.append([str(building), level, ", ".join(text)])
+    return rows
+
+
+def without_photo(places: list[Place], photos: Photos) -> list[list[str]]:
+    rows = defaultdict(list)
+    for p in sorted(places, key=lambda p: (p.building.zfill(3), p.floor, p.code)):
+        if not photos.find(p.where, *p.codes, p.name)[1]:
+            rows[p.building, floor_title(p)].append(p.label)
+    return [[building, floor, "; ".join(names)] for (building, floor), names in rows.items()]
+
+
+def credits(photos: Photos) -> list[list[str]]:
+    rows = []
+    for photo in photos.all:
+        if photo.source:
+            who = f"[{photo.by}]({photo.source}), {photo.license}"
+        elif photo.by:
+            who = "Not known. Found online"
+        else:
+            continue
+        rows.append([photo.file, photo.shows, str(photo.year or ""), who])
+    return rows
 
 
 def build() -> str:
     places, photos = load_places(), Photos()
-    own = sum(photos.find(p.where, p.code, p.name)[1] for p in places)
+    own = sum(photos.find(p.where, *p.codes, p.name)[1] for p in places)
     lines = [
         "# Places SAM knows",
         "",
@@ -65,6 +112,9 @@ def build() -> str:
         "",
         "**Reading a room code:** 2.410 is Building 2, Level 4, room 10.",
         "",
+        "**Several room codes:** a place with doors on more than one level, or several rooms with "
+        "one name, is one entry. It is listed under its lowest level.",
+        "",
         "**Building 3, Levels 4 to 7:** these come from the directory board at Lift Lobby J, which "
         "gives no room numbers. Until someone can check them, they have a photo of the building "
         "and a rough position on the map.",
@@ -78,10 +128,10 @@ def build() -> str:
         for title, found in by_building[number].items():
             rows = [
                 [
-                    p.code if p.has_room_code else "",
+                    ", ".join(p.codes) if p.has_room_code else "",
                     p.name,
                     p.type,
-                    photo_count(photos, p.where, p.code, p.name),
+                    photo_count(photos, p.where, *p.codes, p.name),
                 ]
                 for p in found
             ]
@@ -98,6 +148,25 @@ def build() -> str:
     station = "Upper Changi MRT"
     rows.append([station, trains.address, photo_count(photos, trains.address, station)])
     lines += table(["Name", "Where", "Photos"], rows)
+    lines += [
+        "## Room numbers not seen yet",
+        "",
+        "Room numbers on a level normally run on from 01, so these gaps may be rooms that aren't "
+        "in the records. Some could be stores, plant rooms or toilets, or numbers that were never "
+        "used. Rooms after the last known number can't be spotted this way, and the hostels are "
+        "left out because most rooms there are people's homes.",
+        "",
+        *table(["Building", "Level", "Numbers"], missing_numbers(places)),
+        "## Places without their own photo",
+        "",
+        *table(["Building", "Level", "Places"], without_photo(places, photos)),
+        "## Photo credits",
+        "",
+        "The author took every photo except these. The campus map was drawn by "
+        "`scripts/draw_map.py`, after the directory board on campus.",
+        "",
+        *table(["File", "Shows", "Year", "By"], credits(photos)),
+    ]
     return "\n".join(lines).rstrip() + "\n"
 
 

@@ -54,13 +54,13 @@ class Start:
     lat: float
     lng: float
     building: str | None = None
-    floor: int | None = None  # None: unknown, so floors don't count
+    floors: tuple[int, ...] = ()  # empty: unknown, so floors don't count
     place: Place | None = None
 
     @classmethod
     def at(cls, place: Place) -> "Start":
         return cls(
-            place.label, place.where, place.lat, place.lng, place.building, place.floor, place
+            place.label, place.where, place.lat, place.lng, place.building, place.floors, place
         )
 
 
@@ -94,7 +94,7 @@ class Around:
                 continue
             words = self._words(found["kind"])
             if set(words) & set(SERVICES["printing"]):
-                return None  # there is only one, so the normal answer is enough
+                return None  # there are only a few, so the normal answer lists them all
             question = Question(starts, " ".join(words), self.wanted(found["kind"]))
             if question.wanted:
                 return question
@@ -119,8 +119,8 @@ class Around:
             return ()
         outlet = outlets[0]
         spot = re.search(r"Building (\d+), Level (\d+)", outlet.location)
-        building, floor = (spot[1], int(spot[2])) if spot else (None, None)
-        return (Start(outlet.name, outlet.location, outlet.lat, outlet.lng, building, floor),)
+        building, floors = (spot[1], (int(spot[2]),)) if spot else (None, ())
+        return (Start(outlet.name, outlet.location, outlet.lat, outlet.lng, building, floors),)
 
     def _whole_building(self, number: str) -> tuple[Start, ...]:
         """The middle of its places, since a building has no position of its own."""

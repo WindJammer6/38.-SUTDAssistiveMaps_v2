@@ -55,7 +55,7 @@ def test_records_match_the_files_and_the_directory():
         assert all(search.get(name) or name in OTHER_PLACES for name in photo.places)
         assert photo.path.stat().st_size < 500_000
         if photo.license.startswith("CC"):  # these licences ask for a name and a link
-            assert photo.by and photo.source.startswith("https://")
+            assert photo.by and photo.source in (DATA / "README.md").read_text(encoding="utf-8")
 
 
 def test_photos_carry_no_location_or_camera_details():
@@ -78,7 +78,7 @@ def test_a_photo_replaces_the_pin_and_the_address_opens_the_map():
     caption = bot.send_photo.call_args.kwargs["caption"]
     link = r'<a href="https://www\.google\.com/maps/search/\?api=1&amp;query=1\.\d+,103\.\d+">'
     assert re.search(link + "Building 2, Level 1", caption)
-    assert "Photo: the shop, 2026." in caption
+    assert "hoto" not in caption  # a place's own photo needs no explanation
 
 
 def test_several_photos_are_sent_together():
@@ -87,8 +87,6 @@ def test_several_photos_are_sent_together():
     bot.send_message.assert_not_called()
     first, second = bot.send_media_group.call_args.args[1]
     assert "Building 1, Level 1</a>" in first.caption and second.caption is None
-    assert "Photos:\n1. the entrance, 2026.\n2. the SUTD Library, 2015. By <a" in first.caption
-    assert "CC BY-SA 4.0." in first.caption
     deliver(make_dialog().answer(7, "library"))
     assert set(telegram_bot._sent_photos) == {"library_entrance.jpg", "library.jpg"}
 
@@ -108,9 +106,16 @@ def test_buttons_keep_to_one_photo():
 
 
 def test_a_building_photo_says_it_is_not_the_exact_spot():
-    for query, building in (("TT20", "2"), ("Board Room", "3"), ("Digital Gastronomy Lab", "3")):
+    for query, building in (("Scrapyard", "5"), ("Board Room", "3"), ("Galileo Room", "3")):
         caption = deliver(make_dialog().answer(7, query)).send_photo.call_args.kwargs["caption"]
-        assert f"Photo: Building {building} from outside, 2026 (not the exact spot)." in caption
+        assert f"The photo shows Building {building}, not the exact spot." in caption
+
+
+def test_a_place_with_several_rooms_shows_each_door_from_the_lowest_level():
+    bot = deliver(make_dialog().answer(7, "2.511"))
+    assert len(bot.send_media_group.call_args.args[1]) == 5
+    photos, exact = Photos().find("", "2.312", "2.410", "2.511", "2.613", "2.711")
+    assert exact and [p.file[:5] for p in photos] == ["2.312", "2.410", "2.511", "2.613", "2.711"]
 
 
 def test_the_second_time_only_the_id_is_sent():

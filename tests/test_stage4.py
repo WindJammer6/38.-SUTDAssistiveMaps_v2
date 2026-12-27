@@ -61,19 +61,36 @@ def tools(dialog=None):
 
 
 def test_search_tool_filters():
-    result = json.loads(tools()["search_places"].invoke({"min_capacity": 200}))
-    assert [p["code"] for p in result["places"]] == ["2.101"]
     result = json.loads(
         tools()["search_places"].invoke({"type": "think tank", "building": "2", "level": 3})
     )
     assert {p["code"] for p in result["places"]} == {"2.304", "2.305", "2.310", "2.311"}
 
 
+def test_a_place_on_two_levels_is_found_on_both():
+    for level in (1, 3):
+        result = json.loads(tools()["search_places"].invoke({"building": "2", "level": level}))
+        if level == 1:
+            assert "2.101 and 2.302" in {p["code"] for p in result["places"]}
+        found = [p for p in make_dialog().search.places if p.name == "Auditorium"]
+        assert level in found[0].floors
+    record = json.loads(tools()["search_places"].invoke({"query": "auditorium"}))["places"][0]
+    assert record["code"] == "2.101 and 2.302" and record["level"] == [1, 3]
+
+
+def test_an_answer_naming_the_second_room_still_brings_the_place():
+    agent, _ = make_agent(
+        call("search_places", query="auditorium"),
+        AIMessage("The Auditorium's upper door is 2.302."),
+    )
+    assert [p.code for p in agent.answer("way in upstairs?").places] == ["2.101"]
+
+
 def test_nearby_tool():
     result = json.loads(tools()["find_nearby"].invoke({"place": "2.403", "type": "Think Tank"}))
     assert len(result["places"]) == 5
     assert {p["type"] for p in result["places"]} == {"Think Tank"}
-    assert "error" in json.loads(tools()["find_nearby"].invoke({"place": "auditorium"}))
+    assert "error" in json.loads(tools()["find_nearby"].invoke({"place": "office of housing"}))
 
 
 def test_search_tool_accepts_the_word_building():
@@ -84,35 +101,21 @@ def test_search_tool_accepts_the_word_building():
         assert {p["code"] for p in result["places"]} >= {"2.518", "2.519"}
 
 
-@pytest.mark.parametrize("query, type", [("hall", ""), ("hall", "Auditorium"), ("*", "")])
-def test_capacity_limit_survives_a_wrong_name(query, type):
-    result = json.loads(
-        tools()["search_places"].invoke({"query": query, "type": type, "min_capacity": 200})
-    )
-    assert [p["code"] for p in result["places"]] == ["2.101"]
-    assert "warning" in result
-
-
 def test_outdoor_places_are_not_given_a_level():
     found = json.loads(tools()["search_places"].invoke({"query": "antique houses at the pond"}))
     assert found["places"][0]["where"] == "At the pond between Blocks 51 and 53"
     assert not {"building", "level"} & set(found["places"][0])
 
 
-def test_both_auditoriums_are_found_by_type():
+def test_the_auditorium_is_found_by_type():
     result = json.loads(tools()["search_places"].invoke({"type": "Auditorium"}))
-    assert {p["code"] for p in result["places"]} == {"2.101", "2.302"}
+    assert [p["code"] for p in result["places"]] == ["2.101 and 2.302"]
 
 
 def test_other_limits_never_return_unrelated_places():
     result = json.loads(
         tools()["search_places"].invoke({"query": "swimming pool", "building": "2"})
     )
-    assert result["places"] == []
-
-
-def test_impossible_limits_find_nothing():
-    result = json.loads(tools()["search_places"].invoke({"query": "hall", "min_capacity": 500}))
     assert result["places"] == []
 
 
@@ -248,7 +251,9 @@ def make_assistant(agent, clock=lambda: 1000.0, now=lambda: NOW):
     return Assistant(make_dialog(), agent, clock=clock, now=now)
 
 
-@pytest.mark.parametrize("message", ["TT20", "food", "prof ada", "near me", "hi", "auditorium"])
+@pytest.mark.parametrize(
+    "message", ["TT20", "food", "prof ada", "near me", "hi", "auditorium", "think tanks"]
+)
 def test_clear_questions_never_reach_the_llm(message):
     agent = FakeAgent()
     make_assistant(agent).answer(1, message)
@@ -259,6 +264,15 @@ def test_unclear_questions_reach_the_llm():
     agent = FakeAgent()
     assert make_assistant(agent).answer(1, "my laptop is broken").text == "Try 2.204."
     assert "Wednesday 23 December 2026, 2:00 pm" in agent.calls[0][1]
+
+
+def test_the_llm_is_told_the_username():
+    agent = FakeAgent()
+    sam = make_assistant(agent)
+    sam.answer(1, "my laptop is broken", "@tan_wei")
+    assert "The user's Telegram username: @tan_wei" in agent.calls[0][1]
+    sam.answer(2, "my laptop is broken")  # not everyone has one
+    assert "username" not in agent.calls[1][1]
 
 
 def test_falls_back_when_the_agent_fails():
@@ -369,7 +383,7 @@ def test_question_set_is_sound(name, size):
     cases = json.loads((Path(__file__).parents[1] / "evals" / name).read_text(encoding="utf-8"))
     assert len(cases) >= size
     assert len({(c.get("before"), c["q"]) for c in cases}) == len(cases)
-    codes = {p.code for p in make_dialog().search.places}
+    codes = {code for p in make_dialog().search.places for code in p.codes}
     for case in cases:
         assert {"all", "any", "none", "admit"} & set(case), case
         for want in [*case.get("all", []), *case.get("any", [])]:

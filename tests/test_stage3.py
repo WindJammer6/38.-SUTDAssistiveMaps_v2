@@ -15,7 +15,7 @@ from sam.search import CampusSearch, Kind
 @pytest.mark.parametrize("message", ["will it rain", "Is it raining?", "weather", "umbrella?"])
 def test_dry_forecast(message):
     text = make_dialog(rain=forecast_feed("Partly Cloudy (Day)")).answer(1, message).text
-    assert "Partly Cloudy (Day), 1:00 pm to 3:00 pm. No rain is forecast." in text
+    assert "Partly Cloudy (Day), 1:00 pm to 3:00 pm.\nNo rain is forecast." in text
     assert "Tampines" in text
     assert "updated it at 1:40 pm" in text
 
@@ -61,7 +61,7 @@ STOPS = {
 
 def test_bus_times():
     text = make_dialog(rain=forecast_feed(), buses=bus_feed(STOPS)).answer(1, "next bus").text
-    assert text.startswith("Bus times at 2:00 pm")
+    assert text.startswith("🚌 Bus times at 2:00 pm")
     assert "20 to Expo, then Tampines: 3 min, 11 min*" in text  # rounded down; * means timetable
     assert "20 to Simei, then Tampines: arriving" in text
     assert (
@@ -98,7 +98,7 @@ def test_unknown_service_is_not_replaced_by_others():
 def test_failed_stops_are_admitted():
     dialog = make_dialog(buses=bus_feed({"96449": STOPS["96449"]}))
     assert "Some stops didn't answer" in dialog.answer(1, "bus").text
-    assert make_dialog().answer(1, "bus").text.startswith("I can't get live bus times")
+    assert make_dialog().answer(1, "bus").text.startswith("⚠️ I can't get live bus times")
 
 
 def test_no_buses_at_night():
@@ -113,6 +113,22 @@ def test_without_a_key_it_lists_stops():
     assert reply.text.startswith("Live bus times aren't set up yet")
     assert "  5 to Pasir Ris\n  24 to Changi Airport" in reply.text
     assert "min" not in reply.text and not reply.choices
+
+
+@pytest.mark.parametrize(
+    "text, icon",
+    [
+        ("Light Rain", "🌧️"),
+        ("Heavy Thundery Showers with Gusty Winds", "⛈️"),
+        ("Cloudy", "☁️"),
+        ("Partly Cloudy (Day)", "⛅"),
+        ("Slightly Hazy", "🌫️"),
+        ("Windy", "💨"),
+        ("Fair (Day)", "☀️"),
+    ],
+)
+def test_weather_icons(text, icon):
+    assert make_dialog(rain=forecast_feed(text)).answer(1, "weather").text.startswith(icon)
 
 
 def test_refresh_button():
@@ -175,10 +191,10 @@ def test_food_can_be_narrowed(message, expected, absent):
     assert absent not in text
 
 
-def test_printing_is_marked_unconfirmed_and_gives_no_dead_link():
+def test_printing_gives_no_dead_link():
     text = make_dialog().answer(1, "Where can I print?").text
-    assert "Library\nBuilding 1" in text
-    assert "Not confirmed yet" in text and "http" not in text and "None" not in text
+    assert "📄 Library\n📍 Building 1" in text
+    assert "confirmed" not in text and "http" not in text and "None" not in text
 
 
 def test_3d_printing_is_not_sent_to_the_paper_printers():
@@ -188,7 +204,7 @@ def test_3d_printing_is_not_sent_to_the_paper_printers():
 def test_places_still_come_first():
     dialog = make_dialog()
     assert dialog.answer(1, "library").place.code == "Library"
-    assert dialog.answer(1, "auditorium").choices
+    assert dialog.answer(1, "office of housing").choices
     assert "SUTD Canteen" in dialog.answer(1, "library and canteen").text
 
 

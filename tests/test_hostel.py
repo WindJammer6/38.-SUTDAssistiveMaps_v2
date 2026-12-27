@@ -34,7 +34,7 @@ def test_a_block_is_found_directly(dialog, wording, number):
 
 
 def test_rooms_inside_the_blocks_are_still_found(dialog):
-    assert len(dialog.answer(1, "hostel lounge").choices) == 2
+    assert dialog.answer(1, "hostel lounge").place.codes == ("57.151", "57.251")
     assert dialog.answer(1, "MPH 1").place.code == "55.222"
     labels = [c.label for c in dialog.answer(1, "block 55 level 2").choices]
     assert len(labels) == 2 and all("Multipurpose Hall" in label for label in labels)

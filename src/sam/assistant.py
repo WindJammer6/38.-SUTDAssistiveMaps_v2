@@ -99,14 +99,14 @@ class Assistant:
             self._remember(chat_id, pin.name, reply.text)
         return reply
 
-    def answer(self, chat_id: int, message: str) -> Reply:
+    def answer(self, chat_id: int, message: str, username: str | None = None) -> Reply:
         english = is_english(message)
         reply = self._dialog.answer(chat_id, message)
         limited = False
         if self._agent and len(message) <= MAX_QUESTION and not (reply.sure and english):
             today = self._now().date().isoformat()
             allowed = self._limits.take(today, chat_id, CHAT_LIMIT, DAILY_LIMIT)
-            found = self._ask_agent(chat_id, message, today) if allowed else None
+            found = self._ask_agent(chat_id, message, today, username) if allowed else None
             if found:
                 self._remember(chat_id, message, found.text)
                 return found
@@ -120,11 +120,15 @@ class Assistant:
         self._remember(chat_id, message, reply.text)
         return reply
 
-    def _ask_agent(self, chat_id: int, message: str, today: str) -> Reply | None:
+    def _ask_agent(
+        self, chat_id: int, message: str, today: str, username: str | None
+    ) -> Reply | None:
         from sam.agent import AgentError, NoReplyError
 
         now = self._now()
         lines = [f"Time in Singapore: {now:%A} {now.day} {now:%B %Y}, {clock_time(now)}"]
+        if username:
+            lines.append(f"The user's Telegram username: {username}")
         for _, question, answer in self._recent(chat_id):
             lines.append(f"Earlier, the user said: {question}\nSam replied: {answer}")
         try:

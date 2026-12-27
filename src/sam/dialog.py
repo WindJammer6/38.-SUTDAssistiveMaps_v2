@@ -9,11 +9,12 @@ from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
 
 from sam.around import BUS_STOP, FOOD, LIFT, STATION_KIND, Around, Start, Wanted
-from sam.directory import Place, load_places
+from sam.directory import Place, join, load_places
 from sam.live import (
     FORECAST_AREA,
     BusArrivals,
     FeedError,
+    Forecast,
     RainForecast,
     StopTimes,
     TrainAlerts,
@@ -52,12 +53,11 @@ HELP = (
 FOLLOW_UP = re.compile(
     r"^(?:and |so |ok |okay )?(?:what|whats|which|where|wheres|how|is|on|the|nearest|closest|many|"
     r"people|does|do|can|it|its|that|there|in|at|to|room|number|code|"
-    r"floor|level|building|block|lift|lobby|capacity|fit|hold|seats|\s)+$"
+    r"floor|level|building|block|lift|lobby|\s)+$"
 )
 TOPICS = {
     "floor": r"\b(floor|level)\b",
     "lift": r"\b(lift|lobby)\b",
-    "capacity": r"\b(capacity|many|fit|hold|seats)\b",
     "building": r"\b(building|block)\b",
     "code": r"\b(room number|room code|code|which room|what room)\b",
 }
@@ -94,7 +94,7 @@ FIRST_LAST = re.compile(
     r"holidays?|\w+day(?<!today))\b"
 )
 HALAL_NOTE = "\nI can't confirm halal certification. Please ask the outlet."
-HEADINGS = {"food": "Places to eat on campus:", "printing": "Printing on campus:"}
+HEADINGS = {"food": "🍽️ Places to eat on campus", "printing": "🖨️ Printing on campus"}
 GREETING = re.compile(r"(?:hi|hello|hey|yo|good (?:morning|afternoon|evening))(?: there| sam)*")
 
 
@@ -135,15 +135,28 @@ def plain(message: str) -> str:
     return re.sub(r"[^\w\s]", " ", text).strip()
 
 
+def weather_icon(forecast: Forecast) -> str:
+    text = forecast.text.lower()
+    if "thunder" in text:
+        return "⛈️"
+    if forecast.is_wet:
+        return "🌧️"
+    if re.search(r"haz[ey]|mist|fog", text):
+        return "🌫️"
+    if "wind" in text:
+        return "💨"
+    if "cloudy" in text:
+        return "⛅" if "partly" in text else "☁️"
+    return "☀️" if 7 <= forecast.start.hour < 19 else "🌙"
+
+
 def describe(place: Place) -> str:
     lines = [place.name]
     if place.has_room_code:
-        lines.append(f"Room {place.code}")
+        lines.append(f"Room{'s' if place.more_codes else ''} {join(place.codes)}")
     lines.append(place.where)
     if place.lift_lobby:
         lines.append(f"Nearest lift: {place.lift_lobby}")
-    if place.capacity:
-        lines.append(f"Capacity: {place.capacity}")
     if place.approximate:
         lines.append("Its position on the map is approximate.")
     return "\n".join(lines)
@@ -373,7 +386,7 @@ class Dialog:
             lines.insert(0, f'I don\'t have "{asked}" in my records, but these places are close.\n')
         lines += self._numbered(close, start)
         lines.append(STRAIGHT_LINES)
-        if start.floor is not None and any(p.floor != start.floor for _, p in close):
+        if start.floors and any(p.floors_from(start.floors) for _, p in close):
             lines[-1] += " Places on other floors are listed as if they were further away."
         return Reply(
             "\n".join(lines), choices=place_choices(p for _, p in close), sure=wanted is not None
@@ -388,16 +401,17 @@ class Dialog:
         lines = [f"{one.label} and {two.label} are about {metres:.0f} m apart.\n"]
         lines += [f"{p.name}: {p.where}" for p in places]
         lines.append(STRAIGHT_LINES)
-        if one.floor != two.floor:
+        if one.floors_from(two.floors):
             lines[-1] += " It doesn't count the floors between them."
         return Reply("\n".join(lines), choices=place_choices(places))
 
     @staticmethod
     def _numbered(found: list[tuple[float, Place]], start: Start | None = None) -> list[str]:
         def floors(place: Place) -> str:
-            if not start or start.floor in (None, place.floor) or start.building != place.building:
+            if not start or not start.floors or start.building != place.building:
                 return ""
-            apart = place.floor - start.floor
+            if not (apart := place.floors_from(start.floors)):
+                return ""
             plural = "" if abs(apart) == 1 else "s"
             return f" ({abs(apart)} floor{plural} {'up' if apart > 0 else 'down'})"
 
@@ -440,18 +454,19 @@ class Dialog:
 
     @staticmethod
     def _list_services(services: list[Service], message: str) -> str:
-        lines = [HEADINGS[services[0].kind]]
+        lines = [HEADINGS[services[0].kind]] if len(services) > 1 else []
         for service in services:
-            lines.append(f"\n{service.name}\n{service.location}\n{service.about}")
+            icon = "🍴" if service.kind == "food" else "📄"
+            about = service.about[0].upper() + service.about[1:]
+            lines.append(f"\n{icon} {service.name}\n📍 {service.location}\n{about}")
             if service.hours:
-                lines.append(f"Hours: {service.hours}")
-            if not service.confirmed:
-                lines.append("Not confirmed yet, so check with them first.")
+                lines.append(f"🕒 Hours: {service.hours}")
         if "halal" in plain(message).split():
             lines.append(HALAL_NOTE)
         oldest = date.fromisoformat(min(s.checked_on for s in services))
-        lines.append(f"\nListed on {oldest.day} {oldest:%b %Y}; outlets can change.")
-        return "\n".join([*lines, *dict.fromkeys(s.source for s in services if s.source)])
+        changing = "outlets" if services[0].kind == "food" else "services"
+        lines.append(f"\nListed on {oldest.day} {oldest:%b %Y}; {changing} can change.")
+        return "\n".join([*lines, *dict.fromkeys(s.source for s in services if s.source)]).lstrip()
 
     def _live_answer(self, message: str) -> Reply | None:
         text = plain(message)
@@ -478,24 +493,26 @@ class Dialog:
 
     def _next_trains(self) -> str:
         now = self._now()
-        lines = [f"{self._trains.station}, at {clock_time(now)}\n"]
+        lines = [f"🚇 {self._trains.station}, at {clock_time(now)}\n"]
         directions = self._trains.next_trains(now)
         for trains in directions:
             first = trains.times[0]
             if first - now > timedelta(hours=1):  # between the last train and the first
                 day = "" if first.date() == now.date() else f"{first:%A}, "
-                lines.append(f"To {trains.to}: no trains now. The next is {day}{clock_time(first)}")
+                lines.append(
+                    f"➡️ To {trains.to}: no trains now. The next is {day}{clock_time(first)}"
+                )
             else:
                 times = ", ".join(clock_time(t) for t in trains.times)
-                lines.append(f"To {trains.to}: {times} (last train {clock_time(trains.last)})")
+                lines.append(f"➡️ To {trains.to}: {times} (last train {clock_time(trains.last)})")
         if not directions:
             lines.append("I don't have a train timetable for today.")
         return "\n".join([*lines, self._train_note()])
 
     def _train_hours(self) -> str:
-        lines = [f"First and last trains, {self._trains.station}"]
+        lines = [f"🚇 First and last trains, {self._trains.station}"]
         for name, directions in self._trains.first_and_last(self._now().date()).items():
-            lines.append(f"\n{name}")
+            lines.append(f"\n📅 {name}")
             for to, first, last in directions:
                 lines.append(f"To {to}: {clock_time(first)} to {clock_time(last)}")
         if len(lines) == 1:
@@ -506,10 +523,12 @@ class Dialog:
         try:
             notice = self._alerts.current()
             status = (
-                f"LTA notice: {notice}" if notice else "LTA reports no Downtown Line disruption."
+                f"⚠️ LTA notice: {notice}"
+                if notice
+                else "✅ LTA reports no Downtown Line disruption."
             )
         except FeedError:
-            status = "I couldn't check for disruptions."
+            status = "⚠️ I couldn't check for disruptions."
         if self._trains.may_run_later(self._now()):
             status += "\nTomorrow is a public holiday, so trains may run later than this tonight."
         day = self._trains.published
@@ -523,10 +542,11 @@ class Dialog:
             forecast = self._rain.current()
         except FeedError:
             return "I can't get the rain forecast right now, so I won't guess."
-        advice = "Bring an umbrella." if forecast.is_wet else "No rain is forecast."
+        advice = "☂️ Bring an umbrella." if forecast.is_wet else "No rain is forecast."
         return (
-            f"{forecast.text}, {clock_time(forecast.start)} to {clock_time(forecast.end)}. "
-            f"{advice}\n\nThis is for {FORECAST_AREA}, the forecast area closest to SUTD. "
+            f"{weather_icon(forecast)} {forecast.text}, {clock_time(forecast.start)} to "
+            f"{clock_time(forecast.end)}.\n{advice}\n\n"
+            f"This is for {FORECAST_AREA}, the forecast area closest to SUTD. "
             f"NEA updated it at {clock_time(forecast.updated)}."
         )
 
@@ -535,7 +555,7 @@ class Dialog:
         choices = tuple(
             Choice(f"{s.name} (bus {', '.join(s.services)})", f"stop:{s.code}") for s in self._stops
         )
-        return Reply("Which bus stop?", choices=choices)
+        return Reply("🚏 Which bus stop?", choices=choices)
 
     def _bus_times(self, asked: str) -> Reply:
         """`asked` is a service number, a stop code, or empty for everything."""
@@ -556,7 +576,7 @@ class Dialog:
         now = self._now()
         lines, notes = [], []
         for stop, result in zip(stops, found, strict=True):
-            lines.append(f"{stop.name}, {stop.road} ({stop.code})")
+            lines.append(f"🚏 {stop.name}, {stop.road} ({stop.code})")
             if result is None:
                 lines += [
                     f"  {number} to {heading}"
@@ -568,19 +588,19 @@ class Dialog:
             lines.append("")
         live = [r for r in found if r]
         if live:
-            lines.insert(0, f"Bus times at {clock_time(min(r.fetched for r in live))}\n")
+            lines.insert(0, f"🚌 Bus times at {clock_time(min(r.fetched for r in live))}\n")
             notes.append("Source: LTA.")
             if not any(r.services for r in live):
                 notes.append("Buses may not be running at this hour.")
             if any(line.endswith("*") or "*," in line for line in lines):
                 notes.append("* From the timetable, not the bus's position.")
         else:
-            lines.insert(0, "I can't get live bus times right now. These are the stops:\n")
+            lines.insert(0, "⚠️ I can't get live bus times right now. These are the stops:\n")
             if not self._buses.is_set_up:
                 lines[0] = "Live bus times aren't set up yet. These are the stops:\n"
         if live and len(live) < len(found):
             notes.append("Some stops didn't answer, so they have no times.")
-        refresh = (Choice("Refresh", f"bus:{asked}"),) if self._buses.is_set_up else ()
+        refresh = (Choice("🔄 Refresh", f"bus:{asked}"),) if self._buses.is_set_up else ()
         return Reply("\n".join([*lines, *notes]).rstrip(), choices=refresh)
 
     @staticmethod
@@ -746,15 +766,14 @@ class Dialog:
         if topic in ("floor", "building") and place.note:
             return Reply(f"{place.name} is {place.note[0].lower()}{place.note[1:]}.")
         if topic == "floor":
-            return Reply(f"{place.name} is on Level {place.floor} of Building {place.building}.")
+            return Reply(f"{place.name} is on {place.levels} of Building {place.building}.")
         if topic == "building":
             return Reply(f"{place.name} is in Building {place.building}.")
         if topic == "code" and place.has_room_code:
-            return Reply(f"{place.name} is room {place.code}.")
+            rooms = f"room{'s' if place.more_codes else ''} {join(place.codes)}"
+            return Reply(f"{place.name} is {rooms}.")
         if topic == "lift" and place.lift_lobby:
             return Reply(f"The nearest lift to {place.name} is {place.lift_lobby}.")
-        if topic == "capacity" and place.capacity:
-            return Reply(f"{place.name} holds {place.capacity} people.")
         return Reply(f"I don't have that detail for {place.name}.")
 
 

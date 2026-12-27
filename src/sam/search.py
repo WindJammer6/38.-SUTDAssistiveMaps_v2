@@ -119,7 +119,7 @@ class CampusSearch:
         self._alt_names: dict[tuple[str, ...], list[Place]] = defaultdict(list)
         self._words: dict[str, set[str]] = {}
         for place in places:
-            for code in (place.code, *place.extra_codes):
+            for code in (*place.codes, *place.extra_codes):
                 self._by_code.setdefault(code.lower(), place)
             words: set[str] = set()
             for index, names in (
@@ -239,7 +239,7 @@ class CampusSearch:
             p
             for p in self.places
             if wanted.get("building", p.building) == p.building
-            and wanted.get("level", str(p.floor)) == str(p.floor)
+            and ("level" not in wanted or int(wanted["level"]) in p.floors)
             and set(rest) <= self._words[p.code]
         ]
         return self._one_or_many(matches) if matches else None

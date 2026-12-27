@@ -176,7 +176,7 @@ What happens to a message:
 2. The simple search tries to answer it from the records or a live feed.
 3. If the simple search isn't sure, or the message isn't in English, the question goes to the agent, as long as today's limit isn't used up. Only the agent understands other languages. The buttons, `/` commands and photo captions are always in English.
 4. If the agent fails, or its answer doesn't pass the check, SAM sends the simple reply instead.
-5. SAM replies. For a place, it sends up to four photos with the address as a link to Google Maps, or a map pin if it has no photo.
+5. SAM replies. For a place, it sends up to five photos with the address as a link to Google Maps, or a map pin if it has no photo.
 
 <br>
 
@@ -253,11 +253,11 @@ The second loop is how SAM was improved: score it, read every wrong answer, fix 
 
 | Questions | Correct | Unsure | Wrong |
 |---|---|---|---|
-| 100 main questions, simple search only | 66 | 34 | 0 |
-| 100 main questions, with Gemini | 98 | 0 | 2 |
+| 100 main questions, simple search only | 72 | 28 | 0 |
+| 100 main questions, with Gemini | 100 | 0 | 0 |
 | 9 questions about trains, with Gemini | 9 | 0 | 0 |
 
-The first two are from 28 December 2026, and the trains one from 25 December. Scores vary a little between runs. The 98 is also optimistic, because the fixes were made after reading earlier mistakes on the same questions. On 25 questions kept aside for a fairer test, SAM got 20 right on 23 December 2026, and two of the five misses were a rate limit and a network failure.
+The first two are from 28 December 2026, and the trains one from 25 December. Six of the 100 questions changed that day, because SAM no longer keeps how many people a room holds. Scores vary a little between runs: the last run before this one got 98. They are also optimistic, because the fixes were made after reading earlier mistakes on the same questions. On 25 questions kept aside for a fairer test, five of them changed for the same reason, SAM got 23 right on 28 December 2026.
 
 ### Tracing: what happened inside one answer
 LangSmith records each step the agent took: every call to Gemini, the tools it picked, how long each step took and the tokens used. When an answer is wrong, this shows whether Gemini picked the wrong tool or misread the result. The main bot's records leave out what people wrote and what SAM replied.
@@ -279,12 +279,14 @@ Bus times, train disruptions and the weather are fetched live when someone asks.
 |---|---|---|
 | 225 rooms and places | [modSUTD](https://modsutd.tech/data/venues.json) (Apache 2.0), copied on 22 December 2026. Room positions © OpenStreetMap contributors (ODbL) | `data/modsutd/venues.json` |
 | Floors in each building | Checked by the author, a student of SUTD | `data/buildings.json` |
-| 46 more places, such as Cheers, the tennis courts, the drop-off points and the antique buildings | Door signs, photographed on 27 December 2026. Building 3's rooms on Levels 4 to 7 come from the directory board at Lift Lobby J, without room numbers. Some positions © OpenStreetMap contributors (ODbL), and the rest are approximate | `data/more_places.json` |
-| Other names for seven rooms, as on their doors | Door signs, photographed on 27 December 2026 | `data/sign_names.json` |
+| 52 more places, such as Cheers, the One Stop Centre, the tennis courts, the playground, the drop-off points and the antique buildings | Door signs, photographed on 27 and 28 December 2026. Building 3's rooms on Levels 4 to 7 come from the directory board at Lift Lobby J, without room numbers. Some positions © OpenStreetMap contributors (ODbL), and the rest are approximate | `data/more_places.json` |
+| Other names for 11 rooms, as on their doors | Door signs, photographed on 27 and 28 December 2026 | `data/sign_names.json` |
+| Rooms to combine, correct or leave out. A place with several doors, such as the Auditorium (2.101 and 2.302), is one record | Door signs, and the author | `data/room_fixes.json` |
 | Hostel blocks 51, 53, 55, 57 and 59 | © OpenStreetMap contributors (ODbL). They replace modSUTD's single "Hostel" | `data/hostel_blocks.json` |
 | Music rooms, squash courts, outdoor basketball court and street soccer (futsal) court | © OpenStreetMap contributors (ODbL), copied on 25 December 2026. SUTD's [sports centre page](https://www.sutd.edu.sg/Campus-Life/Sports-and-Recreation-Centre) confirms that it has them. The music rooms' numbers are from their doors. OpenStreetMap doesn't name the soccer court's sport, so that was checked against photos | `data/sports_and_music.json` |
-| Food and printing | [SUTD's website](https://www.sutd.edu.sg/campus-life/fnb-and-services), with a source link and checked date for each. Food positions © OpenStreetMap contributors (ODbL) | `data/services.json` |
-| Photos | 179 photos taken by the author on 27 December 2026, made smaller, without location data, and with people blurred or cropped out. Seven more are from [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Singapore_University_of_Technology_and_Design), by Smuconlaw, Wzhkevin and zhenkang ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). A place without its own photo gets one of its building, and the caption says so | `data/photos/`, listed in `data/photos.json` |
+| Food and printing | [SUTD's website](https://www.sutd.edu.sg/campus-life/fnb-and-services), with a source link and checked date for each. The Pi Lab and the hostel printers are from the author. Food positions © OpenStreetMap contributors (ODbL) | `data/services.json` |
+| Photos | 256 photos from the author, made smaller, without location data, and with people blurred or cropped out. Four more are from [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Singapore_University_of_Technology_and_Design), by Smuconlaw and zhenkang ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), and five were found online, so their owners aren't known. [Photo credits](data/README.md#photo-credits) lists them. A place without its own photo gets one of its building, and the caption says so | `data/photos/`, listed in `data/photos.json` |
+| Campus map | Drawn by `scripts/draw_map.py`, after the directory board on campus. It is a sketch, not to scale | `data/photos/campus_map.png` |
 | Bus stops and headings | [SUTD's website](https://www.sutd.edu.sg/contact-us/directions-to-sutd/), [BusRouter SG](https://busrouter.sg) and LTA DataMall | `data/bus_stops.json` |
 | Bus times | [LTA DataMall](https://datamall.lta.gov.sg), live, reused for up to 20 seconds | Not saved |
 | Train times at Upper Changi MRT | [LTA DataMall](https://datamall.lta.gov.sg)'s train timetable, copied on 25 December 2026. It covers the extension to Sungei Bedok, and ends on 31 December 2027 | `data/train_times.json` |
@@ -293,9 +295,9 @@ Bus times, train disruptions and the weather are fetched live when someone asks.
 | Weather forecast, for the next two hours | NEA, through [data.gov.sg](https://data.gov.sg), live, reused for up to 5 minutes. It uses Tampines, the forecast area closest to SUTD | Not saved |
 | Professors | Links to [SUTD's faculty directory](https://www.sutd.edu.sg/about/people/faculty/) | Not saved |
 
-SUTD's website terms ask for written permission before its content is republished, so SAM links to SUTD's pages for professors instead of copying them, and doesn't use SUTD's photos. `data/professors.sample.json` holds invented people, used only in tests.
+SUTD's website terms ask for written permission before its content is republished, so SAM links to SUTD's pages for professors instead of copying them. `data/professors.sample.json` holds invented people, used only in tests.
 
-**What SAM keeps about you:** on Azure, a chat's last three exchanges and its last place are used for 10 minutes, and deleted the next time SAM is awake. Shared locations are never saved or sent to the LLM. Questions that go to the agent are sent to Google, which may use them to improve its products while SAM is on Gemini's free tier. LangSmith gets a record of the steps the agent took: the main bot sends times, tools and token counts but not what anyone wrote, while the test bot sends the text too.
+**What SAM keeps about you:** on Azure, a chat's last three exchanges and its last place are used for 10 minutes, and deleted the next time SAM is awake. Shared locations are never saved or sent to the LLM. Questions that go to the agent are sent to Google with the person's Telegram username, so that SAM can use it in a reply. Google may use them to improve its products while SAM is on Gemini's free tier. LangSmith gets a record of the steps the agent took: the main bot sends times, tools and token counts but not what anyone wrote, while the test bot sends the text too.
 
 <br>
 
@@ -337,7 +339,8 @@ On Azure, SAM sleeps about five minutes after the last message, takes about six 
 │   ├── photos.json                 What each photo shows, and who took it
 │   ├── professors.sample.json      Invented professors, for tests
 │   ├── public_holidays.json        Days when trains follow the Sunday timetable
-│   ├── README.md                   Every place SAM knows, and the floors in each building
+│   ├── README.md                   Every place SAM knows, room numbers not seen yet, and photo credits
+│   ├── room_fixes.json             Rooms to combine, correct or leave out
 │   ├── services.json               Food and printing
 │   ├── sign_names.json             Other names for rooms, as on their doors
 │   ├── sports_and_music.json       Sports courts and music rooms
@@ -355,6 +358,7 @@ On Azure, SAM sleeps about five minutes after the last message, takes about six 
 │   ├── test.bicepparam             Settings for the test bot
 │   └── usage.bicep                 Lets GitHub read SAM's log, for the usage table
 ├── scripts/
+│   ├── draw_map.py                 Draws the campus map
 │   ├── fetch_professors.py         Collects professors from SUTD's public directory
 │   ├── fetch_train_times.py        Copies the train timetable from LTA
 │   ├── list_places.py              Writes data/README.md

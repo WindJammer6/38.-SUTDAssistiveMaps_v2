@@ -2,7 +2,8 @@
 
 import json
 import re
-from dataclasses import dataclass
+from collections.abc import Iterable
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parents[2] / "data"
@@ -12,8 +13,15 @@ HOSTEL_FILE = DATA / "hostel_blocks.json"
 SPORTS_FILE = DATA / "sports_and_music.json"
 MORE_FILE = DATA / "more_places.json"
 SIGNS_FILE = DATA / "sign_names.json"  # other names, as written on the doors
+FIXES_FILE = DATA / "room_fixes.json"  # records to remove, correct or combine into one
 
 ROOM_CODE = re.compile(r"(?<![\d.])\d{1,2}\.\d{3}[a-z]?(?:[.-]\d{1,2})?(?![\da-z])", re.I)
+
+
+def join(items: Iterable) -> str:
+    """ "1, 2 and 3"."""
+    *most, last = map(str, items)
+    return f"{', '.join(most)} and {last}" if most else last
 
 
 @dataclass(frozen=True)
@@ -27,10 +35,19 @@ class Place:
     lng: float
     approximate: bool  # the coordinates are only building-level
     lift_lobby: str | None
-    capacity: int | None
     alt_names: tuple[str, ...]
     extra_codes: tuple[str, ...]  # codes that appear only in the map label
     note: str | None = None  # where it is, if a building and level would mislead
+    more_codes: tuple[str, ...] = ()  # its other rooms, such as the upper door of an auditorium
+    more_floors: tuple[int, ...] = ()  # and the other levels it is on
+
+    @property
+    def codes(self) -> tuple[str, ...]:
+        return (self.code, *self.more_codes)
+
+    @property
+    def floors(self) -> tuple[int, ...]:
+        return (self.floor, *self.more_floors)
 
     @property
     def has_room_code(self) -> bool:
@@ -38,20 +55,48 @@ class Place:
 
     @property
     def where(self) -> str:
-        return self.note or f"Building {self.building}, Level {self.floor}"
+        return self.note or f"Building {self.building}, {self.levels}"
+
+    @property
+    def levels(self) -> str:
+        if not self.more_floors:
+            return f"Level {self.floor}"
+        if len(self.floors) > 2 and max(self.floors) - self.floor == len(self.floors) - 1:
+            return f"Levels {self.floor} to {max(self.floors)}"
+        return f"Levels {join(self.floors)}"
 
     @property
     def label(self) -> str:
-        return f"{self.name} ({self.code})" if self.has_room_code else self.name
+        return f"{self.name} ({', '.join(self.codes)})" if self.has_room_code else self.name
+
+    def floors_from(self, floors: tuple[int, ...]) -> int:
+        """Floors up (or down, if negative) from the closest of these."""
+        return min((mine - floor for mine in self.floors for floor in floors), key=abs)
+
+
+def combine(first: Place, others: list[Place], codes: list[str]) -> Place:
+    """One record for a place with several doors, perhaps on several levels."""
+    places = [first, *others]
+    lifts = dict.fromkeys(p.lift_lobby for p in places if p.lift_lobby)
+    return replace(
+        first,
+        lift_lobby=join(lifts) if lifts else None,
+        alt_names=tuple(dict.fromkeys(name for p in places for name in p.alt_names)),
+        extra_codes=tuple(dict.fromkeys(code for p in places for code in p.extra_codes)),
+        more_codes=tuple(codes[1:]),
+        more_floors=tuple(sorted({p.floor for p in others} - {first.floor})),
+    )
 
 
 def load_places(path: Path = DATA_FILE, hostel_path: Path = HOSTEL_FILE) -> list[Place]:
     rows = json.loads(path.read_text(encoding="utf-8"))
-    # modSUTD has one record for all the hostel blocks, and one for the antique buildings, in the
-    # wrong place. We have a record of each instead.
-    rows = [row for row in rows if row["code"] not in ("Hostel", "Antique House")]
+    fixes = json.loads(FIXES_FILE.read_text(encoding="utf-8"))
+    # "Hostel" and "Antique House" are in the list to remove because we have one record per
+    # building instead.
+    rows = [row for row in rows if row["code"] not in fixes["remove"]]
     for extra in (hostel_path, SPORTS_FILE, MORE_FILE):
         rows += json.loads(extra.read_text(encoding="utf-8"))
+    rows = [{**row, "code": fixes["recode"].get(row["code"], row["code"])} for row in rows]
     known_codes = {row["code"].lower() for row in rows}
     signs = json.loads(SIGNS_FILE.read_text(encoding="utf-8"))
     places = []
@@ -60,7 +105,7 @@ def load_places(path: Path = DATA_FILE, hostel_path: Path = HOSTEL_FILE) -> list
         places.append(
             Place(
                 code=row["code"],
-                name=row["name"],
+                name=fixes["rename"].get(row["code"], row["name"]),
                 building=str(row["building"]),
                 floor=int(row["floor"]),
                 type=row["type"],
@@ -68,12 +113,15 @@ def load_places(path: Path = DATA_FILE, hostel_path: Path = HOSTEL_FILE) -> list
                 lng=float(row["lng"]),
                 approximate=bool(row.get("coordApprox", False)),
                 lift_lobby=row.get("liftLobby"),
-                capacity=row.get("capacity"),
                 alt_names=(*row.get("altNames", ()), *signs.get(row["code"], ())),
                 extra_codes=tuple(c for c in map_codes if c.lower() not in known_codes),
                 note=row.get("note"),
             )
         )
-    if len({p.code.lower() for p in places}) != len(places):
+    known = {p.code: p for p in places}
+    if len({code.lower() for code in known}) != len(places):
         raise ValueError(f"Duplicate place codes in {path}")
-    return places
+    for codes in fixes["combine"]:
+        first, others = known[codes[0]], [known.pop(c) for c in codes[1:] if c in known]
+        known[first.code] = combine(first, others, codes)
+    return list(known.values())

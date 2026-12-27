@@ -169,13 +169,20 @@ def test_floors_are_counted_and_shown(dialog):
 
 
 def test_an_unclear_start_is_asked_about(dialog):
-    reply = dialog.answer(1, "nearest think tank to the auditorium")
-    assert [c.label for c in reply.choices] == ["Auditorium (2.101)", "Auditorium (2.302)"]
+    reply = dialog.answer(1, "nearest think tank to the office of housing")
+    assert [c.data.split(":")[1] for c in reply.choices] == ["61.208", "59.191"]
     picked = dialog.pick(1, reply.choices[1].data)
-    assert picked.text.startswith("Closest to Auditorium (2.302)")
+    assert picked.text.startswith("Closest to Office of Housing (59.191)")
     assert "Think Tank" in picked.choices[0].label
+
+
+def test_a_place_on_two_levels_counts_floors_from_the_closer_one(dialog):
+    text = dialog.answer(1, "nearest think tank to the auditorium").text
+    assert text.startswith("Closest to Auditorium (2.101, 2.302), Building 2, Levels 1 and 3")
+    assert "Think Tank 20 (2.305): Building 2, Level 3, about" in text
+    assert "Think Tank 16 (2.201): Building 2, Level 2 (1 floor" in text or "2.201" not in text
     reply = dialog.answer(1, "what's the nearest food to the auditorium in building 2")
-    assert dialog.pick(1, reply.choices[0].data).choices[0].label == "SUTD Canteen"
+    assert reply.choices[0].label == "SUTD Canteen"
 
 
 def test_how_far_and_the_station(dialog):

@@ -121,7 +121,7 @@ or a live bus feed. An LLM may interpret a question, never supply a fact.
 - To add your own: put it in `data/photos/` and add a line to `data/photos.json` with the room code
   under "places". Remove its location data first, and avoid faces.
 - **28 Dec 2026:** 179 photos taken around campus were matched to places by their door signs, and
-  replaced or joined the older ones. A place can now have up to four, sent together. People, faces
+  replaced or joined the older ones. A place can now have up to five, sent together. People, faces
   and a number plate were blurred or cropped out, and the phone's hidden details were removed.
 - The photos also showed 19 places that weren't in the records, now in `data/more_places.json`.
 - modSUTD put the "Antique House" inside Building 2. SAM now has its three real spots, by the hostel:
@@ -129,8 +129,15 @@ or a live bus feed. An LLM may interpret a question, never supply a fact.
   Commons photos of them were taken, and from SUTD's campus map, so they are approximate.
 - **Still to do:** photos of Building 3, and room numbers and positions for its Levels 4 to 7. Its
   directory board names 24 places there, so SAM has them as placeholders with the building's photo.
-- **Still to do:** photos of most rooms on Levels 2 to 6 of Building 2. `data/README.md` marks every
-  place without its own photo as "Building only".
+- **28 Dec 2026, later:** 85 more photos cover nearly all of Building 2. `data/README.md` lists every
+  place that still has no photo of its own, and the room numbers that nobody has seen yet.
+- Rooms that are one place are now one record, listed in `data/room_fixes.json`: for example, the
+  Auditorium is 2.101 and 2.302. iTrust Lab 12 is 2.612A, and MARVL is only 2.301.09. The mini think tanks and all capacities were taken out.
+- Captions no longer credit photos. The credits are in `data/README.md`, linked from `/about`,
+  because the Wikimedia Commons licence asks for them.
+- `/about` now sends one map, drawn by `scripts/draw_map.py` after the campus directory board.
+- **To check:** the owners of five photos found online (the gym, the basketball court, the street
+  soccer court, the One Stop Centre and the second one of the Aerial Arena).
 - **Still to do:** SUTD's [virtual tour](https://virtualtour.sutd.edu.sg/) shows about 30 of these
   places, such as the pool and cohort classrooms. It was down on 25 Dec 2026. If it can open at one
   scene, SAM could link to it.
@@ -147,7 +154,8 @@ or a live bus feed. An LLM may interpret a question, never supply a fact.
 
 - Records live in `data/services.json`, each with a source link and a checked date.
 - Food outlets come from SUTD's website. Nobody has checked them in person yet.
-- The library printing record is marked unconfirmed: its page blocked our request, so
+- Printing replies no longer say "not confirmed yet", but nobody has checked these records with the
+  library or the Pi Lab. The library's page blocked our request, so
   the details come from a search result. Check it with the library.
 
 ### LLM agent (stage 4)
@@ -174,6 +182,10 @@ or a live bus feed. An LLM may interpret a question, never supply a fact.
   user to IT Care, which is sensible but isn't in the records.
 - **Check on 28 Dec 2026, after adding 42 places and the new photos:** 98 correct, 0 unsure, 2 wrong. Both
   were wrong before: the lost wallet gets the Fire Command Centre, and the Wi-Fi password IT Care.
+- **Check on 28 Dec 2026, after combining rooms and removing capacities:** 100 correct. Six of the 100
+  questions were about capacity, so three now ask for something else and three check that SAM doesn't
+  invent a number. On the 25 kept-aside questions (five changed the same way): 23 correct, 1 unsure,
+  1 wrong. The wrong one sent 3D printing to the paper printers. That was fixed the same day.
 - **Results, 23 Dec 2026**, `gemini-3.5-flash-lite` on the free tier:
 
   | | Correct | Unsure | Wrong |

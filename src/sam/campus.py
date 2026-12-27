@@ -33,6 +33,5 @@ def about_text() -> str:
         "2.410 is Building 2, Level 4, room 10.\n"
         "• 61.103 is Block 61, Level 1, room 3.\n"
         "• 1.410A is next to 1.410.\n"
-        "• 5.101-16 is a smaller room in the area 5.101.\n\n"
-        "Send me any code and I'll show you where it is."
+        "• 5.101-16 is a smaller room in the area 5.101."
     )
