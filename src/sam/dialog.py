@@ -73,7 +73,7 @@ HOW_FAR = re.compile(r"\b(?:how far|distance)\b")
 STRAIGHT_LINES = "\nDistances are straight lines, so the walk is longer."
 ANY_TYPE = "Anything"
 EXTRA_TYPES = (FOOD, BUS_STOP)  # not campus rooms, so they have their own records
-BUS = re.compile(r"\b(?:bus|buses|leaving campus|leave campus)\b")
+BUS = re.compile(r"\b(?:bus(?! terminal)|buses|leaving campus|leave campus)\b")
 RAIN = re.compile(r"\b(?:rain|raining|rainy|weather|umbrella|forecast)\b")
 TRAIN = re.compile(r"\b(?:mrt|trains?|downtown line|dtl)\b")
 # Only messages made entirely of these words are about the trains themselves. "Lunch near the MRT"

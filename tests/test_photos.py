@@ -2,7 +2,7 @@
 
 import asyncio
 import re
-from pathlib import Path
+from dataclasses import replace
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
@@ -11,8 +11,9 @@ from fakes import make_dialog
 from telegram.error import BadRequest
 
 from sam import telegram_bot
-from sam.dialog import Pin
-from sam.photos import DATA, Photos
+from sam.dialog import Choice, Pin
+from sam.photos import DATA, MAX_PHOTOS, Photos
+from sam.services import load_bus_stops, load_services
 from sam.telegram_bot import send, with_map_link
 
 PHOTOS = Photos()
@@ -24,8 +25,9 @@ def nothing_sent_yet():
     telegram_bot._sent_photos.clear()
 
 
-def deliver(reply, send_photo=None):
+def deliver(reply, send_photo=None, send_album=None):
     bot = SimpleNamespace(
+        send_media_group=send_album or AsyncMock(side_effect=lambda _, album: [SENT] * len(album)),
         send_message=AsyncMock(),
         send_venue=AsyncMock(),
         send_photo=send_photo or AsyncMock(return_value=SENT),
@@ -35,72 +37,108 @@ def deliver(reply, send_photo=None):
     return bot
 
 
+OTHER_PLACES = {
+    "Upper Changi MRT",
+    *(s.name for s in load_services()),
+    *(s.name for s in load_bus_stops()),
+}
+
+
 def test_records_match_the_files_and_the_directory():
     files = {p.name for p in (DATA / "photos").iterdir()}
     assert files == {p.file for p in PHOTOS.all}
     search = make_dialog().search
     buildings = {p.building for p in search.places}
     for photo in PHOTOS.all:
-        assert photo.places or photo.buildings
+        assert photo.places or photo.buildings or photo.albums
         assert set(photo.buildings) <= buildings
-        assert all(search.get(name) or name == "Upper Changi MRT" for name in photo.places)
+        assert all(search.get(name) or name in OTHER_PLACES for name in photo.places)
         assert photo.path.stat().st_size < 500_000
         if photo.license.startswith("CC"):  # these licences ask for a name and a link
             assert photo.by and photo.source.startswith("https://")
 
 
-def test_most_places_have_a_photo():
-    places = make_dialog().search.places
-    without = [p for p in places if not PHOTOS.find(p.where, p.code, p.name)]
-    assert {p.building for p in without} == {"5"}
-    assert len(without) < 20
+def test_photos_carry_no_location_or_camera_details():
+    for photo in PHOTOS.all:
+        assert b"Exif" not in photo.path.read_bytes()[:200], photo.file
+
+
+def test_every_place_has_a_photo():
+    for place in make_dialog().search.places:
+        photos, _ = PHOTOS.find(place.where, place.code, place.name)
+        assert 1 <= len(photos) <= MAX_PHOTOS, place
 
 
 def test_a_photo_replaces_the_pin_and_the_address_opens_the_map():
-    bot = deliver(make_dialog().answer(7, "library"))
+    bot = deliver(make_dialog().answer(7, "luckin"))
     bot.send_message.assert_not_called()
     bot.send_venue.assert_not_called()
     _, picture = bot.send_photo.call_args.args
-    assert picture == DATA / "photos" / "library.jpg"
+    assert picture == (DATA / "photos" / "luckin.jpg").read_bytes()
     caption = bot.send_photo.call_args.kwargs["caption"]
     link = r'<a href="https://www\.google\.com/maps/search/\?api=1&amp;query=1\.\d+,103\.\d+">'
-    assert re.search(link + "Building 1, Level 1</a>", caption)
-    assert "Photo: the SUTD Library, 2015. By <a" in caption and "CC BY-SA 4.0." in caption
+    assert re.search(link + "Building 2, Level 1", caption)
+    assert "Photo: the shop, 2026." in caption
+
+
+def test_several_photos_are_sent_together():
+    bot = deliver(make_dialog().answer(7, "library"))
+    bot.send_photo.assert_not_called()
+    bot.send_message.assert_not_called()
+    first, second = bot.send_media_group.call_args.args[1]
+    assert "Building 1, Level 1</a>" in first.caption and second.caption is None
+    assert "Photos:\n1. the entrance, 2026.\n2. the SUTD Library, 2015. By <a" in first.caption
+    assert "CC BY-SA 4.0." in first.caption
+    deliver(make_dialog().answer(7, "library"))
+    assert set(telegram_bot._sent_photos) == {"library_entrance.jpg", "library.jpg"}
+
+
+def test_a_refused_album_falls_back_to_the_pin():
+    refuse = AsyncMock(side_effect=BadRequest("no"))
+    bot = deliver(make_dialog().answer(7, "library"), send_album=refuse)
+    assert refuse.await_count == 2 and "Library" in bot.send_message.call_args.args[1]
+    bot.send_venue.assert_called_once()
+
+
+def test_buttons_keep_to_one_photo():
+    reply = make_dialog().answer(7, "library")
+    bot = deliver(replace(reply, choices=(Choice("More", "more"),)))
+    bot.send_media_group.assert_not_called()
+    assert bot.send_photo.call_args.kwargs["reply_markup"].inline_keyboard
 
 
 def test_a_building_photo_says_it_is_not_the_exact_spot():
-    dialog = make_dialog()
-    for reply in (dialog.answer(7, "TT20"), dialog.pick(7, "food:Hafu")):
-        caption = deliver(reply).send_photo.call_args.kwargs["caption"]
-        assert "Buildings 1, 2 and 3 meet, 2015 (not the exact spot)" in caption
+    for query, building in (("TT20", "2"), ("Board Room", "3"), ("Digital Gastronomy Lab", "3")):
+        caption = deliver(make_dialog().answer(7, query)).send_photo.call_args.kwargs["caption"]
+        assert f"Photo: Building {building} from outside, 2026 (not the exact spot)." in caption
 
 
 def test_the_second_time_only_the_id_is_sent():
-    reply = make_dialog().answer(7, "library")
-    assert isinstance(deliver(reply).send_photo.call_args.args[1], Path)
+    reply = make_dialog().answer(7, "luckin")
+    assert isinstance(deliver(reply).send_photo.call_args.args[1], bytes)
     assert deliver(reply).send_photo.call_args.args[1] == "large"
 
 
 def test_without_a_photo_there_is_a_pin():
-    bot = deliver(make_dialog().answer(7, "5.303"))
+    bot = deliver(make_dialog().pick(7, "stop:96449"))
     bot.send_photo.assert_not_called()
-    assert "Building 5, Level 3</a>" in bot.send_message.call_args.args[1]
+    assert "Somapah Rd, bus stop 96449</a>" in bot.send_message.call_args.args[1]
     bot.send_venue.assert_called_once()
 
 
 def test_a_refused_photo_falls_back_to_the_pin():
-    bot = deliver(make_dialog().answer(7, "library"), AsyncMock(side_effect=BadRequest("no")))
-    assert "Library" in bot.send_message.call_args.args[1]
+    bot = deliver(make_dialog().answer(7, "luckin"), AsyncMock(side_effect=BadRequest("no")))
+    assert "Luckin" in bot.send_message.call_args.args[1]
     bot.send_venue.assert_called_once()
 
 
 def test_an_old_photo_id_is_replaced():
-    telegram_bot._sent_photos["library.jpg"] = "expired"
+    telegram_bot._sent_photos["luckin.jpg"] = "expired"
     bot = deliver(
-        make_dialog().answer(7, "library"), AsyncMock(side_effect=[BadRequest("id"), SENT])
+        make_dialog().answer(7, "luckin"), AsyncMock(side_effect=[BadRequest("id"), SENT])
     )
     bot.send_message.assert_not_called()
-    assert telegram_bot._sent_photos["library.jpg"] == "large"
+    assert telegram_bot._sent_photos["luckin.jpg"] == "large"
 
 
 def test_text_from_the_llm_cannot_break_the_html():

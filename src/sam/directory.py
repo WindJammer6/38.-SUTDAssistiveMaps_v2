@@ -8,7 +8,10 @@ from pathlib import Path
 DATA = Path(__file__).resolve().parents[2] / "data"
 DATA_FILE = DATA / "modsutd" / "venues.json"
 HOSTEL_FILE = DATA / "hostel_blocks.json"
-SPORTS_FILE = DATA / "sports_and_music.json"  # not in modSUTD, so taken from OpenStreetMap
+# Not in modSUTD, so taken from OpenStreetMap, door signs and SUTD's directory boards.
+SPORTS_FILE = DATA / "sports_and_music.json"
+MORE_FILE = DATA / "more_places.json"
+SIGNS_FILE = DATA / "sign_names.json"  # other names, as written on the doors
 
 ROOM_CODE = re.compile(r"(?<![\d.])\d{1,2}\.\d{3}[a-z]?(?:[.-]\d{1,2})?(?![\da-z])", re.I)
 
@@ -44,11 +47,13 @@ class Place:
 
 def load_places(path: Path = DATA_FILE, hostel_path: Path = HOSTEL_FILE) -> list[Place]:
     rows = json.loads(path.read_text(encoding="utf-8"))
-    # modSUTD has a single "Hostel" for every block, so use our record of each block instead.
-    rows = [row for row in rows if row["code"] != "Hostel"]
-    for extra in (hostel_path, SPORTS_FILE):
+    # modSUTD has one record for all the hostel blocks, and one for the antique buildings, in the
+    # wrong place. We have a record of each instead.
+    rows = [row for row in rows if row["code"] not in ("Hostel", "Antique House")]
+    for extra in (hostel_path, SPORTS_FILE, MORE_FILE):
         rows += json.loads(extra.read_text(encoding="utf-8"))
     known_codes = {row["code"].lower() for row in rows}
+    signs = json.loads(SIGNS_FILE.read_text(encoding="utf-8"))
     places = []
     for row in rows:
         map_codes = ROOM_CODE.findall(row.get("mapName", ""))
@@ -64,7 +69,7 @@ def load_places(path: Path = DATA_FILE, hostel_path: Path = HOSTEL_FILE) -> list
                 approximate=bool(row.get("coordApprox", False)),
                 lift_lobby=row.get("liftLobby"),
                 capacity=row.get("capacity"),
-                alt_names=tuple(row.get("altNames", ())),
+                alt_names=(*row.get("altNames", ()), *signs.get(row["code"], ())),
                 extra_codes=tuple(c for c in map_codes if c.lower() not in known_codes),
                 note=row.get("note"),
             )

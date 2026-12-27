@@ -36,7 +36,7 @@ STOPWORDS = set(
     """a an the of and or to at in on for is are am was be i im me my we you u it its this that
     where wheres what whats which how do does can could would should will go get getting find
     finding locate location look looking show tell give take bring want need know please pls thanks
-    thank hi hello hey there here sam sutd place directions direction way""".split()
+    thank hi hello hey there here sam sutd place directions direction way up off""".split()
 )
 ABBREVIATIONS = {
     "tt": "think tank",

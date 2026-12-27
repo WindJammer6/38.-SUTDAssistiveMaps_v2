@@ -108,8 +108,7 @@ or a live bus feed. An LLM may interpret a question, never supply a fact.
   the pool. SUTD's sports centre page confirms it has all of these.
 - OpenStreetMap doesn't say which sport the southern outdoor court is for. SUTD's photos and a
   satellite photo show it is the street soccer court.
-- **Still to do:** find the music rooms' numbers on the doors, and add them to
-  `data/sports_and_music.json`.
+- The music rooms' doors say 61.209 and 61.210 (seen on 27 Dec 2026).
 
 ### Photos (added 25 Dec 2026)
 
@@ -121,6 +120,17 @@ or a live bus feed. An LLM may interpret a question, never supply a fact.
   needed, or take your own.
 - To add your own: put it in `data/photos/` and add a line to `data/photos.json` with the room code
   under "places". Remove its location data first, and avoid faces.
+- **28 Dec 2026:** 179 photos taken around campus were matched to places by their door signs, and
+  replaced or joined the older ones. A place can now have up to four, sent together. People, faces
+  and a number plate were blurred or cropped out, and the phone's hidden details were removed.
+- The photos also showed 19 places that weren't in the records, now in `data/more_places.json`.
+- modSUTD put the "Antique House" inside Building 2. SAM now has its three real spots, by the hostel:
+  the pavilion, the opera stage and the houses at the pond. Their positions come from where Wikimedia
+  Commons photos of them were taken, and from SUTD's campus map, so they are approximate.
+- **Still to do:** photos of Building 3, and room numbers and positions for its Levels 4 to 7. Its
+  directory board names 24 places there, so SAM has them as placeholders with the building's photo.
+- **Still to do:** photos of most rooms on Levels 2 to 6 of Building 2. `data/README.md` marks every
+  place without its own photo as "Building only".
 - **Still to do:** SUTD's [virtual tour](https://virtualtour.sutd.edu.sg/) shows about 30 of these
   places, such as the pool and cohort classrooms. It was down on 25 Dec 2026. If it can open at one
   scene, SAM could link to it.
@@ -162,6 +172,8 @@ or a live bus feed. An LLM may interpret a question, never supply a fact.
   all 9 train questions correct. Asked for a lab near the Physics Lab on level 4, it gave one on
   level 7, because "near" compared map positions only (fixed the same day, below). Asked for the Wi-Fi password, it sent the
   user to IT Care, which is sensible but isn't in the records.
+- **Check on 28 Dec 2026, after adding 42 places and the new photos:** 98 correct, 0 unsure, 2 wrong. Both
+  were wrong before: the lost wallet gets the Fire Command Centre, and the Wi-Fi password IT Care.
 - **Results, 23 Dec 2026**, `gemini-3.5-flash-lite` on the free tier:
 
   | | Correct | Unsure | Wrong |

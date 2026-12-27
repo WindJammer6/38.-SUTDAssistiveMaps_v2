@@ -2,13 +2,14 @@
 
 import asyncio
 from datetime import datetime
+from html import unescape
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
 from fakes import alerts_feed, bus, bus_feed, forecast_feed, make_dialog
 from telegram import Chat, Message, MessageEntity, Update, User
-from telegram.error import NetworkError
+from telegram.error import BadRequest, NetworkError
 
 from sam.assistant import Assistant
 from sam.dialog import HELP
@@ -20,7 +21,7 @@ class NoAgent:
         raise AssertionError(f"The LLM was asked: {question}")
 
 
-def run(text):
+def run(text, send_album=None):
     """Send a command through the real handlers and return what SAM sends back."""
     feed = bus_feed({"96449": {"20": [bus(120)]}, "96049": {"24": [bus(300)], "5": [bus(60)]}})
     rain = forecast_feed("Light Rain")
@@ -38,8 +39,11 @@ def run(text):
             break
     args = match[0] if isinstance(match, tuple) else []
     context = SimpleNamespace(args=args, bot=SimpleNamespace(send_message=AsyncMock()))
+    context.bot.send_media_group = send_album or AsyncMock(side_effect=BadRequest("no"))
     asyncio.run(handler.callback(update, context))
     sent = context.bot.send_message.call_args
+    if not sent:
+        return None, None
     return sent.args[1], sent.kwargs["reply_markup"]
 
 
@@ -54,6 +58,21 @@ def test_start_introduces_sam_and_leaves_the_details_to_help():
 def test_start_lists_each_feature_separately():
     text, _ = run("/start")
     assert all(f"/{name}: " in text for name in COMMANDS if name not in ("start", "help"))
+
+
+def test_about_shows_the_campus_map_and_explains_room_codes():
+    photo = SimpleNamespace(photo=[SimpleNamespace(file_id="x")])
+    album = AsyncMock(side_effect=lambda _, album: [photo] * len(album))
+    assert run("/about", album) == (None, None)  # everything is in the album
+    first, *others = album.call_args.args[1]
+    assert "1. SUTD's campus map" in unescape(first.caption) and len(others) == 3
+    assert "Building 5: 6 floors" in first.caption and "no Building 4" in first.caption
+    assert "2.410 is Building 2, Level 4, room 10." in first.caption
+
+
+def test_about_still_answers_without_its_photos():
+    text, _ = run("/about")
+    assert "12 floors" in text and "2.410 is Building 2" in text
 
 
 def test_weather():

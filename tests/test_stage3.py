@@ -204,7 +204,7 @@ def test_no_place_name_is_mistaken_for_a_live_question():
     for place in load_places():
         reply = dialog.answer(1, place.name)
         assert reply.place or reply.choices, place.name
-        assert "bus" not in reply.text.lower().split(), place.name
+        assert "bus" not in reply.text.replace(place.name, "").lower().split(), place.name
 
 
 def test_search_marks_services():

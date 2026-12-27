@@ -58,14 +58,14 @@ def test_nearest_hostel_block_is_a_choice(dialog):
 )
 def test_music_rooms_asks_which_one(dialog, message):
     labels = [c.label for c in dialog.answer(1, message).choices]
-    assert labels == ["Music Room 1", "Music Room 2"]
+    assert labels == ["Music Room 1 (61.209)", "Music Room 2 (61.210)"]
 
 
-def test_a_music_room_has_a_floor_and_a_pin_but_no_made_up_number(dialog):
+def test_a_music_room_has_the_number_on_its_door(dialog):
     reply = dialog.answer(1, "where is music room 2")
     assert reply.place.name == "Music Room 2"
     assert "Building 61" in reply.text and "Level 2" in reply.text
-    assert "61.2" not in reply.text
+    assert "Room 61.210" in reply.text
     assert not dialog.answer(1, "music room 3").sure
 
 
@@ -80,6 +80,7 @@ def test_a_music_room_has_a_floor_and_a_pin_but_no_made_up_number(dialog):
         ("futsal court", "Street Soccer Court"),
         ("footsall court", "Street Soccer Court"),
         ("futsal", "Street Soccer Court"),
+        ("tennis court", "Tennis Courts"),
     ],
 )
 def test_courts_are_found(dialog, message, name):
@@ -100,7 +101,7 @@ def test_a_food_court_is_not_a_sports_court(dialog):
     assert "Basketball" in dialog.answer(1, "food near the basketball court").text
 
 
-@pytest.mark.parametrize("message", ["tennis court", "badminton court"])
+@pytest.mark.parametrize("message", ["badminton court", "volleyball court"])
 def test_other_courts_are_not_confused_with_these(dialog, message):
     reply = dialog.answer(1, message)
     assert reply.place is None and not reply.sure

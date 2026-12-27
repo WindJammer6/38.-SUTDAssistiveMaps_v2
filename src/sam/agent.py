@@ -111,9 +111,10 @@ def _describe(place: Place) -> dict:
         "code": place.code,
         "name": place.name,
         "type": place.type,
-        "building": place.building,
-        "level": place.floor,
-        "note": place.note,
+        # An outdoor place is only filed under a building, so its own description replaces that.
+        "building": None if place.note else place.building,
+        "level": None if place.note else place.floor,
+        "where": place.note,
         "nearest_lift": place.lift_lobby,
         "capacity": place.capacity,
     }

@@ -93,6 +93,12 @@ def test_capacity_limit_survives_a_wrong_name(query, type):
     assert "warning" in result
 
 
+def test_outdoor_places_are_not_given_a_level():
+    found = json.loads(tools()["search_places"].invoke({"query": "antique houses at the pond"}))
+    assert found["places"][0]["where"] == "At the pond between Blocks 51 and 53"
+    assert not {"building", "level"} & set(found["places"][0])
+
+
 def test_both_auditoriums_are_found_by_type():
     result = json.loads(tools()["search_places"].invoke({"type": "Auditorium"}))
     assert {p["code"] for p in result["places"]} == {"2.101", "2.302"}

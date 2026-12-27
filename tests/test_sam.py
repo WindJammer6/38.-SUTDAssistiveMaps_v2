@@ -118,7 +118,8 @@ def test_security_guard_suggests_the_control_room():
 
 
 def test_short_words_are_not_repaired_into_suggestions():
-    assert SEARCH.search("bus stop").kind is Kind.NOT_FOUND
+    found = SEARCH.search("bus stop").places  # not "shop"
+    assert [p.name for p in found] == ["Changi Business Park Bus Terminal"]
 
 
 def test_wrong_number_explains_the_range(dialog):

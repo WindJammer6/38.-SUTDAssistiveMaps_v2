@@ -3,13 +3,15 @@
 import asyncio
 import logging
 import os
-from html import escape
+import re
+from html import escape, unescape
 
 import httpx
 from telegram import (
     BotCommand,
     InlineKeyboardButton,
     InlineKeyboardMarkup,
+    InputMediaPhoto,
     KeyboardButton,
     LinkPreviewOptions,
     ReplyKeyboardMarkup,
@@ -28,6 +30,7 @@ from telegram.ext import (
 from telegram.request import HTTPXRequest
 
 from sam.assistant import Assistant, build_assistant
+from sam.campus import about_text
 from sam.dialog import HELP, Pin, Reply
 from sam.photos import Photo, Photos
 
@@ -40,6 +43,7 @@ lecture theatres and the nearest lift. Just ask the way you'd ask a friend, like
 the library?"
 
 I can also help with:
+/about: campus map, and how to read a room code
 /buses: bus arrival times
 /busstops: one bus stop, with a map
 /trains: Upper Changi MRT train times
@@ -60,6 +64,7 @@ https://github.com/WindJammer6/38.-SUTDAssistiveMaps_v2"""
 COMMANDS = {
     "start": "Meet SAM v2",
     "help": "All commands, with example questions",
+    "about": "Campus map, and how to read a room code",
     "buses": "Bus arrival times around SUTD",
     "busstops": "Pick a bus stop for its times and map",
     "trains": "Upper Changi MRT train times",
@@ -87,26 +92,53 @@ def with_map_link(text: str, pin: Pin) -> str:
     return f"{text}\n\nMap: {link}"
 
 
-def photo_note(photo: Photo, exact: bool) -> str:
-    note = f"Photo: {escape(photo.shows)}, {photo.year}"
-    if not exact:
-        note += " (not the exact spot)"
-    if photo.by:
-        note += f'. By <a href="{escape(photo.source)}">{escape(photo.by)}</a>, {photo.license}'
-    return note + "."
+def photo_note(photos: list[Photo], exact: bool = True) -> str:
+    notes = []
+    for photo in photos:
+        note = f"{escape(photo.shows)}, {photo.year}"
+        if not exact:
+            note += " (not the exact spot)"
+        if photo.by:
+            note += f'. By <a href="{escape(photo.source)}">{escape(photo.by)}</a>, {photo.license}'
+        notes.append(f"{note}.")
+    if len(notes) == 1:
+        return f"Photo: {notes[0]}"
+    return "\n".join(["Photos:", *(f"{number}. {note}" for number, note in enumerate(notes, 1))])
 
 
-async def send_photo(bot, chat_id: int, photo: Photo, caption: str, keyboard) -> bool:
-    """False if Telegram refuses the photo, so the caller can send a map pin instead."""
-    for picture in filter(None, (_sent_photos.get(photo.file), photo.path)):
+async def send_photos(bot, chat_id: int, photos: list[Photo], caption: str, keyboard=None) -> bool:
+    """False if Telegram won't take them, so the caller can send a map pin instead."""
+    # Telegram counts only the text people see, not the links.
+    if len(unescape(re.sub(r"<[^>]+>", "", caption))) > MessageLimit.CAPTION_LENGTH:
+        return False
+    html = ParseMode.HTML
+    captions = [caption] + [None] * (len(photos) - 1)
+    saved = [_sent_photos.get(p.file) for p in photos]
+    for pictures in (saved, [None] * len(photos)):
+        pictures = [i or p.path.read_bytes() for i, p in zip(pictures, photos, strict=True)]
         try:
-            sent = await bot.send_photo(
-                chat_id, picture, caption=caption, parse_mode=ParseMode.HTML, reply_markup=keyboard
-            )
+            if len(photos) == 1:
+                sent = [
+                    await bot.send_photo(
+                        chat_id,
+                        pictures[0],
+                        filename=photos[0].file,
+                        caption=caption,
+                        parse_mode=html,
+                        reply_markup=keyboard,
+                    )
+                ]
+            else:  # an album shows its first caption below all the photos
+                album = [
+                    InputMediaPhoto(picture, caption, html, filename=photo.file)
+                    for picture, photo, caption in zip(pictures, photos, captions, strict=True)
+                ]
+                sent = await bot.send_media_group(chat_id, album)
         except BadRequest as error:
-            log.warning("Telegram refused %s: %s", photo.file, error)
+            log.warning("Telegram refused %s: %s", ", ".join(p.file for p in photos), error)
             continue
-        _sent_photos[photo.file] = sent.photo[-1].file_id
+        for photo, message in zip(photos, sent, strict=True):
+            _sent_photos[photo.file] = message.photo[-1].file_id
         return True
     return False
 
@@ -132,11 +164,12 @@ async def send(update: Update, context: ContextTypes.DEFAULT_TYPE, reply: Reply)
         place = reply.place
         pin, names = Pin(place.name, place.where, place.lat, place.lng), [place.code, place.name]
     text = with_map_link(reply.text, pin) if pin else reply.text
-    found = PHOTOS.find(pin.address, *names) if pin else None
-    # Telegram counts only the text people see, so leave room for the photo's credit.
-    if found and len(reply.text) < MessageLimit.CAPTION_LENGTH - 250:
-        caption = f"{text}\n\n{photo_note(*found)}"
-        if await send_photo(context.bot, chat_id, found[0], caption, keyboard):
+    photos, exact = PHOTOS.find(pin.address, *names) if pin else ([], False)
+    if keyboard:
+        photos = photos[:1]  # Telegram doesn't allow buttons under an album
+    if photos:
+        caption = f"{text}\n\n{photo_note(photos, exact)}"
+        if await send_photos(context.bot, chat_id, photos, caption, keyboard):
             return
     await context.bot.send_message(
         chat_id,
@@ -169,6 +202,12 @@ def build_app(token: str, sam: Assistant) -> Application:
     async def on_help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         commands = "\n".join(f"/{name}: {about}" for name, about in COMMANDS.items())
         await send(update, context, Reply(f"{HELP}\n\nCommands:\n{commands}"))
+
+    async def on_about(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+        photos = PHOTOS.album("about")
+        caption = f"{escape(about_text())}\n\n{photo_note(photos)}"
+        if not await send_photos(context.bot, update.effective_chat.id, photos, caption):
+            await send(update, context, Reply(about_text()))
 
     async def answer(update: Update, context: ContextTypes.DEFAULT_TYPE, question: str) -> None:
         # A thread, because bus and rain answers wait on the network.
@@ -222,6 +261,7 @@ def build_app(token: str, sam: Assistant) -> Application:
     app = Application.builder().token(token).request(request).post_init(set_menu).build()
     app.add_handler(CommandHandler("start", on_start))
     app.add_handler(CommandHandler("help", on_help))
+    app.add_handler(CommandHandler("about", on_about))
     app.add_handler(CommandHandler("buses", on_buses))
     app.add_handler(CommandHandler("busstops", on_busstops))
     app.add_handler(CommandHandler("trains", on_trains))

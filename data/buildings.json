@@ -1,0 +1,7 @@
+[
+  {"numbers": ["1", "2", "3"], "name": "Buildings 1, 2 and 3", "floors": 7},
+  {"numbers": ["5"], "name": "Building 5", "floors": 6},
+  {"numbers": ["51", "53", "55", "57", "59"], "name": "Housing, Blocks 51 to 59 (odd numbers)", "floors": 12},
+  {"numbers": ["61"], "name": "Sports and Recreation Centre, Block 61", "floors": 3},
+  {"numbers": ["0"], "name": "Design AI Fab Lab, in its own building", "floors": 1}
+]
