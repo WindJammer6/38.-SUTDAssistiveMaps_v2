@@ -226,7 +226,7 @@ Telegram -> Azure Container Apps (FastAPI + SAM in a Docker image) -> Gemini, LT
 - [x] First release with a separate test bot, on 24 Dec 2026; spending alerts at US$5 and US$20
 - [x] Time real wake-ups: about 6 seconds (measured twice: 6.6 and 6.1)
 - [x] Usage table in the README (`scripts/usage_report.py`), counted from SAM's own logs, because
-  Express doesn't fill in Azure's usage graphs. GitHub updates it once a week
+  Express doesn't fill in Azure's usage graphs. GitHub updates it every 2 days
   (`.github/workflows/usage.yml`), and doing so doesn't release SAM.
 - [x] LangSmith records each agent run. The main bot leaves out what people wrote. If LangSmith
   can't be reached, SAM still replies
@@ -334,7 +334,7 @@ Steps:
 5. **End of May: tidy up.** After a month without problems, delete SAM from Azure and cancel its
    GitHub token. Until then Azure stays asleep as a backup and costs almost nothing.
 
-Afterwards: Upstash deletes a free database after about 30 days without requests, so the weekly
+Afterwards: Upstash deletes a free database after about 30 days without requests, so the
 usage job must also read from it.
 
 Sources: [Vercel Hobby](https://vercel.com/docs/plans/hobby),

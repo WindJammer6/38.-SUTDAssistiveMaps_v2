@@ -136,6 +136,22 @@ def test_where_is_the_mrt_sends_a_pin():
 
 
 @pytest.mark.parametrize(
+    "message", ["upper changi mrt", "Upper Changi", "upper changi station", "MRT station"]
+)
+def test_the_stations_name_shows_the_place_and_the_next_trains(message):
+    reply = ask(message)
+    assert reply.pin.name == "Upper Changi MRT" and "To Expo: 2:" in reply.text
+
+
+def test_the_station_is_a_place():
+    dialog = make_dialog()
+    for name in ("upper changi exit e", "DT34"):
+        assert dialog.answer(1, name).place.name == "Upper Changi MRT"
+    near = dialog.answer(1, "what is near the mrt")
+    assert "Upper Changi MRT" not in [c.label for c in near.choices]
+
+
+@pytest.mark.parametrize(
     "message",
     [
         "cheap lunch near the MRT",

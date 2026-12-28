@@ -56,7 +56,7 @@ Links here are only accessible to the author of this project.
 *Updated 28 December 2026, 03:58, Singapore time. Except for people, it covers both the main and test bots.*
 <!-- usage:end -->
 
-GitHub Actions updates this table every Sunday at about 11:37 pm, Singapore time, using `scripts/usage_report.py`.
+GitHub Actions updates this table every 2 days, on odd dates (the 1st, 3rd, 5th and so on), at about 11:37 pm, Singapore time, using `scripts/usage_report.py`.
 
 **Where these numbers come from:**
 
@@ -267,7 +267,7 @@ LangSmith records each step the agent took: every call to Gemini, the tools it p
 ### LLMOps: running it after release
 - **Prompt and model:** the prompt is in `agent.py`, so Git keeps every version. The model is a setting, `LLM_MODEL`, so another one can be scored on the same questions.
 - **Release:** a change to the prompt or code goes through the same tests, test bot and rollback as everything else. See [Testing, CI/CD and Azure](#cicd).
-- **Cost:** SAM logs the tokens each call used, and the [usage table](#usage) adds them up every week.
+- **Cost:** SAM logs the tokens each call used, and the [usage table](#usage) adds them up every 2 days.
 
 **Not done yet:** the evals with Gemini are run by hand, not before every release, because one full run uses about 150 of the 500 free requests a day. Nothing scores the live bot's real answers either.
 
@@ -281,7 +281,7 @@ Bus times, train disruptions and the weather are fetched live when someone asks.
 |---|---|---|
 | 225 rooms and places | [modSUTD](https://modsutd.tech/data/venues.json) (Apache 2.0), copied on 22 December 2026. Room positions © OpenStreetMap contributors (ODbL) | `data/modsutd/venues.json` |
 | Floors in each building | Checked by the author, a student of SUTD | `data/buildings.json` |
-| 56 more places, such as Cheers, the One Stop Centre, the tennis courts, the playground, the drop-off points, the three car parks and the antique buildings | Door signs, photographed on 27 and 28 December 2026, and the author. The preschool is from [SUTD's website](https://www.sutd.edu.sg/campus-life/fnb-and-services/childcare-preschool-services/). Building 3's rooms on Levels 4 to 7 come from the directory board at Lift Lobby J, without room numbers. Some positions © OpenStreetMap contributors (ODbL), and the rest are approximate | `data/more_places.json` |
+| 57 more places, such as Upper Changi MRT, Cheers, the One Stop Centre, the tennis courts, the playground, the drop-off points, the three car parks and the antique buildings | Door signs, photographed on 27 and 28 December 2026, and the author. The preschool is from [SUTD's website](https://www.sutd.edu.sg/campus-life/fnb-and-services/childcare-preschool-services/). Building 3's rooms on Levels 4 to 7 come from the directory board at Lift Lobby J, without room numbers. Some positions © OpenStreetMap contributors (ODbL), and the rest are approximate | `data/more_places.json` |
 | Other names for 18 rooms, mostly from their doors | Door signs, photographed on 27 and 28 December 2026, and the author | `data/sign_names.json` |
 | Things that aren't rooms, such as the toilets and the climbing wall. See [below](#not-rooms) | The author. NAMIC's room is from [SUTD's website](https://www.sutd.edu.sg/namic) | `data/common_questions.json` |
 | Rooms to combine, correct or leave out. A place with several doors, such as the Auditorium (2.101 and 2.302), is one record | Door signs, and the author | `data/room_fixes.json` |
@@ -387,7 +387,7 @@ To update a record, edit the file in `data/`, run `scripts/list_places.py` and p
 
 ## Testing, CI/CD and Azure <a name="cicd"></a>
 
-CI/CD is set up in one file, `.github/workflows/ci.yml`. Every push to `main` runs three jobs, and each one starts only if the one before it passed: **test**, then **image**, then **release**. This includes edits to this page. The weekly update of the usage table is the exception, and doesn't release SAM.
+CI/CD is set up in one file, `.github/workflows/ci.yml`. Every push to `main` runs three jobs, and each one starts only if the one before it passed: **test**, then **image**, then **release**. This includes edits to this page. The regular update of the usage table is the exception, and doesn't release SAM.
 
 | Step | What it does | Status |
 |---|---|---|
@@ -409,7 +409,7 @@ On Azure, SAM sleeps about five minutes after the last message, takes about six 
 ├── .github/
 │   └── workflows/
 │       ├── ci.yml                  Tests every change, builds the Docker image and releases it
-│       └── usage.yml               Updates the usage table in this page once a week
+│       └── usage.yml               Updates the usage table in this page every 2 days
 ├── data/                           The facts SAM answers from
 │   ├── modsutd/
 │   │   ├── LICENSE                 Apache 2.0, modSUTD's licence

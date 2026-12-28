@@ -38,7 +38,6 @@ def deliver(reply, send_photo=None, send_album=None):
 
 
 OTHER_PLACES = {
-    "Upper Changi MRT",
     *(s.name for s in load_services()),
     *(s.name for s in load_bus_stops()),
 }

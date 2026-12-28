@@ -1,4 +1,4 @@
-// Lets GitHub read SAM's log, so it can update the usage table in README.md once a week:
+// Lets GitHub read SAM's log, so it can update the usage table in README.md every 2 days:
 //   az deployment group create -g sam-test -f infra/usage.bicep
 // Reading the bill is allowed in alerts.bicep, because the budget covers the whole subscription.
 

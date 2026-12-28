@@ -3,7 +3,7 @@ how many people used SAM.
 
     python scripts/usage_report.py
 
-GitHub runs this once a week (.github/workflows/usage.yml). To run it yourself, sign in first with
+GitHub runs this every 2 days (.github/workflows/usage.yml). To run it yourself, sign in first with
 `az login`. It only reads from Azure, and counts every copy of SAM there.
 """
 

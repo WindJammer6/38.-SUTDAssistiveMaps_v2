@@ -2,7 +2,7 @@
 
 Written by `scripts/list_places.py` from the files in this folder, so please don't edit it by hand. The [main README](../README.md#data) says where each record came from.
 
-SAM knows 273 rooms and places, plus the food outlets, bus stops and MRT station at the end. 233 of the 273 have a photo of their own. "Building only" means SAM shows a photo of the building and says it isn't the exact spot.
+SAM knows 274 rooms and places, plus the food outlets and bus stops at the end. 234 of the 274 have a photo of their own. "Building only" means SAM shows a photo of the building and says it isn't the exact spot.
 
 **What it is for:** a short description that helps Gemini pick the right place. "Fab Lab" alone doesn't say which room has the 3D printers, but its description does. Similar places, such as the think tanks, share one. See [where they come from](#descriptions).
 
@@ -526,6 +526,12 @@ There is no Building 4. It isn't clear whether one is planned, or whether the nu
 | --- | --- | --- | --- | --- |
 |  | Changi Business Park Bus Terminal | Facility | A bus terminal near campus, where bus services start and end. | 1 |
 
+### Level 1
+
+| Room | Name | Type | What it is for | Photos |
+| --- | --- | --- | --- | --- |
+|  | Upper Changi MRT | Facility | The MRT station beside SUTD, DT34 on the Downtown Line. Exit E opens at Building 2. | 2 |
+
 ## Food, printing and cash
 
 | Name | Where | What it has | Hours | Photos |
@@ -542,7 +548,7 @@ There is no Building 4. It isn't clear whether one is planned, or whether the nu
 | Hostel meeting rooms | Some meeting rooms in the hostel blocks have a printer | For residents' privacy, I don't have much information about the inside of the hostels. Printing on paper |  | None |
 | DBS Digital Branch | Building 1, Level 1, outside Lobby C | Cash machine, for withdrawing and depositing cash and coins |  | 1 |
 
-## Bus stops and MRT
+## Bus stops
 
 | Name | Where | Photos |
 | --- | --- | --- |
@@ -550,7 +556,6 @@ There is no Building 4. It isn't clear whether one is planned, or whether the nu
 | Opp SUTD | Somapah Rd, bus stop 96441 | 1 |
 | Upp Changi Stn/SUTD | Upp Changi Rd East, bus stop 96049 | 1 |
 | Upp Changi Stn/Opp SUTD | Upp Changi Rd East, bus stop 96041 | 1 |
-| Upper Changi MRT | Upper Changi Road East, beside SUTD | 2 |
 
 ## Things that aren't rooms
 

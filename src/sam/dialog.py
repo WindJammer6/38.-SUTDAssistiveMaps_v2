@@ -79,6 +79,10 @@ TRAIN = re.compile(r"\b(?:mrt|trains?|downtown line|dtl)\b")
 # Only messages made entirely of these words are about the trains themselves. "Lunch near the MRT"
 # isn't, and neither is a train to a station on another line.
 TRAIN_NAMES = re.compile(r"\b(?:downtown line|upper changi|bukit panjang|sungei bedok)\b")
+# Just the station's name, so probably asking for the place as well as the trains.
+STATION_NAME = re.compile(
+    r"(?:the )?(?:upper changi(?: mrt| train)?(?: station| stn)?|(?:mrt|train) (?:station|stn))"
+)
 TRAIN_WORDS = set(
     "mrt train trains dtl dt34 station stn sutd expo xilin next first last earliest latest when "
     "whens what whats which time times timing timings timetable schedule is are the a an at in on "
@@ -204,7 +208,9 @@ class Dialog:
         self._trains = trains
         self._alerts = alerts
         self._now = now
-        station = Start("Upper Changi MRT", trains.address, trains.lat, trains.lng)
+        name = "Upper Changi MRT"
+        place = search.get(name)  # so it isn't listed as close to itself
+        station = Start(name, trains.address, trains.lat, trains.lng, place=place)
         self.around = Around(search, services, station)
         self._types = [t for t, _ in Counter(p.type for p in search.places).most_common()]
         self._clock = clock
@@ -527,10 +533,14 @@ class Dialog:
             if RAIN.search(text):  # "bus 24, and will it rain?"
                 reply = replace(reply, text=f"{reply.text}\n\n{self._rain_text()}")
             return reply
-        if TRAIN.search(text) and set(TRAIN_NAMES.sub(" ", text).split()) <= TRAIN_WORDS:
+        about_trains = TRAIN.search(text) and (
+            set(TRAIN_NAMES.sub(" ", text).split()) <= TRAIN_WORDS
+        )
+        if about_trains or STATION_NAME.fullmatch(text):
             wants_hours = FIRST_LAST.search(text)
             reply = Reply(self._train_hours() if wants_hours else self._next_trains())
-            if re.search(r"\b(?:wheres?|get|go|near|nearest|closest)\b", text):
+            where = re.search(r"\b(?:wheres?|get|go|near|nearest|closest)\b", text)
+            if where or STATION_NAME.fullmatch(text):
                 t = self._trains
                 reply = replace(reply, pin=Pin("Upper Changi MRT", t.address, t.lat, t.lng))
             return reply

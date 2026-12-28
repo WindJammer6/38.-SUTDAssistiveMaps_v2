@@ -15,7 +15,6 @@ from sam.campus import load_buildings
 from sam.directory import DESCRIPTIONS_FILE, Place, describes, load_answers, load_places
 from sam.photos import Photos
 from sam.services import load_bus_stops, load_services
-from sam.trains import TrainTimes
 
 README = Path(__file__).resolve().parents[1] / "data" / "README.md"
 MAIN_README = README.parents[1] / "README.md"
@@ -126,8 +125,8 @@ def build() -> str:
         "Written by `scripts/list_places.py` from the files in this folder, so please don't edit "
         "it by hand. The [main README](../README.md#data) says where each record came from.",
         "",
-        f"SAM knows {len(places)} rooms and places, plus the food outlets, bus stops and MRT "
-        f"station at the end. {own} of the {len(places)} have a photo of their own. "
+        f"SAM knows {len(places)} rooms and places, plus the food outlets and bus stops "
+        f"at the end. {own} of the {len(places)} have a photo of their own. "
         '"Building only" means SAM shows a photo of the building and says it isn\'t the exact '
         "spot.",
         "",
@@ -185,14 +184,11 @@ def build() -> str:
         for s in load_services()
     ]
     lines += table(["Name", "Where", "What it has", "Hours", "Photos"], rows)
-    lines += ["## Bus stops and MRT", ""]
+    lines += ["## Bus stops", ""]
     rows = [
         [s.name, f"{s.road}, bus stop {s.code}", photo_count(photos, s.road, s.name)]
         for s in load_bus_stops()
     ]
-    trains = TrainTimes()
-    station = "Upper Changi MRT"
-    rows.append([station, trains.address, photo_count(photos, trains.address, station)])
     lines += table(["Name", "Where", "Photos"], rows)
     lines += [
         "## Things that aren't rooms",
