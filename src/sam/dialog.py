@@ -30,7 +30,7 @@ from sam.professors import (
     directory_link,
     real_professors,
 )
-from sam.search import NEGATION, SERVICES, CampusSearch, Kind, tokenize
+from sam.search import NEGATION, SERVICES, CampusSearch, Kind, Result, tokenize
 from sam.services import BusStop, Service, ServiceSearch, load_bus_stops, load_services
 from sam.trains import TrainTimes
 
@@ -45,7 +45,7 @@ HELP = (
     'After I find a place you can ask "which floor is it on?".\n\n'
     'Say "near me" or share your location to see what is close.\n'
     'Ask for "prof tan" or "ISTD professors" for SUTD\'s page about them.\n\n'
-    'I also answer "bus 24", "next train", "weather", "food" and "where can I print".'
+    'I also answer "bus 24", "next train", "weather", "food", "where can I print" and "ATM".'
 )
 
 # Only questions made entirely of these words count as follow-ups, so
@@ -98,6 +98,8 @@ HALAL_NOTE = (
     "Please check with the stall."
 )
 HEADINGS = {"food": "🍽️ Places to eat on campus", "printing": "🖨️ Printing on campus"}
+PRINTING_AND_CASH = "🖨️ Printing and cash on campus"
+ICONS = {"food": "🍴", "printing": "📄", "cash": "🏧"}
 GREETING = re.compile(r"(?:hi|hello|hey|yo|good (?:morning|afternoon|evening))(?: there| sam)*")
 
 
@@ -170,8 +172,8 @@ def describe_service(service: Service) -> str:
     lines = [service.name, service.location]
     if service.about:
         lines.append(service.about[0].upper() + service.about[1:])
-    if service.kind == "food" and service.details:
-        lines.append(service.details)
+    if service.stalls:
+        lines.append(service.stall_list)
     if service.hours:
         lines.append(f"Hours: {service.hours}")
     if service.approximate:
@@ -222,7 +224,8 @@ class Dialog:
                 pin = Pin(stop.name, f"{stop.road}, bus stop {stop.code}", stop.lat, stop.lng)
                 return replace(self._bus_times(stop.code), pin=pin)
         if data.startswith("food:"):
-            outlet = next((s for s in self._outlets() if data == f"food:{s.name}"), None)
+            outlets = (s for s in self._services.services if s.lat is not None)
+            outlet = next((s for s in outlets if data == f"food:{s.name}"), None)
             if outlet:
                 self._last.pop(chat_id, None)
                 return self._service_reply([outlet], "")
@@ -245,7 +248,12 @@ class Dialog:
         if topic:
             return self._follow_up(chat_id, topic)
         around = None
+        known = self.search.known_answer(message)
         if not NEGATION.search(plain(message)):
+            if known and not known.place:
+                self._last.pop(chat_id, None)
+                # "the library and a toilet" also asks for something else.
+                return Reply(known.answer, sure=" and " not in plain(message))
             around = self._near_place(chat_id, message)
             if around and around.sure:
                 return around
@@ -260,9 +268,12 @@ class Dialog:
                 ask_location=True,
             )
         # A full name is clear enough on its own; a single word might be a place.
-        if self._professors.is_about_professors(message) or self._professors.is_named_in(
-            message, min_words=2
-        ):
+        # "Faculty office" is a place, though "faculty" alone asks about people.
+        about_people = self._professors.is_about_professors(message) and not (
+            {"faculty", "office"} <= set(tokenize(message))
+            and self.search.search(message).kind in (Kind.FOUND, Kind.CHOICES)
+        )
+        if about_people or self._professors.is_named_in(message, min_words=2):
             return self._find_professor(chat_id, message)
         if around:
             return around
@@ -273,6 +284,8 @@ class Dialog:
             if AROUND.search(plain(message)):
                 text = f"I'm not sure what you want near it, but here it is:\n\n{found.text}"
                 return replace(found, text=text, sure=False)
+            if known and known.place in result.places[0].codes:
+                return replace(found, text=f"{known.answer}\n\n{found.text}")
             return found
 
         if result.kind in (Kind.NOT_FOUND, Kind.SUGGESTIONS) and self._professors.is_named_in(
@@ -285,6 +298,11 @@ class Dialog:
             if outlets:
                 self._last.pop(chat_id, None)
                 return self._service_reply(outlets, message)
+
+            if not result.detail:  # the LLM is asked first, so this is for when it can't answer
+                fits = (*result.places, *self.search.by_purpose(message))
+                if fits:
+                    result = Result(Kind.SUGGESTIONS, tuple(dict.fromkeys(fits)))
 
         # The last place is no longer clearly "it".
         self._last.pop(chat_id, None)
@@ -333,7 +351,8 @@ class Dialog:
             pin = service_pin(services[0])
         elif mapped:
             choices = tuple(Choice(s.name, f"food:{s.name}") for s in mapped)
-            text += "\n\nTap one to see where it is."
+            one = mapped[0].name if len(mapped) == 1 else "one"
+            text += f"\n\nTap {one} to see where it is."
         if places:
             text += "\n\nYou also mentioned: " + ", ".join(p.name for p in places) + "."
         choices = (*choices, *place_choices(places))[:MAX_BUTTONS]
@@ -476,14 +495,17 @@ class Dialog:
 
     @staticmethod
     def _list_services(services: list[Service], message: str, details: bool = False) -> str:
-        lines = [HEADINGS[services[0].kind]] if len(services) > 1 else []
+        several = len({s.kind for s in services}) > 1
+        heading = PRINTING_AND_CASH if several else HEADINGS.get(services[0].kind)
+        lines = [heading] if len(services) > 1 else []
         for service in services:
-            icon = "🍴" if service.kind == "food" else "📄"
-            lines.append(f"\n{icon} {service.name}\n📍 {service.location}")
+            lines.append(f"\n{ICONS[service.kind]} {service.name}\n📍 {service.location}")
             if service.about:
                 lines.append(service.about[0].upper() + service.about[1:])
             if details and service.details:
                 lines.append(service.details)
+            if details and service.stalls:
+                lines.append(service.stall_list)
             if service.hours:
                 lines.append(f"🕒 Hours: {service.hours}")
         if "halal" in plain(message).split():

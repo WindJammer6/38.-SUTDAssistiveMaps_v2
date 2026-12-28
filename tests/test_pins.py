@@ -9,6 +9,7 @@ import pytest
 from fakes import make_dialog
 
 from sam.agent import make_tools
+from sam.dialog import Pin, Reply
 from sam.nearby import OFF_CAMPUS_METRES, distance
 from sam.services import load_bus_stops, load_services
 from sam.telegram_bot import send
@@ -102,9 +103,14 @@ def test_llm_tool_covers_food_and_stops(dialog):
     assert stops[0]["name"] == "Opp SUTD"
 
 
-def test_telegram_sends_a_pin_when_there_is_no_photo(dialog):
+def test_telegram_sends_a_pin_when_there_is_no_photo():
+    reply = Reply("A new stop", pin=Pin("New stop", "Somapah Rd", 1.339802, 103.963882))
     bot = SimpleNamespace(send_message=AsyncMock(), send_venue=AsyncMock())
     update = SimpleNamespace(effective_chat=SimpleNamespace(id=7, type="private"))
-    asyncio.run(send(update, SimpleNamespace(bot=bot), dialog.pick(7, "stop:96449")))
+    asyncio.run(send(update, SimpleNamespace(bot=bot), reply))
     sent = bot.send_venue.call_args.kwargs
-    assert (sent["title"], sent["latitude"], sent["longitude"]) == ("SUTD", 1.339802, 103.963882)
+    assert (sent["title"], sent["latitude"], sent["longitude"]) == (
+        "New stop",
+        1.339802,
+        103.963882,
+    )

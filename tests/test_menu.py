@@ -121,7 +121,7 @@ def test_busstops_offers_a_button_per_stop():
 
 
 @pytest.mark.parametrize(
-    "command, heading", [("/food", "Places to eat"), ("/printing", "Printing on campus")]
+    "command, heading", [("/food", "Places to eat"), ("/printing", "Printing and cash on campus")]
 )
 def test_food_and_printing(command, heading):
     assert heading in run(command)[0]

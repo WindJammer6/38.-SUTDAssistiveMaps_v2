@@ -11,7 +11,7 @@ from fakes import make_dialog
 from telegram.error import BadRequest
 
 from sam import telegram_bot
-from sam.dialog import Choice, Pin
+from sam.dialog import Choice, Pin, Reply
 from sam.photos import DATA, MAX_PHOTOS, Photos
 from sam.services import load_bus_stops, load_services
 from sam.telegram_bot import send, with_map_link
@@ -123,7 +123,12 @@ def test_buttons_keep_to_one_photo():
 
 
 def test_a_building_photo_says_it_is_not_the_exact_spot():
-    for query, building in (("Scrapyard", "5"), ("Board Room", "3"), ("Galileo Room", "3")):
+    for query, building in (
+        ("Scrapyard", "5"),
+        ("Board Room", "3"),
+        ("Galileo Room", "3"),
+        ("campus car park", "1"),
+    ):
         caption = deliver(make_dialog().answer(7, query)).send_photo.call_args.kwargs["caption"]
         assert f"The photo shows Building {building}, not the exact spot." in caption
 
@@ -142,10 +147,17 @@ def test_the_second_time_only_the_id_is_sent():
 
 
 def test_without_a_photo_there_is_a_pin():
-    bot = deliver(make_dialog().pick(7, "stop:96449"))
+    bot = deliver(Reply("A new stop", pin=Pin("New stop", "Somapah Rd, bus stop 1", 1.34, 103.96)))
     bot.send_photo.assert_not_called()
-    assert "Somapah Rd, bus stop 96449</a>" in bot.send_message.call_args.args[1]
+    assert "Somapah Rd, bus stop 1</a>" in bot.send_message.call_args.args[1]
     bot.send_venue.assert_called_once()
+
+
+@pytest.mark.parametrize("data", ["stop:96449", "stop:96441", "food:DBS Digital Branch"])
+def test_bus_stops_and_the_cash_machine_have_photos(data):
+    bot = deliver(make_dialog().pick(7, data))
+    bot.send_photo.assert_called_once()
+    bot.send_venue.assert_not_called()
 
 
 def test_a_refused_photo_falls_back_to_the_pin():

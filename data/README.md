@@ -2,7 +2,7 @@
 
 Written by `scripts/list_places.py` from the files in this folder, so please don't edit it by hand. The [main README](../README.md#data) says where each record came from.
 
-SAM knows 269 rooms and places, plus the food outlets, bus stops and MRT station at the end. 231 of the 269 have a photo of their own. "Building only" means SAM shows a photo of the building and says it isn't the exact spot.
+SAM knows 273 rooms and places, plus the food outlets, bus stops and MRT station at the end. 233 of the 273 have a photo of their own. "Building only" means SAM shows a photo of the building and says it isn't the exact spot.
 
 **What it is for:** a short description that helps Gemini pick the right place. "Fab Lab" alone doesn't say which room has the 3D printers, but its description does. Similar places, such as the think tanks, share one. See [where they come from](#descriptions).
 
@@ -30,7 +30,7 @@ There is no Building 4. It isn't clear whether one is planned, or whether the nu
 
 | Room | Name | Type | What it is for | Photos |
 | --- | --- | --- | --- | --- |
-| 1.102 | Lecture Theatre 1 (Albert Hong) | Lecture Theatre | A large room for lectures and talks. | 1 |
+| 1.102 | Lecture Theatre 1 (Albert Hong) | Lecture Theatre | A large room for lectures and talks. There is bicycle parking beside it. | 1 |
 |  | Library | Facility | A technology and design library, for borrowing books, reading and research. It has discussion rooms to book, small cubicles for self-study, and printing services. Project showcases are sometimes held here. | 4 |
 
 ### Level 2
@@ -125,10 +125,10 @@ There is no Building 4. It isn't clear whether one is planned, or whether the nu
 | --- | --- | --- | --- | --- |
 | 1.702 | Engineering Systems and Design (ESD) office | Facility | The faculty office of one of SUTD's pillars, for its professors, staff and courses. | 1 |
 | 1.703, 1.704 | Robotics Innovation Laboratory | Lab | A lab for robotics research and projects. | 2 |
-| 1.706 | Digital Manufacturing and Design (DManD) Centre | Facility | The office of the DManD research centre, which studies digital design and manufacturing. It has work spaces and meeting rooms for its researchers. | 1 |
+| 1.706 | Digital Manufacturing and Design (DManD) Centre | Facility | The office of the DManD research centre, which studies digital design and manufacturing. It has work spaces and meeting rooms for its researchers. The National Additive Manufacturing Innovation Cluster (NAMIC) is here too. | 1 |
 | 1.707 | Digital Manufacturing and Design (DManD) Research Studio | Lab | Where the DManD research centre keeps most of its fabrication and simulation equipment, for its own researchers. | 1 |
 | 1.708 | Digital Manufacturing and Design | Lab | The DManD research centre's lab, with a general workshop, a measurement lab and a room for building research prototypes. | 1 |
-| 1.709 | Graduate Studies Cluster 2 | Facility | Desks and work space for graduate students. | 1 |
+| 1.709 | Unnamed Room | Facility | Nothing found on what this room is for. | 1 |
 | 1.710 | Graduate Studies Cluster 3 | Facility | Desks and work space for graduate students. | 1 |
 | 1.712 | ARMS SIX | Facility | A project space for student teams working on course and capstone projects, competitions or start-up ideas. | 1 |
 | 1.713 | Power System and Electronics Lab | Lab | A lab for electrical power and electronics. | 1 |
@@ -139,7 +139,8 @@ There is no Building 4. It isn't clear whether one is planned, or whether the nu
 
 | Room | Name | Type | What it is for | Photos |
 | --- | --- | --- | --- | --- |
-|  | Library Drop-off Point | Facility | Where cars and taxis drop off and pick up passengers. | 1 |
+|  | Campus Car Park | Facility | The underground car park for the main buildings. | Building only |
+|  | Library Drop-off Point | Facility | The taxi stand, where cars and taxis drop off and pick up passengers. | 1 |
 
 ## Building 2
 
@@ -386,7 +387,7 @@ There is no Building 4. It isn't clear whether one is planned, or whether the nu
 
 | Room | Name | Type | What it is for | Photos |
 | --- | --- | --- | --- | --- |
-| 5.401 | Student Activity Centre | Facility | A space for student clubs and activities. | 1 |
+| 5.401 | Student Activity Centre | Facility | A space for student clubs (Fifth Rows, or CCAs). It is a little underused now, as it is just a storeroom for the clubs. | 1 |
 
 ## Block 51
 
@@ -394,7 +395,7 @@ There is no Building 4. It isn't clear whether one is planned, or whether the nu
 
 | Room | Name | Type | What it is for | Photos |
 | --- | --- | --- | --- | --- |
-|  | Housing Block 51 | Hostel | On-campus housing. The hostels also have meeting rooms, shared laundry areas, shared kitchens and bicycle parking. | 3 |
+|  | Housing Block 51 | Hostel | On-campus housing. The hostels also have meeting rooms, shared laundry areas, shared kitchens and bicycle parking. For the sake of privacy, SAM doesn't have exact information on the facilities inside, and only knows roughly what they have. | 3 |
 
 ### Outdoors or on its own
 
@@ -408,7 +409,8 @@ There is no Building 4. It isn't clear whether one is planned, or whether the nu
 
 | Room | Name | Type | What it is for | Photos |
 | --- | --- | --- | --- | --- |
-|  | Housing Block 53 | Hostel | On-campus housing. The hostels also have meeting rooms, shared laundry areas, shared kitchens and bicycle parking. | 3 |
+|  | Housing Block 53 | Hostel | On-campus housing. The hostels also have meeting rooms, shared laundry areas, shared kitchens and bicycle parking. For the sake of privacy, SAM doesn't have exact information on the facilities inside, and only knows roughly what they have. | 3 |
+|  | Small Wonder Preschool | Facility | A preschool that offers childcare. | Building only |
 
 ### Outdoors or on its own
 
@@ -423,7 +425,7 @@ There is no Building 4. It isn't clear whether one is planned, or whether the nu
 
 | Room | Name | Type | What it is for | Photos |
 | --- | --- | --- | --- | --- |
-|  | Hostel Block 55 | Hostel | On-campus housing. The hostels also have meeting rooms, shared laundry areas, shared kitchens and bicycle parking. | 3 |
+|  | Hostel Block 55 | Hostel | On-campus housing. The hostels also have meeting rooms, shared laundry areas, shared kitchens and bicycle parking. For the sake of privacy, SAM doesn't have exact information on the facilities inside, and only knows roughly what they have. | 3 |
 
 ### Level 2
 
@@ -432,6 +434,12 @@ There is no Building 4. It isn't clear whether one is planned, or whether the nu
 | 55.222 | Multipurpose Hall (MPH) 1 | Facility | A hall for events, activities and student groups. | 1 |
 | 55.223 | Multipurpose Hall (MPH) 2 | Facility | A hall for events, activities and student groups. | 1 |
 
+### Outdoors or on its own
+
+| Room | Name | Type | What it is for | Photos |
+| --- | --- | --- | --- | --- |
+|  | Hostel Car Park | Facility | The car park for the hostel blocks. | 2 |
+
 ## Block 57
 
 ### Level 1
@@ -439,7 +447,7 @@ There is no Building 4. It isn't clear whether one is planned, or whether the nu
 | Room | Name | Type | What it is for | Photos |
 | --- | --- | --- | --- | --- |
 | 57.151, 57.251 | Hostel Lounge | Facility | A common room for people who live in the hostels. | 2 |
-|  | Hostel Block 57 | Hostel | On-campus housing. The hostels also have meeting rooms, shared laundry areas, shared kitchens and bicycle parking. | 3 |
+|  | Hostel Block 57 | Hostel | On-campus housing. The hostels also have meeting rooms, shared laundry areas, shared kitchens and bicycle parking. For the sake of privacy, SAM doesn't have exact information on the facilities inside, and only knows roughly what they have. | 3 |
 
 ## Block 59
 
@@ -448,7 +456,7 @@ There is no Building 4. It isn't clear whether one is planned, or whether the nu
 | Room | Name | Type | What it is for | Photos |
 | --- | --- | --- | --- | --- |
 | 59.191 | Office of Housing | Facility | The office for hostel applications, rooms and housing problems. | 1 |
-|  | Hostel Block 59 | Hostel | On-campus housing. The hostels also have meeting rooms, shared laundry areas, shared kitchens and bicycle parking. | 3 |
+|  | Hostel Block 59 | Hostel | On-campus housing. The hostels also have meeting rooms, shared laundry areas, shared kitchens and bicycle parking. For the sake of privacy, SAM doesn't have exact information on the facilities inside, and only knows roughly what they have. | 3 |
 
 ### Outdoors or on its own
 
@@ -467,10 +475,10 @@ There is no Building 4. It isn't clear whether one is planned, or whether the nu
 | 61.101 | Dance Studio 1 | Studio | A studio for dance and aerobics. Student clubs (CCAs, called Fifth Rows) also use it for a cappella, drama and martial arts such as karate. | 1 |
 | 61.102 | Dance Studio 2 | Studio | A studio for dance and aerobics. Student clubs (CCAs, called Fifth Rows) also use it for a cappella, drama and martial arts such as karate. | 1 |
 | 61.103 | Fitness Centre / Gym | Facility | A gym with exercise equipment. | 2 |
-| 61.105 | Sports Hall 1 | Facility | An indoor hall for sports such as badminton, basketball, volleyball, netball and floorball. | 1 |
-| 61.106 | Sports Hall 2 | Facility | An indoor hall for sports such as badminton, basketball, volleyball, netball and floorball. | 2 |
+| 61.105 | Sports Hall 1 | Facility | An indoor hall for sports such as badminton, basketball, volleyball, netball and floorball. | 2 |
+| 61.106 | Sports Hall 2 | Facility | An indoor hall for sports such as badminton, basketball, volleyball, netball and floorball. The rock climbing wall is here. | 2 |
 |  | Squash Courts | Facility | Two indoor courts for squash. | 1 |
-|  | Stadium | Facility | A sports field with a running track. | 1 |
+|  | Stadium | Facility | The sports field, with the soccer field and the running track. | 1 |
 |  | Swimming Pool | Facility | An Olympic-size pool and a training pool. | 2 |
 
 ### Level 2
@@ -508,6 +516,7 @@ There is no Building 4. It isn't clear whether one is planned, or whether the nu
 | Room | Name | Type | What it is for | Photos |
 | --- | --- | --- | --- | --- |
 |  | Design AI Fab Lab | Lab | A space for trying out ideas and prototypes with design and artificial intelligence. It is separate from the main Fab Lab in Building 5. | 1 |
+|  | Design AI Fab Lab Car Park | Facility | The car park beside the Design AI Fab Lab. | 1 |
 
 ## Off campus
 
@@ -517,30 +526,49 @@ There is no Building 4. It isn't clear whether one is planned, or whether the nu
 | --- | --- | --- | --- | --- |
 |  | Changi Business Park Bus Terminal | Facility | A bus terminal near campus, where bus services start and end. | 1 |
 
-## Food and printing
+## Food, printing and cash
 
 | Name | Where | What it has | Hours | Photos |
 | --- | --- | --- | --- | --- |
-| SUTD Canteen | Building 2, Level 2 (#02-201) | Chicken rice, vegetarian (halal), Muslim food (halal), noodles, mixed rice, soup, Japanese and Western, drinks and fruit. Stalls: Dong Sheng Chicken Rice, Uncle Lim's Vegetarian Kitchen (halal), Shanghai Pao Fan, Hafu Express (Japanese and Western), SK Corner (mixed vegetable rice), Canopy Coffee (drinks and fruit), Prince Handmade Noodles and Wish Padang (Muslim food, halal). Stall 4 is coming soon | Mon-Fri 7:30am-7pm, Sat 8am-2pm | 2 |
-| Wok Paradise Food Court | Building 2, Level 1 (#01-206), near the Auditorium | Noodles and dumplings, wok stir-fry, Korean hotplate; all halal. Stalls: Flowmee 食光里 (noodles and dumplings), Wok Paradise 云锦小炒 (mini wok stir-fry) and Korean Hotplate 韩式铁板烧 |  | 2 |
+| SUTD Canteen | Building 2, Level 2 (#02-201) | Chicken rice, vegetarian (halal), Muslim food (halal), noodles, mixed rice, soup, Japanese and Western, drinks and fruit. Stalls: Dong Sheng Chicken Rice, Uncle Lim's Vegetarian Kitchen (halal), Shanghai Pao Fan, Hafu Express (Japanese and Western), SK Corner (mixed vegetable rice), Canopy Coffee (drinks and fruit), Prince Handmade Noodles, Wish Padang (Muslim food, halal), Stall 4 is coming soon | Mon-Fri 7:30am-7pm, Sat 8am-2pm | 2 |
+| Wok Paradise Food Court | Building 2, Level 1 (#01-206), near the Auditorium | Noodles and dumplings, wok stir-fry, Korean hotplate; all halal. Stalls: Flowmee 食光里 (noodles and dumplings), Wok Paradise 云锦小炒 (mini wok stir-fry), Korean Hotplate 韩式铁板烧 |  | 2 |
 | Gomgom | Building 2, Level 1 (#01-202A), facing Lobby F | Sandwiches and subs; SUTD lists it as a halal option |  | 1 |
 | Luckin Coffee | Building 2, Level 1 (#01-202), beside Gomgom | Coffee and drinks |  | 1 |
 | Hafu | Building 2, Level 1 (#01-203), facing the MRT entrance | Mala, claypot and rice bowls |  | 1 |
 | Cayenne's by Daa.Gengs | Building 2, Level 1 (#01-204), beside the MRT entrance | Western and Asian fusion, build-your-own salads, kueh for dessert; Muslim-owned and halal |  | 1 |
-| Cheers | Building 2, Level 1 | Convenience store with snacks and drinks |  | 1 |
+| Cheers | Building 2, Level 1 (#01-201) | Convenience store with snacks and drinks |  | 1 |
 | Library | Building 1 | Printing on paper. The library also has discussion rooms to book and cubicles for self-study |  | 4 |
 | Pi Lab | Building 1, Level 5 (1.505) | Used only for printing on paper. It isn't a laboratory |  | Building only |
 | Hostel meeting rooms | Some meeting rooms in the hostel blocks have a printer | For residents' privacy, I don't have much information about the inside of the hostels. Printing on paper |  | None |
+| DBS Digital Branch | Building 1, Level 1, outside Lobby C | Cash machine, for withdrawing and depositing cash and coins |  | 1 |
 
 ## Bus stops and MRT
 
 | Name | Where | Photos |
 | --- | --- | --- |
-| SUTD | Somapah Rd, bus stop 96449 | None |
-| Opp SUTD | Somapah Rd, bus stop 96441 | None |
+| SUTD | Somapah Rd, bus stop 96449 | 1 |
+| Opp SUTD | Somapah Rd, bus stop 96441 | 1 |
 | Upp Changi Stn/SUTD | Upp Changi Rd East, bus stop 96049 | 1 |
 | Upp Changi Stn/Opp SUTD | Upp Changi Rd East, bus stop 96041 | 1 |
 | Upper Changi MRT | Upper Changi Road East, beside SUTD | 2 |
+
+## Things that aren't rooms
+
+People also ask for these. SAM answers from this table, and doesn't have the exact location of any toilet or locker.
+
+| If you ask for | SAM says |
+| --- | --- |
+| Toilet | There are toilets all around campus, so just follow the signs. I don't keep a list of exactly where each one is. |
+| Locker | There are lockers all around campus, but I don't keep a list of exactly where they are. |
+| Clinic | SUTD doesn't have a clinic or a nursing room. |
+| Prayer Room | SUTD doesn't have a prayer room or a quiet room. |
+| Rock Climbing Wall | The rock climbing wall is in Sports Hall 2. |
+| Running Track | The running track is in the Stadium. |
+| Soccer Field | The soccer field is in the Stadium. |
+| Sports Field | The sports field is in the Stadium. |
+| Taxi Stand | The taxi stand is the drop-off point at the library. |
+| Bicycle Parking | There is bicycle parking beside Lecture Theatre 1. |
+| National Additive Manufacturing Innovation Cluster | The National Additive Manufacturing Innovation Cluster (NAMIC) is in room 1.706. |
 
 ## Room numbers not seen yet
 
@@ -569,12 +597,14 @@ Room numbers on a level normally run on from 01, so these gaps may be rooms that
 
 | Building | Level | Places |
 | --- | --- | --- |
+| 1 | Outdoors or on its own | Campus Car Park |
 | 3 | Level 3 | Innovation and Enterprise (3.301); Behavioral Design Lab 1 (3.303); Behavioral Design Lab 2 (3.304); Behavioral Design Lab 3 (3.305); Computationally Intensive Design Lab (3.306); Madam Curie Room (3.307); Galileo Room (3.308); Augmented Human Design Lab (3.309); Composites Design Lab (3.310); Dares Lab (3.311) |
 | 3 | Level 4 | Electrical Device Characterization Design Lab; Magnetic and Mechanical Materials Characterization Design Lab; Materials Design Lab; Optics Design Lab; Thin Film Characterization Design Lab |
 | 3 | Level 5 | Chemical Analytical Design Lab; Chemical Synthesis Lab; Digital Gastronomy Lab; Office of Education and Innovation, Level 5; Office of Internal Audit; Office of Research |
 | 3 | Level 6 | Meeting Room 26; Meeting Room 27; Meeting Room 28; Meeting Room 29; Office of Finance and Corporate Services; Office of Human Resources and Organization Development; Office of Marketing and Communications; Office of Strategic Planning |
 | 3 | Level 7 | Board Room; Office of Advancement and Development; Office of Education and Innovation, Level 7; Office of Investment; Senior Management Office |
 | 5 | Level 1 | Scrapyard (5.101-0); Woodwork Section (5.101-06); Assembly space (5.101-07); Fire Command Centre (FCC) (5.108) |
+| 53 | Level 1 | Small Wonder Preschool |
 
 ## Where the descriptions come from <a name="descriptions"></a>
 
@@ -586,6 +616,7 @@ They are kept in `data/descriptions.json`, not copied word for word, and were ch
 | <https://www.researchgate.net/lab/RObotics-and-Automation-Research-Lab-ROAR-Lab-Skunkworks-Rajesh-Elara-Mohan> | Graduate Studies Cluster 2 / Skunkworks Lab (2.603) |
 | <https://www.sutd.edu.sg/itrust/about/overview/> | TL/iTrust Lab * |
 | <https://www.sutd.edu.sg/temasek-labs/about/> | Temasek Laboratories (2.701) |
+| <https://www.sutd.edu.sg/campus-life/fnb-and-services/childcare-preschool-services/> | Small Wonder Preschool |
 | <https://www.sutd.edu.sg/media-releases-listing/42-singapore-launches-with-190-students-25-more-than-expected/> | 42SG (1.401) |
 | <https://www.sutd.edu.sg/asd/projects/faculty/> | førm axioms (1.510A) |
 | <https://www.sutd.edu.sg/campus-life/wellbeing-services/> | Wellbeing Services (1.517) |
@@ -606,11 +637,11 @@ They are kept in `data/descriptions.json`, not copied word for word, and were ch
 | <https://www.sutd.edu.sg/news-listing/book-on-digital-gastronomy-to-be-launched/> | Digital Gastronomy Lab |
 | <https://www.sutd.edu.sg/campus-life/> | Hostel Block 55, Hostel Block 57, Hostel Block 59, Housing Block 51, Housing Block 53 |
 | <https://www.sutd.edu.sg/news-listing/modernity-and-tradition/> | Antique Houses at the Pond; Antique Opera Stage; Antique Pavilion |
-| <https://www.sutd.edu.sg/campus-life/sports-and-recreation-centre/> | Dance Studio 1 (61.101), Dance Studio 2 (61.102), Dance Studio 3 (61.201), Dance Studio 4 (61.202), Dance Studio 5 (61.203), Dance Studio 6 (61.204), Dance Studio 7 (61.205), Dance Studio 8 (61.206); Fitness Centre / Gym (61.103); Sports Hall 1 (61.105), Sports Hall 2 (61.106); Squash Courts; Stadium; Swimming Pool; Tennis Courts; Outdoor Basketball Court; Street Soccer Court |
+| <https://www.sutd.edu.sg/campus-life/sports-and-recreation-centre/> | Dance Studio 1 (61.101), Dance Studio 2 (61.102), Dance Studio 3 (61.201), Dance Studio 4 (61.202), Dance Studio 5 (61.203), Dance Studio 6 (61.204), Dance Studio 7 (61.205), Dance Studio 8 (61.206); Fitness Centre / Gym (61.103); Sports Hall 1 (61.105); Sports Hall 2 (61.106); Squash Courts; Stadium; Swimming Pool; Tennis Courts; Outdoor Basketball Court; Street Soccer Court |
 | <https://www.sutd.edu.sg/innovation> | Design AI Fab Lab |
 | <https://www.malikameghjani.com/copy-of-home> | MARVL (2.301.09) |
 
-The rest are worked out from the room's name, its door sign or the author's knowledge, so some may be off. Nothing was found for these: Hobby Shop (2.303); Urban Cluster (2.601); Area 65 (2.710A); Beats Lab (2.712); Dares Lab (3.311); Unnamed Room (1.311A); Unnamed Room (2.316); Unnamed Room (2.713).
+The rest are worked out from the room's name, its door sign or the author's knowledge, so some may be off. Nothing was found for these: Unnamed Room (1.709); Hobby Shop (2.303); Urban Cluster (2.601); Area 65 (2.710A); Beats Lab (2.712); Dares Lab (3.311); Unnamed Room (1.311A); Unnamed Room (2.316); Unnamed Room (2.713).
 
 ## Photo credits
 
@@ -618,6 +649,7 @@ The author took every photo except these. The campus map was drawn by `scripts/d
 
 | File | Shows | Year | By |
 | --- | --- | --- | --- |
+| 61.106_2.jpg | inside the hall, with the rock climbing wall |  | Not known. Found online |
 | library.jpg | the SUTD Library | 2015 | [Smuconlaw](https://commons.wikimedia.org/wiki/File:SUTD_Library,_Singapore_University_of_Technology_and_Design_-_20150602-02.jpg), CC BY-SA 4.0 |
 | antique_houses.jpg | one of SUTD's antique Chinese houses | 2015 | [Smuconlaw](https://commons.wikimedia.org/wiki/File:Antique_Chinese_houses,_Singapore_University_of_Technology_and_Design_-_20150602.jpg), CC BY-SA 4.0 |
 | 3d_printers.jpg | 3D printers in an SUTD lab | 2015 | [Smuconlaw](https://commons.wikimedia.org/wiki/File:3D_printers,_Singapore_University_of_Technology_and_Design_-_20150602.jpg), CC BY-SA 4.0 |
@@ -636,3 +668,5 @@ The author took every photo except these. The campus map was drawn by `scripts/d
 | dyson_studio.jpg | inside a studio |  | Not known. Found online |
 | hostel_room.jpg | a hostel room |  | Not known. Found online |
 | hostel_room_2.jpg | a desk and bed in a hostel room |  | Not known. Found online |
+| bus_stop_96449.jpg | the bus stop | 2023 | [KartaView](https://api.kartaview.org/2.0/photo/1888146489), CC BY-SA 4.0 |
+| bus_stop_96441.jpg | the bus stop | 2023 | [KartaView](https://api.kartaview.org/2.0/photo/1888258025), CC BY-SA 4.0 |

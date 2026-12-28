@@ -12,7 +12,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from sam.campus import load_buildings
-from sam.directory import DESCRIPTIONS_FILE, Place, describes, load_places
+from sam.directory import DESCRIPTIONS_FILE, Place, describes, load_answers, load_places
 from sam.photos import Photos
 from sam.services import load_bus_stops, load_services
 from sam.trains import TrainTimes
@@ -169,12 +169,16 @@ def build() -> str:
             ]
             headings = ["Room", "Name", "Type", "What it is for", "Photos"]
             lines += [f"### {title}", "", *table(headings, rows)]
-    lines += ["## Food and printing", ""]
+    lines += ["## Food, printing and cash", ""]
     rows = [
         [
             s.name,
             s.location,
-            ". ".join(t[0].upper() + t[1:] for t in (s.about, s.details) if t),
+            ". ".join(
+                t[0].upper() + t[1:]
+                for t in (s.about, s.details, s.stalls and f"Stalls: {', '.join(s.stalls)}")
+                if t
+            ),
             s.hours or "",
             photo_count(photos, s.location, s.name),
         ]
@@ -191,6 +195,12 @@ def build() -> str:
     rows.append([station, trains.address, photo_count(photos, trains.address, station)])
     lines += table(["Name", "Where", "Photos"], rows)
     lines += [
+        "## Things that aren't rooms",
+        "",
+        "People also ask for these. SAM answers from this table, and doesn't have the exact "
+        "location of any toilet or locker.",
+        "",
+        *table(["If you ask for", "SAM says"], [[a.asks[0], a.answer] for a in load_answers()]),
         "## Room numbers not seen yet",
         "",
         "Room numbers on a level normally run on from 01, so these gaps may be rooms that aren't "

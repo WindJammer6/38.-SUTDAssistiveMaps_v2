@@ -29,10 +29,11 @@
   {"file": "stadium.jpg", "shows": "the field, during works", "year": 2026, "places": ["Stadium"], "buildings": []},
   {"file": "pool.jpg", "shows": "the pool", "year": 2026, "places": ["Swimming Pool"], "buildings": []},
   {"file": "pool_entrance.jpg", "shows": "the way in, from inside Block 61", "year": 2026, "places": ["Swimming Pool"], "buildings": []},
-  {"file": "sports_hall_inside.jpg", "shows": "inside one of the two halls", "year": 2026, "places": ["61.106"], "buildings": []},
+  {"file": "sports_hall_inside.jpg", "shows": "inside the hall", "year": 2026, "places": ["61.105"], "buildings": []},
+  {"file": "61.106_2.jpg", "shows": "inside the hall, with the rock climbing wall", "year": null, "places": ["61.106"], "buildings": [], "by": "unknown"},
   {"file": "tennis_courts.jpg", "shows": "the entrance", "year": 2026, "places": ["Tennis Courts"], "buildings": []},
   {"file": "squash_courts.jpg", "shows": "a squash court", "year": 2026, "places": ["Squash Courts"], "buildings": []},
-  {"file": "design_ai_fab_lab.jpg", "shows": "the building", "year": 2026, "places": ["Design AI Fab Lab"], "buildings": []},
+  {"file": "design_ai_fab_lab.jpg", "shows": "the building and the car park", "year": 2026, "places": ["Design AI Fab Lab", "Design AI Fab Lab Car Park"], "buildings": []},
   {"file": "bus_terminal.jpg", "shows": "the terminal, from the road", "year": 2026, "places": ["Changi Business Park Bus Terminal"], "buildings": []},
   {"file": "2.701_2.jpg", "shows": "the entrance to iTrust, beside it", "year": 2026, "places": ["2.701"], "buildings": []},
   {"file": "5.303_2.jpg", "shows": "the Career Development Centre end", "year": 2026, "places": ["5.303"], "buildings": []},
@@ -273,5 +274,10 @@
   {"file": "classroom.jpg", "shows": "a typical classroom", "year": null, "places": ["1.308", "1.309", "1.310", "1.312", "1.313", "1.314", "1.315", "1.408", "1.409", "1.410", "1.413", "1.414", "1.415", "1.416", "1.503", "1.506", "1.508", "1.509", "1.510", "1.513", "1.514", "1.603", "1.604", "1.608", "1.609", "2.201", "2.202", "2.203", "2.304", "2.305", "2.307", "2.308", "2.310", "2.311", "2.405", "2.406", "2.413", "2.503", "2.504", "2.506", "2.507", "2.514", "2.606", "2.607", "2.617A"], "buildings": [], "by": "unknown"},
   {"file": "dyson_studio.jpg", "shows": "inside a studio", "year": null, "places": ["2.313A", "2.313B", "2.314"], "buildings": [], "by": "unknown"},
   {"file": "hostel_room.jpg", "shows": "a hostel room", "year": null, "places": ["Hostel Block 55", "Hostel Block 57", "Hostel Block 59", "Housing Block 51", "Housing Block 53"], "buildings": [], "by": "unknown"},
-  {"file": "hostel_room_2.jpg", "shows": "a desk and bed in a hostel room", "year": null, "places": ["Hostel Block 55", "Hostel Block 57", "Hostel Block 59", "Housing Block 51", "Housing Block 53"], "buildings": [], "by": "unknown"}
+  {"file": "hostel_room_2.jpg", "shows": "a desk and bed in a hostel room", "year": null, "places": ["Hostel Block 55", "Hostel Block 57", "Hostel Block 59", "Housing Block 51", "Housing Block 53"], "buildings": [], "by": "unknown"},
+  {"file": "bus_stop_96449.jpg", "shows": "the bus stop", "year": 2023, "places": ["SUTD"], "buildings": [], "by": "KartaView", "license": "CC BY-SA 4.0", "source": "https://api.kartaview.org/2.0/photo/1888146489"},
+  {"file": "bus_stop_96441.jpg", "shows": "the bus stop", "year": 2023, "places": ["Opp SUTD"], "buildings": [], "by": "KartaView", "license": "CC BY-SA 4.0", "source": "https://api.kartaview.org/2.0/photo/1888258025"},
+  {"file": "dbs.jpg", "shows": "the entrance", "year": 2026, "places": ["DBS Digital Branch"], "buildings": []},
+  {"file": "hostel_car_park.jpg", "shows": "an entrance, beside Block 55", "year": 2026, "places": ["Hostel Car Park"], "buildings": []},
+  {"file": "hostel_car_park_2.jpg", "shows": "outdoor parking lots, beside Block 53", "year": 2026, "places": ["Hostel Car Park"], "buildings": []}
 ]

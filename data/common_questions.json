@@ -1,0 +1,13 @@
+[
+  {"asks": ["Toilet", "Washroom", "Restroom", "Bathroom", "Loo"], "answer": "There are toilets all around campus, so just follow the signs. I don't keep a list of exactly where each one is."},
+  {"asks": ["Locker", "Bag Storage", "Leave Bag", "Store Bag", "Keep Bag"], "answer": "There are lockers all around campus, but I don't keep a list of exactly where they are."},
+  {"asks": ["Clinic", "Sick Bay", "Nursing Room", "Lactation Room", "Breastfeeding Room"], "answer": "SUTD doesn't have a clinic or a nursing room."},
+  {"asks": ["Prayer Room", "Prayer", "Pray", "Surau", "Musholla", "Quiet Room", "Meditation Room"], "answer": "SUTD doesn't have a prayer room or a quiet room."},
+  {"asks": ["Rock Climbing Wall", "Rock Climbing", "Climbing Wall"], "answer": "The rock climbing wall is in Sports Hall 2.", "place": "61.106"},
+  {"asks": ["Running Track", "Athletics Track"], "answer": "The running track is in the Stadium.", "place": "Stadium"},
+  {"asks": ["Soccer Field", "Football Field", "Soccer Pitch", "Football Pitch"], "answer": "The soccer field is in the Stadium.", "place": "Stadium"},
+  {"asks": ["Sports Field"], "answer": "The sports field is in the Stadium.", "place": "Stadium"},
+  {"asks": ["Taxi Stand", "Taxi"], "answer": "The taxi stand is the drop-off point at the library.", "place": "Library Drop-off Point"},
+  {"asks": ["Bicycle Parking", "Bike Parking", "Bicycle Rack", "Bike Rack"], "answer": "There is bicycle parking beside Lecture Theatre 1.", "place": "1.102"},
+  {"asks": ["National Additive Manufacturing Innovation Cluster", "NAMIC"], "answer": "The National Additive Manufacturing Innovation Cluster (NAMIC) is in room 1.706.", "place": "1.706"}
+]

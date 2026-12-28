@@ -93,7 +93,7 @@ class Around:
             if not starts:
                 continue
             words = self._words(found["kind"])
-            if set(words) & set(SERVICES["printing"]):
+            if set(words) & {*SERVICES["printing"], *SERVICES["cash"]}:
                 return None  # there are only a few, so the normal answer lists them all
             question = Question(starts, " ".join(words), self.wanted(found["kind"]))
             if question.wanted:

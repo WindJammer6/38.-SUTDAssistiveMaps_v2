@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parents[2] / "data"
-BUILDING = re.compile(r"\bBuilding (\d+)\b")
+BUILDING = re.compile(r"\bBuildings? (\d+)\b")
 MAX_PHOTOS = 5  # in one reply
 
 

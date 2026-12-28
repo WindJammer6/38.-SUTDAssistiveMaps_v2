@@ -26,14 +26,15 @@ class MemoryLimits:
         self._day = None
         self._used: Counter[int] = Counter()
 
-    def take(self, day: str, chat_id: int, chat_limit: int, total_limit: int) -> bool:
+    def take(self, day: str, chat_id: int, chat_limit: int, total_limit: int) -> int:
+        """Counts one question. How many the chat has now used today, or 0 at a limit."""
         if day != self._day:
             self._day = day
             self._used.clear()
         if self._used[chat_id] >= chat_limit or self._used.total() >= total_limit:
-            return False
+            return 0
         self._used[chat_id] += 1
-        return True
+        return self._used[chat_id]
 
     def give_back(self, day: str, chat_id: int) -> None:
         if day == self._day and self._used[chat_id] > 0:
@@ -109,19 +110,20 @@ class TableStore:
         except AzureError as error:
             log.error("Couldn't save a chat: %s", type(error).__name__)
 
-    def take(self, day: str, chat_id: int, chat_limit: int, total_limit: int) -> bool | None:
-        """Counts one question. False at the limit, None if the table can't be reached."""
+    def take(self, day: str, chat_id: int, chat_limit: int, total_limit: int) -> int | None:
+        """Counts one question. How many the chat has now used today, 0 at a limit, or None if the
+        table can't be reached."""
         from azure.core.exceptions import AzureError
 
         try:
-            self._count(f"{day}_{chat_id}", 1, chat_limit)
+            used = self._count(f"{day}_{chat_id}", 1, chat_limit)
             self._count(day, 1, total_limit)
         except LimitReached:
-            return False
+            return 0
         except AzureError as error:
             log.error("Couldn't check the daily limit: %s", type(error).__name__)
             return None
-        return True
+        return used
 
     def give_back(self, day: str, chat_id: int) -> None:
         """Takes one question off the count again."""
@@ -133,9 +135,9 @@ class TableStore:
         except (LimitReached, AzureError) as error:
             log.error("Couldn't give back a question: %s", type(error).__name__)
 
-    def _count(self, key: str, change: int, limit: int | None = None) -> None:
-        """Only counts if nobody else changed the row in between, so two questions at the same
-        moment can't both take the last one."""
+    def _count(self, key: str, change: int, limit: int | None = None) -> int:
+        """The new count. Only counts if nobody else changed the row in between, so two questions
+        at the same moment can't both take the last one."""
         from azure.core import MatchConditions
         from azure.core.exceptions import (
             ResourceExistsError,
@@ -164,7 +166,7 @@ class TableStore:
                         etag=found.metadata["etag"],
                         match_condition=MatchConditions.IfNotModified,
                     )
-                return
+                return row["asked"]
             except (ResourceExistsError, ResourceModifiedError):
                 continue  # someone else counted first
         raise LimitReached  # too busy to count safely, so don't use the LLM

@@ -9,7 +9,7 @@ from fakes import make_dialog
 
 from sam.agent import make_tools
 from sam.campus import load_buildings
-from sam.directory import DESCRIPTIONS_FILE, describes, load_places
+from sam.directory import DESCRIPTIONS_FILE, describes, load_answers, load_places
 
 sys.path.append(str(Path(__file__).resolve().parents[1] / "scripts"))
 from list_places import MAIN_README, README, build, with_missing_numbers  # noqa: E402
@@ -220,3 +220,148 @@ def test_the_llm_sees_the_descriptions():
 def test_a_wrong_type_is_corrected():
     types = {p.code: p.type for p in PLACES}
     assert types["1.505"] == types["5.101-14"] == "Facility"
+
+
+# Things that aren't rooms
+
+
+@pytest.mark.parametrize(
+    "message, answer",
+    [
+        ("where are the toilets", "follow the signs"),
+        ("nearest washroom to TT1", "follow the signs"),
+        ("lockers", "lockers all around campus"),
+        ("where can I leave my bag", "lockers all around campus"),
+        ("is there a clinic", "doesn't have a clinic or a nursing room"),
+        ("nursing room", "doesn't have a clinic or a nursing room"),
+        ("where can I pray", "doesn't have a prayer room or a quiet room"),
+        ("quiet room", "doesn't have a prayer room or a quiet room"),
+    ],
+)
+def test_things_without_a_known_spot(message, answer):
+    dialog = make_dialog()
+    reply = dialog.answer(1, message)
+    assert answer in reply.text and reply.sure and not reply.place
+    search = {t.name: t for t in make_tools(dialog, dialog.search)}["search_places"]
+    assert answer in json.loads(search.invoke({"query": message}))["answer"]
+
+
+def test_a_toilet_and_a_place_is_left_to_the_llm():
+    dialog = make_dialog()
+    assert not dialog.answer(1, "where is the library and a toilet").sure
+    nearby = {t.name: t for t in make_tools(dialog, dialog.search)}["find_nearby"]
+    assert "follow the signs" in nearby.invoke({"place": "Library", "type": "toilet"})
+
+
+@pytest.mark.parametrize(
+    "message, answer, code",
+    [
+        ("rock climbing wall", "The rock climbing wall is in Sports Hall 2.", "61.106"),
+        ("where is the running track", "The running track is in the Stadium.", "Stadium"),
+        ("soccer field", "The soccer field is in the Stadium.", "Stadium"),
+        ("taxi stand", "is the drop-off point at the library", "Library Drop-off Point"),
+        ("bicycle parking", "beside Lecture Theatre 1", "1.102"),
+        ("NAMIC", "National Additive Manufacturing Innovation Cluster", "1.706"),
+    ],
+)
+def test_things_inside_a_place_say_where_they_are(message, answer, code):
+    dialog = make_dialog()
+    reply = dialog.answer(1, message)
+    assert answer in reply.text.split("\n\n")[0] and reply.place.code == code and reply.sure
+    assert not dialog.answer(1, code).text.startswith(answer)  # only if they asked for it
+
+
+def test_every_known_answer_names_a_real_place():
+    search = make_dialog().search
+    for known in load_answers():
+        assert known.asks and (known.place is None or search.get(known.place)), known
+
+
+def test_the_three_car_parks():
+    dialog = make_dialog()
+    choices = dialog.answer(1, "where can I park my car").choices
+    names = ["Campus Car Park", "Hostel Car Park", "Design AI Fab Lab Car Park"]
+    assert [c.label for c in choices] == names
+    assert dialog.answer(1, "design ai fab lab").place.code == "Design AI Fab Lab"
+    assert "below Buildings 1, 2 and 3" in dialog.pick(1, choices[0].data).text
+
+
+def test_an_unnamed_room_is_not_a_graduate_cluster():
+    dialog = make_dialog()
+    assert dialog.answer(1, "1.709").place.name == "Unnamed Room"
+    assert dialog.answer(1, "graduate studies cluster 2").place.code == "2.603"
+
+
+@pytest.mark.parametrize(
+    "message, answer",
+    [
+        ("meeting room 15", "Meeting Room 15. The ones I know are 14, 22 and 26 to 29."),
+        (
+            "graduate studies cluster 5",
+            "Graduate Studies Cluster 5. The ones I know are 1 to 4, 6 and 7.",
+        ),
+        ("itrust lab 7", "TL/iTrust Lab 7. The ones I know are 1 to 6 and 8 to 12."),
+        ("lecture theatre 9", "Lecture Theatre 9. The ones I know are 1 to 5."),
+    ],
+)
+def test_an_unknown_number_is_not_said_to_be_missing_from_campus(message, answer):
+    reply = make_dialog().answer(1, message)
+    assert f"I don't know of a {answer}" in reply.text and not reply.sure
+
+
+def test_the_cash_machine_is_listed_with_printing():
+    dialog = make_dialog()
+    for message in ("atm", "where can I withdraw cash", "dbs"):
+        reply = dialog.answer(1, message)
+        assert reply.text.startswith("DBS Digital Branch") and reply.pin
+        assert "outside Lobby C" in reply.text and "Pi Lab" not in reply.text
+    both = dialog.answer(1, "printing cash")  # what /printing sends
+    assert "Pi Lab" in both.text and "DBS Digital Branch" in both.text
+    assert dialog.pick(1, both.choices[0].data).pin.name == "DBS Digital Branch"
+    assert "DBS" not in dialog.answer(1, "where can I print").text
+
+
+# The pillar offices, and descriptions as a backup when the LLM can't answer
+
+
+@pytest.mark.parametrize(
+    "message, codes",
+    [
+        ("pillar offices", ["1.302", "1.502", "1.602", "1.702"]),
+        ("where are the pillar offices", ["1.302", "1.502", "1.602", "1.702"]),
+        ("faculty office", ["1.302", "1.402", "1.502", "1.602", "1.702"]),
+    ],
+)
+def test_pillar_and_faculty_offices_offer_a_choice(message, codes):
+    reply = make_dialog().answer(1, message)
+    assert [c.data for c in reply.choices] == codes and reply.sure
+
+
+@pytest.mark.parametrize("message", ["istd pillar office", "ISTD faculty office", "ISTD office"])
+def test_one_pillar_goes_straight_to_its_office(message):
+    assert make_dialog().answer(1, message).place.code == "1.502"
+
+
+@pytest.mark.parametrize("message", ["faculty", "ESD faculty", "prof tan office"])
+def test_faculty_alone_still_means_people(message):
+    reply = make_dialog().answer(1, message)
+    assert not reply.place and not any(c.data[0].isdigit() for c in reply.choices)
+
+
+@pytest.mark.parametrize(
+    "message, code",
+    [
+        ("where can I fly my drone", "2.400"),
+        ("my laptop cannot connect to wifi", "2.204"),
+        ("which lab has virtual reality", "2.605"),
+    ],
+)
+def test_descriptions_are_a_backup_without_the_llm(message, code):
+    reply = make_dialog().answer(1, message)
+    assert code in [c.data for c in reply.choices]
+    assert not reply.sure  # so the LLM is still asked first
+
+
+def test_the_backup_offers_nothing_for_an_unknown_topic_or_number():
+    for message in ("what is the capital of France", "think tank 99", "2.999"):
+        assert not make_dialog().answer(1, message).choices

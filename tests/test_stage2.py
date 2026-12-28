@@ -196,7 +196,7 @@ def test_how_far_and_the_station(dialog):
     "message, unknown",
     [
         ("quiet think tank near the library", "quiet think tank"),
-        ("nearest toilet to TT1", "toilet"),
+        ("nearest vending machine to TT1", "vending machine"),
     ],
 )
 def test_an_unclear_nearest_question_is_left_to_the_llm(dialog, message, unknown):

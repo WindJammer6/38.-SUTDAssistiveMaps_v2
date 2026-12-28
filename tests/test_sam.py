@@ -47,6 +47,8 @@ def dialog(clock):
         ("ISTD", "1.502"),
         ("wee hur", "1.309"),
         ("Sports Hall 2", "61.106"),
+        ("ISH 2", "61.106"),
+        ("ish 1", "61.105"),
         ("security", "5.109"),
         ("which floor is the gym on", "61.103"),
         ("which building is TT20 in", "2.305"),
@@ -123,7 +125,7 @@ def test_short_words_are_not_repaired_into_suggestions():
 
 
 def test_wrong_number_explains_the_range(dialog):
-    assert "no Think Tank 999" in dialog.answer(1, "Think Tank 999").text
+    assert "don't know of a Think Tank 999" in dialog.answer(1, "Think Tank 999").text
 
 
 def test_follow_up_uses_the_last_place(dialog):

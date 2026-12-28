@@ -1,4 +1,42 @@
 {
+  "1.302": [
+    "Pillar Office",
+    "Pillar",
+    "Faculty Office",
+    "EPD Pillar Office",
+    "EPD Pillar",
+    "EPD Faculty Office"
+  ],
+  "1.402": [
+    "Faculty Office",
+    "HASS Pillar Office",
+    "HASS Pillar",
+    "HASS Faculty Office"
+  ],
+  "1.502": [
+    "Pillar Office",
+    "Pillar",
+    "Faculty Office",
+    "ISTD Pillar Office",
+    "ISTD Pillar",
+    "ISTD Faculty Office"
+  ],
+  "1.602": [
+    "Pillar Office",
+    "Pillar",
+    "Faculty Office",
+    "ASD Pillar Office",
+    "ASD Pillar",
+    "ASD Faculty Office"
+  ],
+  "1.702": [
+    "Pillar Office",
+    "Pillar",
+    "Faculty Office",
+    "ESD Pillar Office",
+    "ESD Pillar",
+    "ESD Faculty Office"
+  ],
   "1.705": [
     "Launch Lab"
   ],
@@ -41,5 +79,13 @@
     "Educational Technology",
     "Environmental, Health and Safety Office",
     "EHS Office"
+  ],
+  "61.105": [
+    "ISH 1",
+    "Indoor Sports Hall 1"
+  ],
+  "61.106": [
+    "ISH 2",
+    "Indoor Sports Hall 2"
   ]
 }

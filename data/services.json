@@ -6,7 +6,17 @@
     "lat": 1.341094,
     "lng": 103.962913,
     "about": "chicken rice, vegetarian (halal), Muslim food (halal), noodles, mixed rice, soup, Japanese and Western, drinks and fruit",
-    "details": "Stalls: Dong Sheng Chicken Rice, Uncle Lim's Vegetarian Kitchen (halal), Shanghai Pao Fan, Hafu Express (Japanese and Western), SK Corner (mixed vegetable rice), Canopy Coffee (drinks and fruit), Prince Handmade Noodles and Wish Padang (Muslim food, halal). Stall 4 is coming soon",
+    "stalls": [
+      "Dong Sheng Chicken Rice",
+      "Uncle Lim's Vegetarian Kitchen (halal)",
+      "Shanghai Pao Fan",
+      "Hafu Express (Japanese and Western)",
+      "SK Corner (mixed vegetable rice)",
+      "Canopy Coffee (drinks and fruit)",
+      "Prince Handmade Noodles",
+      "Wish Padang (Muslim food, halal)",
+      "Stall 4 is coming soon"
+    ],
     "hours": "Mon-Fri 7:30am-7pm, Sat 8am-2pm",
     "keywords": ["drink", "japanese", "western", "halal", "stall", "dong", "sheng", "uncle", "lim", "shanghai", "pao", "fan", "canopy", "prince", "handmade", "wish", "padang"],
     "source": "https://www.sutd.edu.sg/campus-life/fnb-and-services",
@@ -20,7 +30,11 @@
     "lat": 1.341211,
     "lng": 103.962999,
     "about": "noodles and dumplings, wok stir-fry, Korean hotplate; all halal",
-    "details": "Stalls: Flowmee 食光里 (noodles and dumplings), Wok Paradise 云锦小炒 (mini wok stir-fry) and Korean Hotplate 韩式铁板烧",
+    "stalls": [
+      "Flowmee 食光里 (noodles and dumplings)",
+      "Wok Paradise 云锦小炒 (mini wok stir-fry)",
+      "Korean Hotplate 韩式铁板烧"
+    ],
     "hours": null,
     "keywords": ["chinese", "flowmee"],
     "source": "https://www.sutd.edu.sg/campus-life/fnb-and-services",
@@ -83,15 +97,15 @@
   {
     "kind": "food",
     "name": "Cheers",
-    "location": "Building 2, Level 1",
+    "location": "Building 2, Level 1 (#01-201)",
     "lat": 1.340762,
     "lng": 103.962688,
     "about": "convenience store with snacks and drinks",
     "hours": null,
     "keywords": ["convenience", "store", "shop", "minimart", "snack"],
-    "source": null,
+    "source": "https://www.sutd.edu.sg/campus-life/fnb-and-services/retail/",
     "checked_on": "2026-12-28",
-    "confirmed": false
+    "confirmed": true
   },
   {
     "kind": "printing",
@@ -128,5 +142,18 @@
     "source": null,
     "checked_on": "2026-12-28",
     "confirmed": false
+  },
+  {
+    "kind": "cash",
+    "name": "DBS Digital Branch",
+    "location": "Building 1, Level 1, outside Lobby C",
+    "lat": 1.340448,
+    "lng": 103.962191,
+    "about": "cash machine, for withdrawing and depositing cash and coins",
+    "hours": null,
+    "keywords": [],
+    "source": "https://www.sutd.edu.sg/campus-life/fnb-and-services/banking-services/",
+    "checked_on": "2026-12-28",
+    "confirmed": true
   }
 ]

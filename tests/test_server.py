@@ -315,16 +315,16 @@ def test_a_later_message_cannot_overtake(sent, time):
 
 def test_total_limit(table):
     store = TableStore(table)
-    assert [store.take("2026-12-24", chat, 5, 3) for chat in range(5)] == [True] * 3 + [False] * 2
+    assert [store.take("2026-12-24", chat, 5, 3) for chat in range(5)] == [1, 1, 1, 0, 0]
     assert store.take("2026-12-25", 1, 5, 3)
 
 
 def test_a_question_can_be_given_back(table):
     store = TableStore(table)
     day = "2026-12-24"
-    assert [store.take(day, 1, 2, 9) for _ in range(3)] == [True, True, False]
+    assert [store.take(day, 1, 2, 9) for _ in range(3)] == [1, 2, 0]
     store.give_back(day, 1)
-    assert [store.take(day, 1, 2, 9) for _ in range(2)] == [True, False]
+    assert [store.take(day, 1, 2, 9) for _ in range(2)] == [2, 0]
     assert store.take(day, 2, 2, 3)
     assert not store.take(day, 3, 2, 3)  # everyone's total
     store.give_back(day, 2)

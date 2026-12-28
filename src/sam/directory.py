@@ -16,6 +16,7 @@ MORE_FILE = DATA / "more_places.json"
 SIGNS_FILE = DATA / "sign_names.json"  # other names, as written on the doors
 FIXES_FILE = DATA / "room_fixes.json"  # records to remove, correct or combine into one
 DESCRIPTIONS_FILE = DATA / "descriptions.json"  # what each place is for
+QUESTIONS_FILE = DATA / "common_questions.json"  # "where are the toilets", "taxi stand"
 
 ROOM_CODE = re.compile(r"(?<![\d.])\d{1,2}\.\d{3}[a-z]?(?:[.-]\d{1,2})?(?![\da-z])", re.I)
 
@@ -24,6 +25,20 @@ def join(items: Iterable) -> str:
     """ "1, 2 and 3"."""
     *most, last = map(str, items)
     return f"{', '.join(most)} and {last}" if most else last
+
+
+@dataclass(frozen=True)
+class KnownAnswer:
+    """For things that aren't rooms: the toilets, or the climbing wall inside a sports hall."""
+
+    asks: tuple[str, ...]
+    answer: str
+    place: str | None = None  # the code of the place it is in, if SAM knows it
+
+
+def load_answers(path: Path = QUESTIONS_FILE) -> list[KnownAnswer]:
+    rows = json.loads(path.read_text(encoding="utf-8"))
+    return [KnownAnswer(tuple(r["asks"]), r["answer"], r.get("place")) for r in rows]
 
 
 @dataclass(frozen=True)
@@ -107,6 +122,9 @@ def load_places(path: Path = DATA_FILE, hostel_path: Path = HOSTEL_FILE) -> list
     rows = [{**row, "code": fixes["recode"].get(row["code"], row["code"])} for row in rows]
     known_codes = {row["code"].lower() for row in rows}
     signs = json.loads(SIGNS_FILE.read_text(encoding="utf-8"))
+    inside = {}  # "climbing wall" also finds the hall it is in
+    for known in load_answers():
+        inside.setdefault(known.place, []).extend(known.asks)
     places = []
     for row in rows:
         map_codes = ROOM_CODE.findall(row.get("mapName", ""))
@@ -121,7 +139,11 @@ def load_places(path: Path = DATA_FILE, hostel_path: Path = HOSTEL_FILE) -> list
                 lng=float(row["lng"]),
                 approximate=bool(row.get("coordApprox", False)),
                 lift_lobby=row.get("liftLobby"),
-                alt_names=(*row.get("altNames", ()), *signs.get(row["code"], ())),
+                alt_names=(
+                    *row.get("altNames", ()),
+                    *signs.get(row["code"], ()),
+                    *inside.get(row["code"], ()),
+                ),
                 extra_codes=tuple(c for c in map_codes if c.lower() not in known_codes),
                 note=row.get("note"),
             )

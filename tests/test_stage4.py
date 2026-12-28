@@ -20,7 +20,15 @@ from sam.agent import (
     make_tools,
     unsupported,
 )
-from sam.assistant import CHAT_LIMIT, DAILY_LIMIT, LIMIT_REACHED, Assistant, LazyAgent
+from sam.assistant import (
+    CHAT_LIMIT,
+    DAILY_LIMIT,
+    LAST_QUESTION,
+    LIMIT_REACHED,
+    OUT_FOR_A_MINUTE,
+    Assistant,
+    LazyAgent,
+)
 
 
 class ScriptedModel(BaseChatModel):
@@ -277,7 +285,7 @@ def test_the_llm_is_told_the_username():
 
 def test_falls_back_when_the_agent_fails():
     sam = make_assistant(FakeAgent(error=AgentError("quota")))
-    assert "could not find" in sam.answer(1, "my laptop is broken").text
+    assert "Did you mean" in sam.answer(1, "my laptop is broken").text
 
 
 def test_agent_sees_recent_turns_of_that_chat_only():
@@ -341,7 +349,7 @@ def test_people_are_told_about_the_limit():
     sam = make_assistant(FakeAgent())
     for _ in range(CHAT_LIMIT):
         assert LIMIT_REACHED not in sam.answer(1, "my laptop is broken").text
-    assert sam.answer(1, "my laptop is broken").text.endswith(LIMIT_REACHED)
+    assert LIMIT_REACHED in sam.answer(1, "my laptop is broken").text
     assert LIMIT_REACHED not in sam.answer(1, "TT20").text  # it never needed the LLM
     assert LIMIT_REACHED not in sam.answer(2, "my laptop is broken").text
 
@@ -367,10 +375,10 @@ def test_providers_load_and_accept_the_tools(monkeypatch, name, variable):
 
 def test_questions_about_surroundings_reach_the_llm():
     agent = FakeAgent()
-    make_assistant(agent).answer(1, "which quiet room is closest to 2.403")
+    make_assistant(agent).answer(1, "which vending machine is closest to 2.403")
     assert agent.calls
-    text = make_assistant(None).answer(1, "which quiet room is closest to 2.403").text
-    assert text.startswith('I don\'t have "quiet room" in my records')
+    text = make_assistant(None).answer(1, "which vending machine is closest to 2.403").text
+    assert text.startswith('I don\'t have "vending machine" in my records')
 
 
 # The question set
@@ -391,3 +399,49 @@ def test_question_set_is_sound(name, size):
         for want in [*case.get("all", []), *case.get("any", [])]:
             if want[0].isdigit() and "." in want[:-1]:
                 assert want in codes, want
+
+
+def test_people_are_told_as_they_use_their_last_question():
+    agent = FakeAgent()
+    sam = make_assistant(agent)
+    replies = [sam.answer(1, "my laptop is broken").text for _ in range(CHAT_LIMIT)]
+    assert [LAST_QUESTION in text for text in replies] == [False] * (CHAT_LIMIT - 1) + [True]
+    assert LAST_QUESTION not in sam.answer(2, "my laptop is broken").text  # another chat has more
+
+
+@pytest.mark.parametrize("hour, back", [(9, "by 4 pm today"), (18, "by 4 pm tomorrow")])
+def test_people_are_told_when_googles_day_limit_is_reached(hour, back):
+    agent = FakeAgent(error=NoReplyError("GoogleRateLimitError", "day"))
+    sam = make_assistant(agent, now=lambda: NOW.replace(hour=hour))
+    text = sam.answer(1, "my laptop is broken").text
+    assert f"It will be back {back}." in text and text.endswith("Did you mean:")
+    assert "4 pm" in sam.answer(1, "图书馆在哪里").text
+    assert "4 pm" not in sam.answer(1, "TT20").text  # it never needed the LLM
+
+
+def test_a_busy_minute_and_other_failures():
+    agent = FakeAgent(error=NoReplyError("GoogleRateLimitError", "minute"))
+    sam = make_assistant(agent)
+    assert OUT_FOR_A_MINUTE in sam.answer(1, "my laptop is broken").text
+    agent.error = NoReplyError("ConnectError")
+    assert "harder questions" not in sam.answer(1, "my laptop is broken").text
+
+
+@pytest.mark.parametrize(
+    "message, limit",
+    [
+        ("429 RESOURCE_EXHAUSTED GenerateRequestsPerDayPerProjectPerModel-FreeTier", "day"),
+        ("429 RESOURCE_EXHAUSTED GenerateRequestsPerMinutePerProjectPerModel-FreeTier", "minute"),
+        ("500 INTERNAL", ""),
+    ],
+)
+def test_the_agent_says_which_limit_was_reached(message, limit):
+    class FailingGraph:
+        def invoke(self, *_):
+            raise RuntimeError(message)
+
+    agent = CampusAgent.__new__(CampusAgent)
+    agent.graph = FailingGraph()
+    with pytest.raises(NoReplyError) as caught:
+        agent.answer("hello")
+    assert caught.value.limit == limit

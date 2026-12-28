@@ -20,8 +20,21 @@ DAILY_LIMIT = 200  # agent questions a day, for everyone together
 CHAT_LIMIT = 30  # and for one chat
 
 LIMIT_REACHED = (
-    "I've reached today's limit for harder questions, so this is my simple answer. "
-    "I can answer them again after midnight."
+    "I've reached today's limit for harder questions, so I can only give simple answers. "
+    "Please ask me again after midnight."
+)
+LAST_QUESTION = (
+    f"That was the last of your {CHAT_LIMIT} harder questions for today. Until midnight I can "
+    "only give simple answers, in English."
+)
+# Google's own limits. Its day ends at 3 or 4 pm in Singapore, depending on the time of year.
+OUT_FOR_THE_DAY = (
+    "The AI I use for harder questions has reached its free limit for today, so I can only give "
+    "simple answers. It will be back by 4 pm {day}."
+)
+OUT_FOR_A_MINUTE = (
+    "I'm getting too many harder questions right now, so I can only give simple answers. "
+    "Please ask again in a minute."
 )
 ENGLISH_ONLY = (
     'Sorry, right now I can only understand English. Please try something like "library", '
@@ -102,27 +115,32 @@ class Assistant:
     def answer(self, chat_id: int, message: str, username: str | None = None) -> Reply:
         english = is_english(message)
         reply = self._dialog.answer(chat_id, message)
-        limited = False
+        note = ""
         if self._agent and len(message) <= MAX_QUESTION and not (reply.sure and english):
             today = self._now().date().isoformat()
-            allowed = self._limits.take(today, chat_id, CHAT_LIMIT, DAILY_LIMIT)
-            found = self._ask_agent(chat_id, message, today, username) if allowed else None
-            if found:
-                self._remember(chat_id, message, found.text)
-                return found
-            limited = allowed is False
+            used = self._limits.take(today, chat_id, CHAT_LIMIT, DAILY_LIMIT)
+            if used:
+                found, note = self._ask_agent(chat_id, message, today, username)
+                if found:
+                    self._remember(chat_id, message, found.text)
+                    if used == CHAT_LIMIT:
+                        found = replace(found, text=f"{found.text}\n\n{LAST_QUESTION}")
+                    return found
+            elif used == 0:
+                log.warning("Agent limit reached for today")
+                note = LIMIT_REACHED
         if not english and not reply.sure and not reply.choices:
             reply = Reply(ENGLISH_ONLY)
-        if limited:
-            log.warning("Agent limit reached for today")
-            reply = replace(reply, text=f"{reply.text}\n\n{LIMIT_REACHED}")
         log.info("Answered by the simple search")
         self._remember(chat_id, message, reply.text)
-        return reply
+        # With buttons, the note goes first, so that "Did you mean:" stays right above them.
+        parts = [note, reply.text] if reply.choices else [reply.text, note]
+        return replace(reply, text="\n\n".join(parts)) if note else reply
 
     def _ask_agent(
         self, chat_id: int, message: str, today: str, username: str | None
-    ) -> Reply | None:
+    ) -> tuple[Reply | None, str]:
+        """The answer, or None and what to tell the user about it, if anything."""
         from sam.agent import AgentError, NoReplyError
 
         now = self._now()
@@ -137,12 +155,18 @@ class Assistant:
             log.warning("Agent gave no usable answer: %s", error)
             if isinstance(error, NoReplyError):
                 self._limits.give_back(today, chat_id)  # nobody should pay for Google's failure
-            return None
+                if error.limit == "day":
+                    return None, OUT_FOR_THE_DAY.format(
+                        day="today" if now.hour < 16 else "tomorrow"
+                    )
+                if error.limit == "minute":
+                    return None, OUT_FOR_A_MINUTE
+            return None, ""
         log.info("Answered by the agent using %s", ", ".join(found.tools_used) or "no tools")
         if len(found.places) == 1:
             self._dialog.remember_place(chat_id, found.places[0])
-            return Reply(found.text, place=found.places[0])
-        return Reply(found.text, choices=place_choices(found.places[:MAX_BUTTONS]))
+            return Reply(found.text, place=found.places[0]), ""
+        return Reply(found.text, choices=place_choices(found.places[:MAX_BUTTONS])), ""
 
     def _recent(self, chat_id: int) -> list[tuple[float, str, str]]:
         cutoff = self._clock() - MEMORY_SECONDS

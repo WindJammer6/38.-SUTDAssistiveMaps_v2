@@ -26,7 +26,7 @@ from sam.around import FOOD, LIFT, STATION_KIND
 from sam.dialog import EXTRA_TYPES, HALAL_NOTE, Dialog
 from sam.directory import Place, join
 from sam.nearby import nearest_to
-from sam.search import CampusSearch, Kind
+from sam.search import SERVICES, CampusSearch, Kind
 
 log = logging.getLogger("sam.agent")
 
@@ -95,7 +95,11 @@ class AgentError(Exception):
 
 
 class NoReplyError(AgentError):
-    """The LLM itself failed, for example because Google's free limit was reached."""
+    """The LLM itself failed. `limit` is "day" or "minute" if a limit of Google's was reached."""
+
+    def __init__(self, message: str, limit: str = ""):
+        super().__init__(message)
+        self.limit = limit
 
 
 class State(TypedDict):
@@ -160,6 +164,12 @@ def make_tools(dialog: Dialog, search: CampusSearch) -> list:
                 match = "by purpose" if purpose else match
         found = matching(places, type)
         answer = {"match": match}
+        if known := search.known_answer(query):
+            answer["answer"] = known.answer
+        if result and result.detail and result.kind is Kind.SERVICE:
+            answer["services"] = dialog.service_text(result.detail, query)
+        elif result and result.detail:
+            answer["note"] = result.detail
         answer["total"] = len(found)
         answer["places"] = [_describe(p) for p in found[:MAX_RESULTS]]
         if result and result.kind is Kind.FOUND and not found:
@@ -177,6 +187,9 @@ def make_tools(dialog: Dialog, search: CampusSearch) -> list:
         """List the places closest to a named place, room code, food outlet, building or the MRT
         station. `type` can be a type of place, "Food", "Bus stop", or a name such as "gym". Best
         first: the order also counts the floors between them, but the metres don't."""
+        for asked in (type, place):
+            if (known := search.known_answer(asked)) and not known.place:
+                return json.dumps({"answer": known.answer}, ensure_ascii=False)
         starts = dialog.around.starts(place)
         if len(starts) != 1:
             guesses = [s.place for s in starts] or search.search(place).places
@@ -204,10 +217,10 @@ def make_tools(dialog: Dialog, search: CampusSearch) -> list:
 
     @tool
     def find_services(kind: str, query: str = "") -> str:
-        """List places to eat (kind="food") or to print on paper (kind="printing"). `query` can
-        narrow food by dish, outlet or "halal"."""
-        if kind not in ("food", "printing"):
-            return "Unknown kind. Use food or printing."
+        """List places to eat (kind="food"), to print on paper (kind="printing") or to withdraw or
+        deposit cash (kind="cash"). `query` can narrow food by dish, outlet or "halal"."""
+        if kind not in SERVICES:
+            return f"Unknown kind. Use one of: {', '.join(SERVICES)}."
         if kind == "printing" and "3d" in query.lower():
             return search_places.invoke({"query": "3D printing"})
         return dialog.service_text(kind, query)
@@ -335,7 +348,10 @@ class CampusAgent:
         except AgentError:
             raise
         except Exception as error:  # any provider's network, quota or format error
-            raise NoReplyError(type(error).__name__) from error
+            limit = ""
+            if "RateLimit" in type(error).__name__ or "RESOURCE_EXHAUSTED" in str(error):
+                limit = "day" if "PerDay" in str(error) else "minute"
+            raise NoReplyError(type(error).__name__, limit) from error
         text = state["messages"][-1].text.strip()
         used = [m.name for m in state["messages"] if isinstance(m, ToolMessage)]
         # Don't rely on the LLM for a warning that must always be there.

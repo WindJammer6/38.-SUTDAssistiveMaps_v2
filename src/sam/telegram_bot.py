@@ -32,7 +32,7 @@ from telegram.request import HTTPXRequest
 from sam.assistant import Assistant, build_assistant
 from sam.campus import about_text
 from sam.dialog import HELP, Pin, Reply
-from sam.photos import Photo, Photos
+from sam.photos import BUILDING, Photo, Photos
 
 log = logging.getLogger("sam")
 
@@ -49,7 +49,7 @@ I can also help with:
 🚇 /trains: Upper Changi MRT train times
 🌦️ /weather: weather forecast
 🍽️ /food: places to eat
-🖨️ /printing: where to print
+🖨️ /printing: where to print, and the cash machine
 
 You can write in English, 中文, Bahasa Melayu, தமிழ் or another language.
 
@@ -70,11 +70,11 @@ COMMANDS = {
     "trains": "🚇 Upper Changi MRT train times",
     "weather": "🌦️ Weather forecast for the next 2 hours",
     "food": "🍽️ Places to eat on campus",
-    "printing": "🖨️ Where to print on campus",
+    "printing": "🖨️ Where to print or get cash on campus",
 }
 
 # Lines that start with one of these are headings, so they are shown in bold.
-HEADING = re.compile(r"^(?:🚌|🚏|🚇|📅|🗓|🍽|🍴|🖨|📄|⛈|🌧|🌫|💨|⛅|☁|🌙|☀).*$", re.M)
+HEADING = re.compile(r"^(?:🚌|🚏|🚇|📅|🗓|🍽|🍴|🖨|📄|🏧|⛈|🌧|🌫|💨|⛅|☁|🌙|☀).*$", re.M)
 
 PHOTOS = Photos()
 PHOTO_CREDITS = (
@@ -104,7 +104,7 @@ def with_map_link(text: str, pin: Pin) -> str:
 
 
 def photo_note(pin: Pin) -> str:
-    building = re.search(r"\bBuilding \d+", pin.address)[0]
+    building = f"Building {BUILDING.search(pin.address)[1]}"
     return f"The photo shows {building}, not the exact spot."
 
 
@@ -238,7 +238,7 @@ def build_app(token: str, sam: Assistant) -> Application:
         await answer(update, context, " ".join(["food", *context.args]))
 
     async def on_printing(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-        await answer(update, context, " ".join(["printing", *context.args]))
+        await answer(update, context, " ".join(["printing", *(context.args or ["cash"])]))
 
     async def on_busstops(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         await send(update, context, sam.bus_stops())

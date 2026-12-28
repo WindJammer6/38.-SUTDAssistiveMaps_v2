@@ -12,7 +12,7 @@ from enum import Enum
 
 from rapidfuzz.distance import OSA
 
-from sam.directory import ROOM_CODE, Place
+from sam.directory import ROOM_CODE, KnownAnswer, Place, join, load_answers
 
 
 class Kind(Enum):
@@ -21,7 +21,7 @@ class Kind(Enum):
     SUGGESTIONS = "suggestions"  # weak match: ask, don't assert
     NOT_FOUND = "not_found"
     NEGATED = "negated"  # "I do not want the library"
-    SERVICE = "service"  # food/printing: answered from the service records
+    SERVICE = "service"  # food, printing or cash: answered from the service records
 
 
 @dataclass(frozen=True)
@@ -60,6 +60,7 @@ ABBREVIATIONS = {
 SERVICES = {
     "food": "food eat eating canteen lunch dinner breakfast hungry cafe coffee makan drink".split(),
     "printing": "print printing printer photocopy photocopier".split(),
+    "cash": "cash atm bank banking dbs posb withdraw withdrawal deposit".split(),
 }
 NEGATION = re.compile(r"\b(not|dont|doesnt|never|except|isnt)\b")
 COMMON_WORD_LIMIT = 8  # a word in more places than this can't justify a suggestion
@@ -117,6 +118,18 @@ def _contains(haystack: tuple[str, ...], needle: tuple[str, ...]) -> bool:
     return any(haystack[i : i + n] == needle for i in range(len(haystack) - n + 1))
 
 
+def _ranges(numbers: list[int]) -> str:
+    """ "14, 22 and 26 to 29"."""
+    runs = []
+    for n in numbers:
+        if runs and runs[-1][-1] == n - 1:
+            runs[-1].append(n)
+        else:
+            runs.append([n])
+    parts = [[f"{run[0]} to {run[-1]}"] if len(run) > 2 else run for run in runs]
+    return join(n for part in parts for n in part)
+
+
 class CampusSearch:
     def __init__(self, places: list[Place]):
         self.places = places
@@ -139,9 +152,16 @@ class CampusSearch:
         self._frequency = Counter(w for words in self._words.values() for w in words)
         self._purposes = {p.about: set(map(_stem, tokenize(p.about))) for p in places}
         self._purpose_frequency = Counter(w for words in self._purposes.values() for w in words)
+        answers = load_answers()
+        self._answers = [(tuple(tokenize(ask)), known) for known in answers for ask in known.asks]
 
     def get(self, code: str) -> Place | None:
         return self._by_code.get(code.lower())
+
+    def known_answer(self, query: str) -> KnownAnswer | None:
+        """For "where are the toilets", or "is there a climbing wall"."""
+        tokens = tuple(tokenize(query))
+        return next((known for ask, known in self._answers if _contains(tokens, ask)), None)
 
     def mentioned(self, query: str) -> list[Place]:
         """Places a longer question names in full, or by room code."""
@@ -190,13 +210,14 @@ class CampusSearch:
         if filtered:
             return filtered
 
-        # "think tank 999": a real family of rooms, but not that number.
+        # "think tank 999": SAM knows rooms with that name, but not that number.
         if len(tokens) > 1 and tokens[-1].isdigit():
             family = self._family(tokens[:-1])
-            if family:
-                name = " ".join(tokens[:-1]).title()
+            if family and int(tokens[-1]) not in family:
+                name = family[min(family)].rsplit(" ", 1)[0]
+                ones = "one I know is" if len(family) == 1 else "ones I know are"
                 detail = (
-                    f"There's no {name} {tokens[-1]}. They run from {family[0]} to {family[-1]}."
+                    f"I don't know of a {name} {tokens[-1]}. The {ones} {_ranges(sorted(family))}."
                 )
                 return Result(Kind.NOT_FOUND, detail=detail)
 
@@ -265,10 +286,18 @@ class CampusSearch:
         ]
         return self._one_or_many(matches) if matches else None
 
-    def _family(self, base: tuple[str, ...]) -> list[int]:
-        return sorted(
-            int(k[-1]) for k in self._names if len(k) > 1 and k[:-1] == base and k[-1].isdigit()
-        )
+    def _family(self, base: tuple[str, ...]) -> dict[int, str]:
+        """The numbers it does know, with a name for each."""
+        numbered = [k for k in self._names if len(k) > 1 and k[-1].isdigit()]
+        keys = [k for k in numbered if k[:-1] == base]
+        if not keys and len(base) > 1:  # "iTrust Lab 7", for "TL/iTrust Lab"
+            keys = [k for k in numbered if k[:-1][-len(base) :] == base]
+        return {
+            int(k[-1]): next(
+                n.strip() for n in _names_of(self._names[k][0]) if tuple(tokenize(n)) == k
+            )
+            for k in keys
+        }
 
     def _mentions(self, tokens: tuple[str, ...]) -> tuple[list[Place], set[str]]:
         keys = [k for k in {*self._names, *self._alt_names} if _contains(tokens, k)]

@@ -1,4 +1,4 @@
-"""Food and printing records, and the bus stops around campus."""
+"""Food, printing and cash machine records, and the bus stops around campus."""
 
 import json
 from dataclasses import dataclass
@@ -9,7 +9,7 @@ from sam.search import SERVICES, tokenize
 
 DATA = Path(__file__).resolve().parents[2] / "data"
 
-# Words that ask for food or printing in general rather than for one outlet.
+# Words that ask for food, printing or cash in general rather than for one outlet.
 GENERIC = {word for words in SERVICES.values() for word in words} - {"canteen", "cafe", "coffee"}
 # Too vague to pick an outlet when nobody mentioned food.
 VAGUE = GENERIC | {"library", "building", "level", "court", "option", "own", "paradise", "facing"}
@@ -29,7 +29,12 @@ class Service:
     lat: float | None = None
     lng: float | None = None
     approximate: bool = False  # the position is a neighbour's
-    details: str = ""  # the stalls, or what else is there. Lists leave it out
+    details: str = ""  # what else is there. Lists leave it out, and the stalls
+    stalls: tuple[str, ...] = ()
+
+    @property
+    def stall_list(self) -> str:
+        return "\n".join(["Stalls:", *(f"• {stall}" for stall in self.stalls)])
 
 
 @dataclass(frozen=True)
@@ -44,7 +49,10 @@ class BusStop:
 
 def load_services(path: Path = DATA / "services.json") -> list[Service]:
     rows = json.loads(path.read_text(encoding="utf-8"))
-    services = [Service(**{**row, "keywords": tuple(row["keywords"])}) for row in rows]
+    services = [
+        Service(**{k: tuple(v) if isinstance(v, list) else v for k, v in row.items()})
+        for row in rows
+    ]
     for service in services:
         date.fromisoformat(service.checked_on)
         sourced = (service.source or "").startswith("https://")
@@ -68,7 +76,10 @@ class ServiceSearch:
 
     def of_kind(self, kind: str, query: str) -> list[Service]:
         """Everything of one kind, narrowed if the query names a dish or an outlet."""
-        everything = [s for s in self.services if s.kind == kind]
+        kinds = {kind}
+        if kind == "printing" and set(tokenize(query)) & set(SERVICES["cash"]):
+            kinds.add("cash")  # /printing asks for both
+        everything = [s for s in self.services if s.kind in kinds]
         wanted = set(tokenize(query)) - GENERIC
         return [s for s in everything if wanted & self._words[s]] or everything
 

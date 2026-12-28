@@ -199,7 +199,7 @@ def test_one_outlet_looks_like_any_other_place():
         "Its position on the map is approximate."
     )
     assert "\nHours: Mon-Fri" in dialog.pick(1, "food:SUTD Canteen").text
-    assert dialog.pick(1, "food:Cheers").text.startswith("Cheers\nBuilding 2, Level 1\n")
+    assert dialog.pick(1, "food:Cheers").text.startswith("Cheers\nBuilding 2, Level 1 (#01-201)\n")
 
 
 def test_the_stalls_are_for_one_outlet_and_the_llm():
@@ -207,6 +207,9 @@ def test_the_stalls_are_for_one_outlet_and_the_llm():
     for text in (dialog.answer(1, "wok paradise").text, dialog.service_text("food", "")):
         assert "Flowmee" in text
     assert "Flowmee" not in dialog.answer(1, "food").text  # the list stays short
+    canteen = dialog.pick(1, "food:SUTD Canteen").text
+    assert "\nStalls:\n• Dong Sheng Chicken Rice\n• Uncle Lim" in canteen
+    assert len(canteen) < 900  # a caption holds 1024, with the map link and the halal note
     assert "isn't a laboratory" in dialog.service_text("printing", "")
     assert "laboratory" not in dialog.answer(1, "printing").text
 
