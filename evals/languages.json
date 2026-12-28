@@ -4,7 +4,7 @@
   {"group": "Chinese", "q": "TT20在几楼？", "all": ["2.305"], "any": ["楼", "层"]},
   {"group": "Chinese", "q": "下一班地铁几点？", "all": ["2:0"], "any": ["地铁", "列车", "下一班"]},
   {"group": "Malay", "q": "Perpustakaan di mana?", "any": ["Building 1", "Bangunan 1", "Blok 1"]},
-  {"group": "Malay", "q": "Di mana saya boleh makan makanan halal?", "any": ["Gomgom", "Cayenne", "Canteen"]},
+  {"group": "Malay", "q": "Di mana saya boleh makan makanan halal?", "any": ["Gomgom", "Cayenne", "Canteen", "Wok Paradise"]},
   {"group": "Tamil", "q": "நீச்சல் குளம் எங்கே உள்ளது?", "all": ["61", "Swimming Pool"], "any": ["குளம்"]},
   {"group": "Tamil", "q": "இன்று மழை பெய்யுமா?", "any": ["மழை"]},
   {"group": "Others", "q": "¿Dónde está el gimnasio?", "all": ["61.103"], "any": ["está", "gimnasio"]},

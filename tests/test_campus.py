@@ -1,18 +1,23 @@
 """The floors in each building, places added from door signs, and the list of every place."""
 
+import json
 import sys
 from pathlib import Path
 
 import pytest
 from fakes import make_dialog
 
+from sam.agent import make_tools
 from sam.campus import load_buildings
-from sam.directory import load_places
+from sam.directory import DESCRIPTIONS_FILE, describes, load_places
 
 sys.path.append(str(Path(__file__).resolve().parents[1] / "scripts"))
-from list_places import README, build  # noqa: E402
+from list_places import MAIN_README, README, build, with_missing_numbers  # noqa: E402
 
 PLACES = load_places()
+FIVE_303 = (
+    "Career Development Centre / Education Technology / Environmental, Health and Safety Office"
+)
 
 
 def test_no_place_is_above_the_top_floor():
@@ -25,6 +30,8 @@ def test_no_place_is_above_the_top_floor():
 
 def test_the_list_of_places_is_up_to_date():
     assert README.read_text(encoding="utf-8") == build(), "Run scripts/list_places.py"
+    page = MAIN_README.read_text(encoding="utf-8")
+    assert page == with_missing_numbers(page), "Run scripts/list_places.py"
 
 
 @pytest.mark.parametrize(
@@ -53,6 +60,10 @@ def test_the_list_of_places_is_up_to_date():
         ("roboforge", "Composite Section"),  # the name on its door
         ("alumni office", "Alumini Office / Lounge"),
         ("board room", "Board Room"),
+        ("career development centre", FIVE_303),
+        ("education technology", FIVE_303),
+        ("ehs office", FIVE_303),
+        ("office of undergraduate studies", FIVE_303),
         ("Digital Gastronomy Lab", "Digital Gastronomy Lab"),
     ],
 )
@@ -138,3 +149,74 @@ def test_offices_with_the_same_name_offer_a_choice():
 def test_small_words_are_not_mistaken_for_the_drop_off_point(message):
     reply = make_dialog().answer(1, message)
     assert reply.place is None and not reply.sure
+
+
+# What each place is for
+
+
+def test_every_place_has_one_description():
+    rows = json.loads(DESCRIPTIONS_FILE.read_text(encoding="utf-8"))
+    for place in PLACES:
+        assert sum(describes(row, place) for row in rows) == 1 and place.about, place
+    for row in rows:
+        assert row["source"] is None or row["source"].startswith("https://")
+        for name in row["places"]:
+            assert any(describes({"places": [name]}, p) for p in PLACES), name
+
+
+@pytest.mark.parametrize(
+    "need, code",
+    [
+        ("3D printing", "5.101-08"),
+        ("3d printer", "5.101-08"),
+        ("counselling", "1.517"),
+        ("drone", "2.400"),
+        ("virtual reality", "2.605"),
+        ("hacking", "1.612"),
+    ],
+)
+def test_a_place_can_be_found_by_what_it_is_for(need, code):
+    assert code in [p.code for p in make_dialog().search.by_purpose(need)]
+
+
+def test_a_name_with_a_number_is_not_a_need():
+    assert make_dialog().search.by_purpose("think tank 99") == ()  # not the lab on thinking
+
+
+def test_the_llm_hears_where_a_place_really_is():
+    dialog = make_dialog()
+    search = {t.name: t for t in make_tools(dialog, dialog.search)}["search_places"]
+    result = json.loads(search.invoke({"query": "swimming pool", "building": "2"}))
+    assert result["total"] == 0 and result["only_found_elsewhere"][0]["building"] == "61"
+
+
+def test_similar_places_are_all_found():
+    found = make_dialog().search.by_purpose("self-study")
+    assert sum(p.type == "Cohort Classroom" for p in found) == 16
+    assert make_dialog().search.by_purpose("zzz") == ()
+
+
+def test_fablab_is_the_main_one_not_a_satellite():
+    dialog = make_dialog()
+    assert dialog.answer(1, "fablab").place.code == "5.101-08"
+    assert dialog.answer(1, "fablab satellite 5").place.code == "2.602"
+    for code in ("2.502", "2.602"):
+        assert "isn't known to offer 3D printing" in dialog.search.get(code).about
+
+
+def test_the_llm_sees_the_descriptions():
+    dialog = make_dialog()
+    tools = {t.name: t for t in make_tools(dialog, dialog.search)}
+    for reply in (
+        tools["search_places"].invoke({"query": "3d printing"}),
+        tools["find_services"].invoke({"kind": "printing", "query": "3D printing"}),
+    ):
+        result = json.loads(reply)
+        assert result["match"] == "by purpose"
+        about = {p["code"]: p["about"] for p in result["places"]}
+        assert "with the 3D printers" in about["5.101-08"]
+
+
+def test_a_wrong_type_is_corrected():
+    types = {p.code: p.type for p in PLACES}
+    assert types["1.505"] == types["5.101-14"] == "Facility"

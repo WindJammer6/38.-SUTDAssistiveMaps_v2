@@ -28,7 +28,7 @@ Link to SAM v2 (for testing): https://t.me/sam_version2_test_bot
 - Not every record has been checked in person. Building 3's rooms on Levels 4 to 7 have no room numbers or exact positions yet.
 - "Closest" means a straight line on the map, not a walking route.
 - Train times come from LTA's timetable, not from live trains. LTA doesn't publish live train arrivals, so SAM can only add its disruption notices.
-- Food information can't confirm halal certification. Please ask the outlet.
+- Halal details were checked by the author on 28 December 2026, except Gomgom's, which is from SUTD's website. Stalls can change, so please check with the stall.
 
 <br>
 
@@ -214,7 +214,7 @@ flowchart TB
 
 | Tool | Answers |
 |---|---|
-| `search_places` | Where is it, and which room fits what I need? |
+| `search_places` | Where is it, and which room fits what I need? It searches names, room codes and [descriptions](#descriptions) |
 | `find_nearby` | What is close to this place? The simple search answers plain ones, such as "nearest think tank to TT1" |
 | `find_services` | Where can I eat or print? |
 | `get_bus_times` | When is the next bus? |
@@ -254,10 +254,11 @@ The second loop is how SAM was improved: score it, read every wrong answer, fix 
 | Questions | Correct | Unsure | Wrong |
 |---|---|---|---|
 | 100 main questions, simple search only | 72 | 28 | 0 |
-| 100 main questions, with Gemini | 100 | 0 | 0 |
+| 100 main questions, with Gemini | 97 | 0 | 3 |
 | 9 questions about trains, with Gemini | 9 | 0 | 0 |
+| 12 questions about what a place is for, with Gemini | 12 | 0 | 0 |
 
-The first two are from 28 December 2026, and the trains one from 25 December. Six of the 100 questions changed that day, because SAM no longer keeps how many people a room holds. Scores vary a little between runs: the last run before this one got 98. They are also optimistic, because the fixes were made after reading earlier mistakes on the same questions. On 25 questions kept aside for a fairer test, five of them changed for the same reason, SAM got 23 right on 28 December 2026.
+All are from 28 December 2026, except the trains one, from 25 December. Of the three wrong ones, two were fixed that day and passed when asked again. The third asks for the Wi-Fi password: SAM said to ask IT Care, which is a fair answer, but the marking is strict about it. Scores vary a little between runs. They are also optimistic, because the fixes were made after reading earlier mistakes on the same questions. On 25 questions kept aside for a fairer test, SAM got 22 right, 1 unsure and 2 wrong, although one mistake on those has also been read and fixed.
 
 ### Tracing: what happened inside one answer
 LangSmith records each step the agent took: every call to Gemini, the tools it picked, how long each step took and the tokens used. When an answer is wrong, this shows whether Gemini picked the wrong tool or misread the result. The main bot's records leave out what people wrote and what SAM replied.
@@ -282,10 +283,11 @@ Bus times, train disruptions and the weather are fetched live when someone asks.
 | 52 more places, such as Cheers, the One Stop Centre, the tennis courts, the playground, the drop-off points and the antique buildings | Door signs, photographed on 27 and 28 December 2026. Building 3's rooms on Levels 4 to 7 come from the directory board at Lift Lobby J, without room numbers. Some positions © OpenStreetMap contributors (ODbL), and the rest are approximate | `data/more_places.json` |
 | Other names for 11 rooms, as on their doors | Door signs, photographed on 27 and 28 December 2026 | `data/sign_names.json` |
 | Rooms to combine, correct or leave out. A place with several doors, such as the Auditorium (2.101 and 2.302), is one record | Door signs, and the author | `data/room_fixes.json` |
+| What each place is for: a short description of every room and place, so that Gemini can pick the right one. See [below](#descriptions) | SUTD's web pages, door signs and the author, on 28 December 2026. [Every description and its source](data/README.md#descriptions) | `data/descriptions.json` |
 | Hostel blocks 51, 53, 55, 57 and 59 | © OpenStreetMap contributors (ODbL). They replace modSUTD's single "Hostel" | `data/hostel_blocks.json` |
 | Music rooms, squash courts, outdoor basketball court and street soccer (futsal) court | © OpenStreetMap contributors (ODbL), copied on 25 December 2026. SUTD's [sports centre page](https://www.sutd.edu.sg/Campus-Life/Sports-and-Recreation-Centre) confirms that it has them. The music rooms' numbers are from their doors. OpenStreetMap doesn't name the soccer court's sport, so that was checked against photos | `data/sports_and_music.json` |
-| Food and printing | [SUTD's website](https://www.sutd.edu.sg/campus-life/fnb-and-services), with a source link and checked date for each. The Pi Lab and the hostel printers are from the author. Food positions © OpenStreetMap contributors (ODbL) | `data/services.json` |
-| Photos | 256 photos from the author, made smaller, without location data, and with people blurred or cropped out. Four more are from [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Singapore_University_of_Technology_and_Design), by Smuconlaw and zhenkang ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), and five were found online, so their owners aren't known. [Photo credits](data/README.md#photo-credits) lists them. A place without its own photo gets one of its building, and the caption says so | `data/photos/`, listed in `data/photos.json` |
+| Food and printing | [SUTD's website](https://www.sutd.edu.sg/campus-life/fnb-and-services), with a source link and checked date for each. Cheers, the Pi Lab, the hostel printers and most halal details are from the author. Food positions © OpenStreetMap contributors (ODbL) | `data/services.json` |
+| Photos | 256 photos from the author, made smaller, without location data, and with faces blurred or people cropped out. Four more are from [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Singapore_University_of_Technology_and_Design), by Smuconlaw and zhenkang ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), and 14 were found online, so their owners aren't known. [Photo credits](data/README.md#photo-credits) lists them. A place without its own photo gets one of its building, and the caption says so | `data/photos/`, listed in `data/photos.json` |
 | Campus map | Drawn by `scripts/draw_map.py`, after the directory board on campus. It is a sketch, not to scale | `data/photos/campus_map.png` |
 | Bus stops and headings | [SUTD's website](https://www.sutd.edu.sg/contact-us/directions-to-sutd/), [BusRouter SG](https://busrouter.sg) and LTA DataMall | `data/bus_stops.json` |
 | Bus times | [LTA DataMall](https://datamall.lta.gov.sg), live, reused for up to 20 seconds | Not saved |
@@ -295,7 +297,58 @@ Bus times, train disruptions and the weather are fetched live when someone asks.
 | Weather forecast, for the next two hours | NEA, through [data.gov.sg](https://data.gov.sg), live, reused for up to 5 minutes. It uses Tampines, the forecast area closest to SUTD | Not saved |
 | Professors | Links to [SUTD's faculty directory](https://www.sutd.edu.sg/about/people/faculty/) | Not saved |
 
-SUTD's website terms ask for written permission before its content is republished, so SAM links to SUTD's pages for professors instead of copying them. `data/professors.sample.json` holds invented people, used only in tests.
+### What each place is for <a name="descriptions"></a>
+A room's name often doesn't say what it is for. "Fab Lab" doesn't mention 3D printing, and "LEET Lab" says nothing about security classes. So every place has a short description, such as:
+
+| Place | Description |
+|---|---|
+| Fab Lab (5.101-08) | The part of the Fab Lab with the 3D printers, for 3D printing models and prototypes. Students need training first, then reserve a machine on SUTD's intranet |
+| Fab Lab Satellites 4 and 5 (2.502 and 2.602) | A small branch of the Fab Lab for project work. It isn't known to offer 3D printing |
+| Think Tanks 1 to 29 | A small classroom, mainly for lessons and tutorials. Also used for group discussions, project work, meetings and seminars |
+
+- **Similar places share one.** All the think tanks have the same description, and so do the cohort classrooms, capstone rooms and studios.
+- **Gemini uses them in two ways.** It can search by need, such as "3D printing" or "counselling", and it reads the description of each place it finds before answering. It is told not to say a place offers something unless the description does.
+- **People don't see them in replies.** They are only there to help Gemini choose.
+- **Some are educated guesses.** Where no web page explains a room, its description comes from its name, its door sign or the author. For a few rooms nothing was found, and the description says so.
+
+SUTD's website terms ask for written permission before its content is republished, so the descriptions are not copied word for word, and SAM links to SUTD's pages for professors instead of copying them. `data/professors.sample.json` holds invented people, used only in tests.
+
+### Rooms that may be missing <a name="missing"></a>
+Room numbers on a level normally run on from 01, so a gap may be a room that SAM doesn't know yet. It could also be a store, a plant room, a toilet or a number that was never used. Rooms after the last known number can't be spotted this way, and the hostels are left out because most rooms there are people's homes.
+
+<!-- missing-rooms:start -->
+| Building | Level | Numbers |
+| --- | --- | --- |
+| 1 | 2 | 1.201, 1.202 |
+| 1 | 3 | 1.301, 1.303, 1.305 to 1.307, 1.316, 1.317 |
+| 1 | 4 | 1.403, 1.405, 1.406 |
+| 1 | 5 | 1.501, 1.516, 1.520 |
+| 1 | 6 | 1.601, 1.613 |
+| 1 | 7 | 1.701, 1.711 |
+| 2 | 1 | 2.102 |
+| 2 | 3 | 2.309, 2.315 |
+| 2 | 4 | 2.407, 2.416 |
+| 2 | 5 | 2.508, 2.516, 2.517 |
+| 2 | 6 | 2.604, 2.608, 2.618 |
+| 2 | 7 | 2.718 |
+| 5 | 1 | 5.102, 5.104, 5.105, 5.107 |
+| 5 | 3 | 5.304 |
+| 61 | 1 | 61.104 |
+| 61 | 2 | 61.207 |
+<!-- missing-rooms:end -->
+
+### When something on campus changes <a name="changes"></a>
+SAM answers from its own copy of the records, so a change on campus doesn't make it fail. It keeps giving the old answer until someone updates the record.
+
+| What changes | What SAM does |
+|---|---|
+| Bus times, train disruptions, weather | Always up to date, because SAM fetches them when asked. If a feed is down, SAM says so |
+| A room is renamed, moved or closed, or a food stall changes | Gives the old details until the record is updated |
+| A new room opens | Says it can't find it, and may suggest places with similar names |
+| modSUTD changes its list | Nothing, until the new list is copied in |
+| Train times | Copied from LTA's timetable, so `scripts/fetch_train_times.py` has to be run again when LTA changes it |
+
+To update a record, edit the file in `data/`, run `scripts/list_places.py` and push to `main`. The tests stop the release if a record is broken, such as two places with the same code, a place without a description or a photo of a place that no longer exists. The live bot then keeps running its last good version.
 
 **What SAM keeps about you:** on Azure, a chat's last three exchanges and its last place are used for 10 minutes, and deleted the next time SAM is awake. Shared locations are never saved or sent to the LLM. Questions that go to the agent are sent to Google with the person's Telegram username, so that SAM can use it in a reply. Google may use them to improve its products while SAM is on Gemini's free tier. LangSmith gets a record of the steps the agent took: the main bot sends times, tools and token counts but not what anyone wrote, while the test bot sends the text too.
 
@@ -307,7 +360,7 @@ CI/CD is set up in one file, `.github/workflows/ci.yml`. Every push to `main` ru
 
 | Step | What it does | Status |
 |---|---|---|
-| CI | GitHub Actions checks the code with Ruff and runs about 515 pytest tests on every push, including against Microsoft's table emulator. The tests use pretend versions of Telegram, Gemini and the live feeds | Working |
+| CI | GitHub Actions checks the code with Ruff and runs about 555 pytest tests on every push, including against Microsoft's table emulator. The tests use pretend versions of Telegram, Gemini and the live feeds | Working |
 | Docker | `Dockerfile` packages SAM, its libraries and its data into one image of about 470 MB. GitHub Actions builds it after the tests pass and keeps it in GitHub's registry | Working |
 | Infrastructure as code | `infra/main.bicep` describes everything SAM needs on Azure, so it can be recreated with one command. `infra/alerts.bicep` emails a warning when a month's spending passes US$5 and US$20 | Working |
 | CD | After the tests pass, GitHub Actions releases the new image to the test bot. If it starts, the main bot gets it too. If it doesn't, `scripts/release.py` puts the old version back and stops there | Working |
@@ -334,6 +387,7 @@ On Azure, SAM sleeps about five minutes after the last message, takes about six 
 │   ├── photos/                     Photos of places and buildings
 │   ├── buildings.json              How many floors each building has
 │   ├── bus_stops.json              Bus stops beside SUTD, and where each bus goes
+│   ├── descriptions.json           What each place is for, to help Gemini choose
 │   ├── hostel_blocks.json          The five hostel blocks
 │   ├── more_places.json            Places added from door signs and directory boards
 │   ├── photos.json                 What each photo shows, and who took it
@@ -348,6 +402,7 @@ On Azure, SAM sleeps about five minutes after the last message, takes about six 
 ├── evals/                          Measures how well SAM answers
 │   ├── holdout.json                25 separate questions
 │   ├── languages.json              11 questions in other languages
+│   ├── purpose.json                12 questions about what a place is for
 │   ├── questions.json              The 100 main questions
 │   ├── run.py                      Scores SAM, with or without the LLM
 │   └── trains.json                 9 questions about trains

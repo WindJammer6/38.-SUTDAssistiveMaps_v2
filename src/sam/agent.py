@@ -23,10 +23,10 @@ from langgraph.graph.message import add_messages
 from langgraph.prebuilt import ToolNode
 
 from sam.around import FOOD, LIFT, STATION_KIND
-from sam.dialog import EXTRA_TYPES, Dialog
+from sam.dialog import EXTRA_TYPES, HALAL_NOTE, Dialog
 from sam.directory import Place, join
 from sam.nearby import nearest_to
-from sam.search import CampusSearch
+from sam.search import CampusSearch, Kind
 
 log = logging.getLogger("sam.agent")
 
@@ -42,10 +42,14 @@ have something, say you don't know. Never fill a gap with a guess.
 
 - If the question could mean several places, ask one short question.
 - When you name a place, give its code, building and level.
+- `about` in a room record says what the place is for. Use it to choose the right place. Never \
+say that a place offers something unless its `about` does.
 - Room records don't say how many people a room holds, or whether it is free, quiet, open or \
 bookable. Only if the user asks about that, say so, and offer places of the right type.
-- Never name an office, team or service from memory. Pick the closest one in the list below and \
-look it up with search_places.
+- Never name an office, team or service from memory. To find who handles something, first call \
+search_places with the need itself, such as "lost property", and choose by `about`. Only if \
+nothing fits, look up the closest name in the list below.
+- Tell the user what you found, never how you looked it up: don't mention tools, records or lists.
 - For anything near, nearest or closest to a place, call find_nearby with that place. If the user \
 means a place from earlier in the chat, use that one.
 - You can't see the user's location. For "near me", tell them to send: near me
@@ -118,6 +122,7 @@ def _describe(place: Place) -> dict:
         "level": None if place.note else place.floors if place.more_floors else place.floor,
         "where": place.note,
         "nearest_lift": place.lift_lobby,
+        "about": place.about or None,
     }
     return {key: value for key, value in record.items() if value is not None}
 
@@ -146,15 +151,25 @@ def make_tools(dialog: Dialog, search: CampusSearch) -> list:
                 and (level is None or level in p.floors)
             ]
 
-        found = matching(result.places if result else search.places, type)
-        answer = {"match": result.kind.value if result else "filtered"}
+        places, match = search.places, "filtered"
+        if result:
+            places, match = result.places, result.kind.value
+            if result.kind not in (Kind.FOUND, Kind.CHOICES):
+                purpose = search.by_purpose(query)
+                places = tuple(dict.fromkeys((*purpose, *places)))
+                match = "by purpose" if purpose else match
+        found = matching(places, type)
+        answer = {"match": match}
         answer["total"] = len(found)
         answer["places"] = [_describe(p) for p in found[:MAX_RESULTS]]
+        if result and result.kind is Kind.FOUND and not found:
+            answer["only_found_elsewhere"] = [_describe(p) for p in places]
         return json.dumps(answer, ensure_ascii=False)
 
     search_places.description += (
-        " `query` is a name, nickname or room code. `type` is one of: "
-        f"{types}. `match` in the result is 'found' for a sure match and 'suggestions' for a guess."
+        " `query` is a name, nickname, room code, or what the place is for, such as "
+        f"'counselling'. `type` is one of: {types}. `match` in the result is 'found' for a sure "
+        "match, 'suggestions' for a guess and 'by purpose' if `about` fits: read it to be sure."
     )
 
     @tool
@@ -190,10 +205,11 @@ def make_tools(dialog: Dialog, search: CampusSearch) -> list:
     @tool
     def find_services(kind: str, query: str = "") -> str:
         """List places to eat (kind="food") or to print on paper (kind="printing"). `query` can
-        narrow food by dish, outlet or "halal". 3D printing isn't in this list. It is done at
-        the FabLabs: look them up yourself with search_places, then tell the user where they are."""
+        narrow food by dish, outlet or "halal"."""
         if kind not in ("food", "printing"):
             return "Unknown kind. Use food or printing."
+        if kind == "printing" and "3d" in query.lower():
+            return search_places.invoke({"query": "3D printing"})
         return dialog.service_text(kind, query)
 
     @tool
@@ -323,8 +339,8 @@ class CampusAgent:
         text = state["messages"][-1].text.strip()
         used = [m.name for m in state["messages"] if isinstance(m, ToolMessage)]
         # Don't rely on the LLM for a warning that must always be there.
-        if HALAL.search(text) and "certif" not in text.lower():
-            text += "\n\nI can't confirm halal certification. Please ask the outlet."
+        if HALAL.search(text) and HALAL_NOTE.strip() not in text:
+            text += f"\n{HALAL_NOTE}"
         # Without a tool, a word like "hostel" is just a word, not a place SAM looked up.
         places = tuple(p for p in self._places if used and any(_says(text, c) for c in p.codes))
         return AgentAnswer(text, places, tuple(used))

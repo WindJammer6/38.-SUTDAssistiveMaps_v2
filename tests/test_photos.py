@@ -58,6 +58,17 @@ def test_records_match_the_files_and_the_directory():
             assert photo.by and photo.source in (DATA / "README.md").read_text(encoding="utf-8")
 
 
+def test_similar_places_share_a_photo():
+    shared = {"Think Tank": "classroom.jpg", "Cohort Classroom": "classroom.jpg"}
+    shared |= {"DS-": "dyson_studio.jpg", "Housing Block": "hostel_room_2.jpg"}
+    shared |= {"Hostel Block": "hostel_room.jpg"}
+    for place in make_dialog().search.places:
+        for start, file in shared.items():
+            if place.name.startswith(start):
+                photos = [p.file for p in PHOTOS.find(place.where, *place.codes, place.name)[0]]
+                assert file in photos and photos[0] != file, place  # its own photo comes first
+
+
 def test_photos_carry_no_location_or_camera_details():
     for photo in PHOTOS.all:
         assert b"Exif" not in photo.path.read_bytes()[:200], photo.file
@@ -85,10 +96,16 @@ def test_several_photos_are_sent_together():
     bot = deliver(make_dialog().answer(7, "library"))
     bot.send_photo.assert_not_called()
     bot.send_message.assert_not_called()
-    first, second = bot.send_media_group.call_args.args[1]
-    assert "Building 1, Level 1</a>" in first.caption and second.caption is None
+    first, *others = bot.send_media_group.call_args.args[1]
+    assert "Building 1, Level 1</a>" in first.caption
+    assert len(others) == 3 and not any(photo.caption for photo in others)
     deliver(make_dialog().answer(7, "library"))
-    assert set(telegram_bot._sent_photos) == {"library_entrance.jpg", "library.jpg"}
+    assert set(telegram_bot._sent_photos) == {
+        "library_entrance.jpg",
+        "library.jpg",
+        "library_2.jpg",
+        "library_3.jpg",
+    }
 
 
 def test_a_refused_album_falls_back_to_the_pin():

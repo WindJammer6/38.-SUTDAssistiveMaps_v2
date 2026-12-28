@@ -80,4 +80,4 @@ def test_a_link_followed_by_chinese_is_still_known():
 
 def test_the_halal_warning_is_added_in_other_languages():
     agent, _ = make_agent(call("find_services", kind="food"), AIMessage("Gomgom 有清真食品。"))
-    assert "can't confirm halal certification" in agent.answer("哪里有清真食物").text
+    assert "check with the stall" in agent.answer("哪里有清真食物").text

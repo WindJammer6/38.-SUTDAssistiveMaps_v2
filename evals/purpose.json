@@ -1,0 +1,14 @@
+[
+  {"group": "purpose", "q": "where can I 3D print my model", "all": ["5.101-08"]},
+  {"group": "purpose", "q": "does fablab satellite 5 do 3D printing", "all": ["5.101-08"]},
+  {"group": "purpose", "q": "I feel stressed and want to talk to someone", "all": ["1.517"]},
+  {"group": "purpose", "q": "which place can check my essay before I submit it", "all": ["2.414"]},
+  {"group": "purpose", "q": "where can I fly my drone", "all": ["2.400"]},
+  {"group": "purpose", "q": "my laptop cannot connect to the wifi, who can help", "any": ["2.204", "2.205"]},
+  {"group": "purpose", "q": "where do I practise hacking for security class", "all": ["1.612"]},
+  {"group": "purpose", "q": "which lab has virtual reality headsets", "any": ["2.605", "2.616"]},
+  {"group": "purpose", "q": "I want to cut acrylic with a laser", "any": ["5.101", "5.201"]},
+  {"group": "purpose", "q": "where can I weld something", "any": ["5.101", "5.103"]},
+  {"group": "purpose", "q": "is there a student lounge run by the student government", "any": ["2.311A", "2.409A"]},
+  {"group": "purpose", "q": "where can working adults take short courses", "all": ["2.401"]}
+]

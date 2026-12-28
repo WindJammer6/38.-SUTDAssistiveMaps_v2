@@ -165,7 +165,7 @@ def test_network_errors_become_feed_errors(monkeypatch):
 @pytest.mark.parametrize("message", ["food", "I'm hungry", "where can I eat", "food near me"])
 def test_food_lists_every_outlet(message):
     text = make_dialog().answer(1, message).text
-    for name in ("SUTD Canteen", "Wok Paradise", "Gomgom", "Luckin", "Hafu", "Cayenne's"):
+    for name in ("SUTD Canteen", "Wok Paradise", "Gomgom", "Luckin", "Hafu", "Cayenne's", "Cheers"):
         assert name in text
     assert "Listed on 23 Dec 2026" in text and "https://www.sutd.edu.sg/" in text
 
@@ -176,10 +176,11 @@ def test_food_lists_every_outlet(message):
         ("canteen", "SUTD Canteen", "Gomgom"),
         ("luckin", "Luckin Coffee", "SUTD Canteen"),
         ("halal food", "Gomgom", "Luckin Coffee"),
-        ("halal", "Muslim-owned", "Wok Paradise"),
-        ("halal", "Wish Padang", "Luckin Coffee"),
-        ("halal", "can't confirm halal certification", "Wok Paradise"),
-        ("food", "Gomgom", "certification"),
+        ("halal", "Muslim-owned and halal", "Luckin Coffee"),
+        ("halal", "all halal", "Hafu\n"),
+        ("wish padang", "Wish Padang (Muslim food, halal)", "Gomgom"),
+        ("halal", "check with the stall", "Cheers"),
+        ("food", "Gomgom", "check with the stall"),
         ("mala", "Hafu", "Gomgom"),
         ("where is gomgom", "Gomgom", "Hafu\n"),
         ("coffee", "Luckin", "Hafu\n"),
@@ -191,9 +192,35 @@ def test_food_can_be_narrowed(message, expected, absent):
     assert absent not in text
 
 
+def test_one_outlet_looks_like_any_other_place():
+    dialog = make_dialog()
+    assert dialog.answer(1, "luckin").text == (
+        "Luckin Coffee\nBuilding 2, Level 1 (#01-202), beside Gomgom\nCoffee and drinks\n"
+        "Its position on the map is approximate."
+    )
+    assert "\nHours: Mon-Fri" in dialog.pick(1, "food:SUTD Canteen").text
+    assert dialog.pick(1, "food:Cheers").text.startswith("Cheers\nBuilding 2, Level 1\n")
+
+
+def test_the_stalls_are_for_one_outlet_and_the_llm():
+    dialog = make_dialog()
+    for text in (dialog.answer(1, "wok paradise").text, dialog.service_text("food", "")):
+        assert "Flowmee" in text
+    assert "Flowmee" not in dialog.answer(1, "food").text  # the list stays short
+    assert "isn't a laboratory" in dialog.service_text("printing", "")
+    assert "laboratory" not in dialog.answer(1, "printing").text
+
+
+def test_nearest_food_leaves_out_where_you_are():
+    for start in ("cheers", "gomgom"):
+        text = make_dialog().answer(1, f"nearest food to {start}").text.lower()
+        assert "hafu:" in text and f". {start}:" not in text
+
+
 def test_printing_gives_no_dead_link():
     text = make_dialog().answer(1, "Where can I print?").text
     assert "📄 Library\n📍 Building 1" in text
+    assert "photocopying" not in text and "Printing services" not in text
     assert "confirmed" not in text and "http" not in text and "None" not in text
 
 

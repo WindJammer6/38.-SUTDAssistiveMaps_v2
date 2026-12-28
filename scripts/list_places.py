@@ -1,21 +1,25 @@
-"""Writes data/README.md: every place SAM knows, and which ones have their own photo.
+"""Writes data/README.md: every place SAM knows, and which ones have their own photo. Also
+fills in the table of missing room numbers in the main README.
 
     uv run python scripts/list_places.py
 
 Run it after changing anything in data/. A test fails if the page is out of date.
 """
 
+import json
 import re
 from collections import defaultdict
 from pathlib import Path
 
 from sam.campus import load_buildings
-from sam.directory import Place, load_places
+from sam.directory import DESCRIPTIONS_FILE, Place, describes, load_places
 from sam.photos import Photos
 from sam.services import load_bus_stops, load_services
 from sam.trains import TrainTimes
 
 README = Path(__file__).resolve().parents[1] / "data" / "README.md"
+MAIN_README = README.parents[1] / "README.md"
+START, END = "<!-- missing-rooms:start -->", "<!-- missing-rooms:end -->"
 TITLES = {
     "0": "Design AI Fab Lab",
     "51": "Block 51",
@@ -69,12 +73,34 @@ def missing_numbers(places: list[Place]) -> list[list[str]]:
     return rows
 
 
+def with_missing_numbers(page: str) -> str:
+    """The main README, with its table of missing room numbers filled in."""
+    before, rest = page.split(START)
+    rows = table(["Building", "Level", "Numbers"], missing_numbers(load_places()))
+    return "\n".join([before + START, *rows[:-1], END + rest.split(END)[1]])
+
+
 def without_photo(places: list[Place], photos: Photos) -> list[list[str]]:
     rows = defaultdict(list)
     for p in sorted(places, key=lambda p: (p.building.zfill(3), p.floor, p.code)):
         if not photos.find(p.where, *p.codes, p.name)[1]:
             rows[p.building, floor_title(p)].append(p.label)
     return [[building, floor, "; ".join(names)] for (building, floor), names in rows.items()]
+
+
+def sources(places: list[Place]) -> tuple[list[list[str]], str]:
+    """The pages behind the descriptions, and the places nothing was found for."""
+    rows, unknown = defaultdict(list), ""
+    for row in json.loads(DESCRIPTIONS_FILE.read_text(encoding="utf-8")):
+        named = [p for p in places if describes(row, p)]
+        names = ", ".join(
+            row["places"] if any("*" in n for n in row["places"]) else [p.label for p in named]
+        )
+        if row["source"]:
+            rows[row["source"]].append(names)
+        elif row["about"].startswith("Nothing found"):
+            unknown = "; ".join(p.label for p in named)
+    return [[f"<{link}>", "; ".join(names)] for link, names in rows.items()], unknown
 
 
 def credits(photos: Photos) -> list[list[str]]:
@@ -92,6 +118,7 @@ def credits(photos: Photos) -> list[list[str]]:
 
 def build() -> str:
     places, photos = load_places(), Photos()
+    pages, unknown = sources(places)
     own = sum(photos.find(p.where, *p.codes, p.name)[1] for p in places)
     lines = [
         "# Places SAM knows",
@@ -103,6 +130,10 @@ def build() -> str:
         f"station at the end. {own} of the {len(places)} have a photo of their own. "
         '"Building only" means SAM shows a photo of the building and says it isn\'t the exact '
         "spot.",
+        "",
+        '**What it is for:** a short description that helps Gemini pick the right place. "Fab Lab" '
+        "alone doesn't say which room has the 3D printers, but its description does. Similar "
+        "places, such as the think tanks, share one. See [where they come from](#descriptions).",
         "",
         "## Floors in each building",
         "",
@@ -131,14 +162,25 @@ def build() -> str:
                     ", ".join(p.codes) if p.has_room_code else "",
                     p.name,
                     p.type,
+                    p.about,
                     photo_count(photos, p.where, *p.codes, p.name),
                 ]
                 for p in found
             ]
-            lines += [f"### {title}", "", *table(["Room", "Name", "Type", "Photos"], rows)]
+            headings = ["Room", "Name", "Type", "What it is for", "Photos"]
+            lines += [f"### {title}", "", *table(headings, rows)]
     lines += ["## Food and printing", ""]
-    rows = [[s.name, s.location, photo_count(photos, s.location, s.name)] for s in load_services()]
-    lines += table(["Name", "Where", "Photos"], rows)
+    rows = [
+        [
+            s.name,
+            s.location,
+            ". ".join(t[0].upper() + t[1:] for t in (s.about, s.details) if t),
+            s.hours or "",
+            photo_count(photos, s.location, s.name),
+        ]
+        for s in load_services()
+    ]
+    lines += table(["Name", "Where", "What it has", "Hours", "Photos"], rows)
     lines += ["## Bus stops and MRT", ""]
     rows = [
         [s.name, f"{s.road}, bus stop {s.code}", photo_count(photos, s.road, s.name)]
@@ -160,6 +202,15 @@ def build() -> str:
         "## Places without their own photo",
         "",
         *table(["Building", "Level", "Places"], without_photo(places, photos)),
+        '## Where the descriptions come from <a name="descriptions"></a>',
+        "",
+        "They are kept in `data/descriptions.json`, not copied word for word, and were checked "
+        "on 28 December 2026. These follow a web page:",
+        "",
+        *table(["Page", "Places"], pages),
+        "The rest are worked out from the room's name, its door sign or the author's knowledge, so "
+        f"some may be off. Nothing was found for these: {unknown}.",
+        "",
         "## Photo credits",
         "",
         "The author took every photo except these. The campus map was drawn by "
@@ -172,4 +223,6 @@ def build() -> str:
 
 if __name__ == "__main__":
     README.write_text(build(), encoding="utf-8", newline="\n")
-    print(f"Wrote {README}")
+    page = with_missing_numbers(MAIN_README.read_text(encoding="utf-8"))
+    MAIN_README.write_text(page, encoding="utf-8", newline="\n")
+    print(f"Wrote {README} and the missing rooms in {MAIN_README}")

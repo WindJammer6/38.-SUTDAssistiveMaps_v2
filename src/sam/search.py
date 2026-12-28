@@ -41,6 +41,7 @@ STOPWORDS = set(
 ABBREVIATIONS = {
     "tt": "think tank",
     "thinktank": "think tank",
+    "fablab": "fab lab",
     "lt": "lecture theatre",
     "cc": "cohort classroom",
     "mph": "multipurpose hall",
@@ -83,6 +84,11 @@ def tokenize(text: str) -> list[str]:
             word = word[:-1]
         tokens.extend(ABBREVIATIONS.get(word, word).split())
     return tokens
+
+
+def _stem(word: str) -> str:
+    """The same for "print", "printer" and "printing"."""
+    return re.sub(r"(?:ing|er|ed)$", "", word) if len(word) > 5 else word
 
 
 def _drop_bare_filters(tokens: list[str]) -> tuple[str, ...]:
@@ -131,6 +137,8 @@ class CampusSearch:
                     words.update(key)
             self._words[place.code] = words
         self._frequency = Counter(w for words in self._words.values() for w in words)
+        self._purposes = {p.about: set(map(_stem, tokenize(p.about))) for p in places}
+        self._purpose_frequency = Counter(w for words in self._purposes.values() for w in words)
 
     def get(self, code: str) -> Place | None:
         return self._by_code.get(code.lower())
@@ -141,6 +149,19 @@ class CampusSearch:
         if codes:
             return [p for p in dict.fromkeys(map(self.get, codes)) if p]
         return self._mentions(_drop_bare_filters(tokenize(query)))[0]
+
+    def by_purpose(self, query: str) -> tuple[Place, ...]:
+        """Places whose description fits best: "3D printing", "counselling"."""
+        if re.search(r"\b\d+\b", query):
+            return ()  # "think tank 99" is a name, not a need
+        wanted = set(map(_stem, tokenize(query)))
+        scores = {}
+        for about, words in self._purposes.items():
+            shared = wanted & words
+            if any(self._purpose_frequency[w] <= COMMON_WORD_LIMIT for w in shared):
+                scores[about] = len(shared)
+        best = max(scores.values(), default=0)
+        return tuple(p for p in self.places if scores.get(p.about) == best)
 
     def search(self, query: str) -> Result:
         tokens = _drop_bare_filters(tokenize(query))

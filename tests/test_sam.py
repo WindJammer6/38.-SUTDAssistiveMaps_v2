@@ -160,8 +160,8 @@ def fake_context():
 def test_telegram_sends_a_place(dialog):
     update = SimpleNamespace(effective_chat=SimpleNamespace(id=7))
     context = fake_context()
-    asyncio.run(send(update, context, dialog.answer(7, "TT20")))
-    assert "Room 2.305" in context.bot.send_photo.call_args.kwargs["caption"]
+    asyncio.run(send(update, context, dialog.answer(7, "2.303")))
+    assert "Room 2.303" in context.bot.send_photo.call_args.kwargs["caption"]
 
 
 def test_telegram_buttons_lead_to_a_place(dialog):

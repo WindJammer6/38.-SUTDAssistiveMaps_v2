@@ -264,5 +264,14 @@
   {"file": "one_stop_centre.jpg", "shows": "the One Stop Centre", "year": null, "places": ["One Stop Centre"], "buildings": [], "by": "unknown"},
   {"file": "block_51.jpg", "shows": "Block 51 from the pond", "year": 2026, "places": ["Housing Block 51"], "buildings": ["51"]},
   {"file": "block_53.jpg", "shows": "Block 53 from outside", "year": 2026, "places": ["Housing Block 53", "Hostel Drop-off Point at Block 53"], "buildings": ["53"]},
-  {"file": "playground.jpg", "shows": "the playground beside Block 53", "year": 2026, "places": ["Playground"], "buildings": []}
+  {"file": "playground.jpg", "shows": "the playground beside Block 53", "year": 2026, "places": ["Playground"], "buildings": []},
+  {"file": "tennis_courts_2.jpg", "shows": "the courts", "year": null, "places": ["Tennis Courts"], "buildings": [], "by": "unknown"},
+  {"file": "canteen_2.jpg", "shows": "the seats", "year": null, "places": ["SUTD Canteen"], "buildings": [], "by": "unknown"},
+  {"file": "library_2.jpg", "shows": "a cubicle for self-study", "year": null, "places": ["Library"], "buildings": [], "by": "unknown"},
+  {"file": "library_3.jpg", "shows": "small group booths", "year": null, "places": ["Library"], "buildings": [], "by": "unknown"},
+  {"file": "2.101_2.jpg", "shows": "inside", "year": null, "places": ["2.101"], "buildings": [], "by": "unknown"},
+  {"file": "classroom.jpg", "shows": "a typical classroom", "year": null, "places": ["1.308", "1.309", "1.310", "1.312", "1.313", "1.314", "1.315", "1.408", "1.409", "1.410", "1.413", "1.414", "1.415", "1.416", "1.503", "1.506", "1.508", "1.509", "1.510", "1.513", "1.514", "1.603", "1.604", "1.608", "1.609", "2.201", "2.202", "2.203", "2.304", "2.305", "2.307", "2.308", "2.310", "2.311", "2.405", "2.406", "2.413", "2.503", "2.504", "2.506", "2.507", "2.514", "2.606", "2.607", "2.617A"], "buildings": [], "by": "unknown"},
+  {"file": "dyson_studio.jpg", "shows": "inside a studio", "year": null, "places": ["2.313A", "2.313B", "2.314"], "buildings": [], "by": "unknown"},
+  {"file": "hostel_room.jpg", "shows": "a hostel room", "year": null, "places": ["Hostel Block 55", "Hostel Block 57", "Hostel Block 59", "Housing Block 51", "Housing Block 53"], "buildings": [], "by": "unknown"},
+  {"file": "hostel_room_2.jpg", "shows": "a desk and bed in a hostel room", "year": null, "places": ["Hostel Block 55", "Hostel Block 57", "Hostel Block 59", "Housing Block 51", "Housing Block 53"], "buildings": [], "by": "unknown"}
 ]

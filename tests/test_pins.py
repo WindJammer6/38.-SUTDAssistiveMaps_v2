@@ -23,7 +23,7 @@ def dialog():
 
 def test_every_outlet_and_stop_is_on_or_beside_campus(dialog):
     library = dialog.search.get("Library")
-    assert len(FOOD) == 6
+    assert len(FOOD) == 7
     for item in [*FOOD, *load_bus_stops()]:
         assert distance(library.lat, library.lng, item) < OFF_CAMPUS_METRES / 2, item.name
 
@@ -68,7 +68,7 @@ def test_near_a_place(dialog, message, first):
 def test_near_a_place_keeps_the_dish(dialog):
     text = dialog.answer(1, "halal food near the library").text
     assert "Gomgom" in text and "Hafu" not in text
-    assert "can't confirm halal certification" in text
+    assert "check with the stall" in text
 
 
 def test_near_a_shared_location(dialog):
@@ -97,7 +97,7 @@ def test_unknown_buttons_expire(dialog):
 def test_llm_tool_covers_food_and_stops(dialog):
     nearby = next(t for t in make_tools(dialog, dialog.search) if t.name == "find_nearby")
     food = json.loads(nearby.invoke({"place": "2.505", "type": "food"}))["places"]
-    assert len(food) == 6 and food[0]["name"] in ("Gomgom", "Luckin Coffee")
+    assert len(food) == 7 and food[0]["name"] in ("Gomgom", "Luckin Coffee")
     stops = json.loads(nearby.invoke({"place": "Library", "type": "Bus stop"}))["places"]
     assert stops[0]["name"] == "Opp SUTD"
 

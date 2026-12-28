@@ -4,6 +4,7 @@ import json
 import re
 from collections.abc import Iterable
 from dataclasses import dataclass, replace
+from fnmatch import fnmatchcase
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parents[2] / "data"
@@ -14,6 +15,7 @@ SPORTS_FILE = DATA / "sports_and_music.json"
 MORE_FILE = DATA / "more_places.json"
 SIGNS_FILE = DATA / "sign_names.json"  # other names, as written on the doors
 FIXES_FILE = DATA / "room_fixes.json"  # records to remove, correct or combine into one
+DESCRIPTIONS_FILE = DATA / "descriptions.json"  # what each place is for
 
 ROOM_CODE = re.compile(r"(?<![\d.])\d{1,2}\.\d{3}[a-z]?(?:[.-]\d{1,2})?(?![\da-z])", re.I)
 
@@ -40,6 +42,7 @@ class Place:
     note: str | None = None  # where it is, if a building and level would mislead
     more_codes: tuple[str, ...] = ()  # its other rooms, such as the upper door of an auditorium
     more_floors: tuple[int, ...] = ()  # and the other levels it is on
+    about: str = ""  # what it is for, to help the LLM choose
 
     @property
     def codes(self) -> tuple[str, ...]:
@@ -88,6 +91,11 @@ def combine(first: Place, others: list[Place], codes: list[str]) -> Place:
     )
 
 
+def describes(row: dict, place: Place) -> bool:
+    """Similar places share a description, so it can name them as "Think Tank *"."""
+    return any(fnmatchcase(n, wanted) for wanted in row["places"] for n in (place.code, place.name))
+
+
 def load_places(path: Path = DATA_FILE, hostel_path: Path = HOSTEL_FILE) -> list[Place]:
     rows = json.loads(path.read_text(encoding="utf-8"))
     fixes = json.loads(FIXES_FILE.read_text(encoding="utf-8"))
@@ -108,7 +116,7 @@ def load_places(path: Path = DATA_FILE, hostel_path: Path = HOSTEL_FILE) -> list
                 name=fixes["rename"].get(row["code"], row["name"]),
                 building=str(row["building"]),
                 floor=int(row["floor"]),
-                type=row["type"],
+                type=fixes["retype"].get(row["code"], row["type"]),
                 lat=float(row["lat"]),
                 lng=float(row["lng"]),
                 approximate=bool(row.get("coordApprox", False)),
@@ -124,4 +132,8 @@ def load_places(path: Path = DATA_FILE, hostel_path: Path = HOSTEL_FILE) -> list
     for codes in fixes["combine"]:
         first, others = known[codes[0]], [known.pop(c) for c in codes[1:] if c in known]
         known[first.code] = combine(first, others, codes)
-    return list(known.values())
+    descriptions = json.loads(DESCRIPTIONS_FILE.read_text(encoding="utf-8"))
+    return [
+        replace(p, about=next((row["about"] for row in descriptions if describes(row, p)), ""))
+        for p in known.values()
+    ]

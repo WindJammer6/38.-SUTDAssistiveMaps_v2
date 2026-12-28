@@ -213,7 +213,7 @@ def test_the_halal_warning_is_added_by_code():
     agent, _ = make_agent(
         call("find_services", kind="food", query="halal"), AIMessage("Gomgom has halal food.")
     )
-    assert "can't confirm halal certification" in agent.answer("halal?").text
+    assert "check with the stall" in agent.answer("halal?").text
 
 
 @pytest.mark.parametrize(
@@ -376,7 +376,9 @@ def test_questions_about_surroundings_reach_the_llm():
 # The question set
 
 
-@pytest.mark.parametrize("name, size", [("questions.json", 100), ("holdout.json", 25)])
+@pytest.mark.parametrize(
+    "name, size", [("questions.json", 100), ("holdout.json", 25), ("purpose.json", 12)]
+)
 def test_question_set_is_sound(name, size):
     from pathlib import Path
 

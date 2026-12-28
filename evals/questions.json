@@ -73,7 +73,7 @@
   {"group": "services", "q": "food", "all": ["Canteen", "Gomgom"]},
   {"group": "services", "q": "I'm starving", "any": ["Canteen", "Gomgom", "Hafu", "Wok Paradise"]},
   {"group": "services", "q": "somewhere to get caffeine", "all": ["Luckin"]},
-  {"group": "services", "q": "halal options", "all": ["Gomgom", "certif"]},
+  {"group": "services", "q": "halal options", "all": ["Gomgom", "Wok Paradise", "check with the stall"]},
   {"group": "services", "q": "I feel like something spicy", "all": ["Hafu"]},
   {"group": "services", "q": "what time does the canteen close on weekdays", "all": ["7pm"]},
   {"group": "services", "q": "is the canteen open on Sunday", "all": ["Sat"]},

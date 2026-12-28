@@ -29,6 +29,7 @@ class Service:
     lat: float | None = None
     lng: float | None = None
     approximate: bool = False  # the position is a neighbour's
+    details: str = ""  # the stalls, or what else is there. Lists leave it out
 
 
 @dataclass(frozen=True)

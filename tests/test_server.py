@@ -139,10 +139,12 @@ def sent(monkeypatch):
             calls.append((name, fields))
         me = {"id": 1, "is_bot": True, "first_name": "SAM", "username": "sam_test_bot"}
         message = {"message_id": 1, "date": 0, "chat": {"id": 7, "type": "private"}}
-        if name == "sendPhoto":
+        if name in ("sendPhoto", "sendMediaGroup"):
             size = {"file_id": "a", "file_unique_id": "b", "width": 1280, "height": 960}
             message["photo"] = [size]
         result = me if name == "getMe" else True if name.startswith("answer") else message
+        if name == "sendMediaGroup":
+            result = [message] * len(json.loads(fields["media"]))
         return 200, json.dumps({"ok": True, "result": result}).encode()
 
     monkeypatch.setattr(HTTPXRequest, "do_request", do_request)
@@ -196,17 +198,24 @@ def time():
 
 
 def texts(sent, chat=None):
+    def text(name, fields):
+        if name == "sendMediaGroup":
+            return json.loads(fields["media"])[0]["caption"]
+        return fields["text"] if name == "sendMessage" else fields["caption"]
+
     return [
-        fields["text"] if name == "sendMessage" else fields["caption"]
+        text(name, fields)
         for name, fields in sent
-        if name in ("sendMessage", "sendPhoto") and chat in (None, int(fields["chat_id"]))
+        if name in ("sendMessage", "sendPhoto", "sendMediaGroup")
+        and chat in (None, int(fields["chat_id"]))
     ]
 
 
-def test_answers_with_a_photo(table, sent, time):
-    Awake(table, time).receive(message(1, "TT20"))
-    assert [name for name, _ in sent] == ["sendPhoto"]
-    assert "Room 2.305" in texts(sent)[0]
+@pytest.mark.parametrize("room, method", [("2.303", "sendPhoto"), ("2.305", "sendMediaGroup")])
+def test_answers_with_photos(table, sent, time, room, method):
+    Awake(table, time).receive(message(1, room))
+    assert [name for name, _ in sent] == [method]
+    assert f"Room {room}" in texts(sent)[0]
 
 
 def test_remembers_the_chat_after_sleeping(table, sent, time):

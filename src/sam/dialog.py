@@ -93,7 +93,10 @@ FIRST_LAST = re.compile(
     r"\b(?:first|last|earliest|latest|start|end|open|close|until|tomorrow|weekdays?|weekends?|"
     r"holidays?|\w+day(?<!today))\b"
 )
-HALAL_NOTE = "\nI can't confirm halal certification. Please ask the outlet."
+HALAL_NOTE = (
+    "\nHalal details are as of 28 Dec 2026, from an SUTD student and SUTD's website. "
+    "Please check with the stall."
+)
 HEADINGS = {"food": "🍽️ Places to eat on campus", "printing": "🖨️ Printing on campus"}
 GREETING = re.compile(r"(?:hi|hello|hey|yo|good (?:morning|afternoon|evening))(?: there| sam)*")
 
@@ -158,6 +161,20 @@ def describe(place: Place) -> str:
     if place.lift_lobby:
         lines.append(f"Nearest lift: {place.lift_lobby}")
     if place.approximate:
+        lines.append("Its position on the map is approximate.")
+    return "\n".join(lines)
+
+
+def describe_service(service: Service) -> str:
+    """One outlet, laid out like any other place."""
+    lines = [service.name, service.location]
+    if service.about:
+        lines.append(service.about[0].upper() + service.about[1:])
+    if service.kind == "food" and service.details:
+        lines.append(service.details)
+    if service.hours:
+        lines.append(f"Hours: {service.hours}")
+    if service.approximate:
         lines.append("Its position on the map is approximate.")
     return "\n".join(lines)
 
@@ -303,13 +320,17 @@ class Dialog:
         self, services: list[Service], message: str, places: Iterable[Place] = ()
     ) -> Reply:
         """The list, with a pin for a single outlet or a button for each of several."""
-        text, places = self._list_services(services, message), tuple(places)
+        places = tuple(places)
+        if len(services) == 1:
+            text = describe_service(services[0])
+            if "halal" in plain(message).split():
+                text += "\n" + HALAL_NOTE
+        else:
+            text = self._list_services(services, message)
         mapped = [s for s in services if s.lat is not None]
         pin, choices = None, ()
         if len(services) == 1 and mapped:
             pin = service_pin(services[0])
-            if services[0].approximate:
-                text += "\n\nIts position on the map is approximate."
         elif mapped:
             choices = tuple(Choice(s.name, f"food:{s.name}") for s in mapped)
             text += "\n\nTap one to see where it is."
@@ -433,9 +454,10 @@ class Dialog:
         self, kind: str, lat: float, lng: float, start: str = "you", message: str = ""
     ) -> Reply:
         lines, choices = [f"Closest to {start} ({kind}):"], []
-        for number, (metres, item) in enumerate(
-            self.extras_by_distance(kind, lat, lng, message), 1
-        ):
+        found = self.extras_by_distance(kind, lat, lng, message)
+        if kind == FOOD:  # not the outlet they are at
+            found = [pair for pair in found if not f"{start} ".startswith(f"{pair[1].name} ")]
+        for number, (metres, item) in enumerate(found, 1):
             if kind == FOOD:
                 where = item.location + (", position approximate" if item.approximate else "")
                 choices.append(Choice(item.name, f"food:{item.name}"))
@@ -453,12 +475,15 @@ class Dialog:
         return Reply("\n".join(lines), choices=tuple(choices))
 
     @staticmethod
-    def _list_services(services: list[Service], message: str) -> str:
+    def _list_services(services: list[Service], message: str, details: bool = False) -> str:
         lines = [HEADINGS[services[0].kind]] if len(services) > 1 else []
         for service in services:
             icon = "🍴" if service.kind == "food" else "📄"
-            about = service.about[0].upper() + service.about[1:]
-            lines.append(f"\n{icon} {service.name}\n📍 {service.location}\n{about}")
+            lines.append(f"\n{icon} {service.name}\n📍 {service.location}")
+            if service.about:
+                lines.append(service.about[0].upper() + service.about[1:])
+            if details and service.details:
+                lines.append(service.details)
             if service.hours:
                 lines.append(f"🕒 Hours: {service.hours}")
         if "halal" in plain(message).split():
@@ -712,7 +737,8 @@ class Dialog:
     # Plain-text answers for the LLM agent's tools.
 
     def service_text(self, kind: str, query: str) -> str:
-        return self._list_services(self._services.of_kind(kind, query), query)
+        """The same list with every stall, for the LLM."""
+        return self._list_services(self._services.of_kind(kind, query), query, details=True)
 
     def bus_text(self, service: str) -> str:
         service = service.upper().removeprefix("BUS").strip()
