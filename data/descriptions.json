@@ -46,7 +46,7 @@
   {"about": "A research lab of the Engineering Systems and Design (ESD) pillar.", "places": ["1.715"], "source": null},
   {"about": "A waiting room.", "places": ["2.103"], "source": null},
   {"about": "The central gathering area on the ground level.", "places": ["Campus Centre"], "source": null},
-  {"about": "A convenience store for snacks, drinks and everyday items.", "places": ["Cheers"], "source": null},
+  {"about": "A convenience store for snacks, drinks and everyday items. It is unmanned and open 24 hours, every day. Enter with the FairPrice app.", "places": ["Cheers"], "source": "https://www.sutd.edu.sg/campus-life/fnb-and-services/retail/"},
   {"about": "A counter for general questions, when it isn't clear which office to ask.", "places": ["One Stop Centre"], "source": null},
   {"about": "The IT help desk, for problems with laptops, accounts or the network.", "places": ["2.204"], "source": null},
   {"about": "The office that runs SUTD's IT systems.", "places": ["2.205"], "source": null},

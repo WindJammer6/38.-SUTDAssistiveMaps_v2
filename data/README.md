@@ -151,7 +151,7 @@ There is no Building 4. It isn't clear whether one is planned, or whether the nu
 | 2.101, 2.302 | Auditorium | Lecture Theatre | A hall for large talks, performances and events. | 3 |
 | 2.103 | Waiting Room | Facility | A waiting room. | 1 |
 |  | Campus Centre | Facility | The central gathering area on the ground level. | 1 |
-|  | Cheers Convenience Store | Facility | A convenience store for snacks, drinks and everyday items. | 1 |
+|  | Cheers Convenience Store | Facility | A convenience store for snacks, drinks and everyday items. It is unmanned and open 24 hours, every day. Enter with the FairPrice app. | 1 |
 |  | One Stop Centre | Facility | A counter for general questions, when it isn't clear which office to ask. | 1 |
 
 ### Level 2
@@ -536,13 +536,13 @@ There is no Building 4. It isn't clear whether one is planned, or whether the nu
 
 | Name | Where | What it has | Hours | Photos |
 | --- | --- | --- | --- | --- |
-| SUTD Canteen | Building 2, Level 2 (#02-201) | Chicken rice, vegetarian (halal), Muslim food (halal), noodles, mixed rice, soup, Japanese and Western, drinks and fruit. Stalls: Dong Sheng Chicken Rice, Uncle Lim's Vegetarian Kitchen (halal), Shanghai Pao Fan, Hafu Express (Japanese and Western), SK Corner (mixed vegetable rice), Canopy Coffee (drinks and fruit), Prince Handmade Noodles, Wish Padang (Muslim food, halal), Stall 4 is coming soon | Mon-Fri 7:30am-7pm, Sat 8am-2pm | 2 |
-| Wok Paradise Food Court | Building 2, Level 1 (#01-206), near the Auditorium | Noodles and dumplings, wok stir-fry, Korean hotplate; all halal. Stalls: Flowmee 食光里 (noodles and dumplings), Wok Paradise 云锦小炒 (mini wok stir-fry), Korean Hotplate 韩式铁板烧 |  | 2 |
-| Gomgom | Building 2, Level 1 (#01-202A), facing Lobby F | Sandwiches and subs; SUTD lists it as a halal option |  | 1 |
-| Luckin Coffee | Building 2, Level 1 (#01-202), beside Gomgom | Coffee and drinks |  | 1 |
-| Hafu | Building 2, Level 1 (#01-203), facing the MRT entrance | Mala, claypot and rice bowls |  | 1 |
-| Cayenne's by Daa.Gengs | Building 2, Level 1 (#01-204), beside the MRT entrance | Western and Asian fusion, build-your-own salads, kueh for dessert; Muslim-owned and halal |  | 1 |
-| Cheers | Building 2, Level 1 (#01-201) | Convenience store with snacks and drinks |  | 1 |
+| SUTD Canteen | Building 2, Level 2 (#02-201) | Chicken rice, vegetarian (halal), Muslim food (halal), noodles, mixed rice, soup, Japanese and Western, drinks and fruit. Stalls: Dong Sheng Chicken Rice, Uncle Lim's Vegetarian Kitchen (halal), Shanghai Pao Fan, Hafu Express (Japanese and Western), SK Corner (mixed vegetable rice), Canopy Coffee (drinks and fruit), Prince Handmade Noodles, Wish Padang (Muslim food, halal), Stall 4 is coming soon | Mon-Fri 7:30am-7pm, Sat 8am-2pm. From SUTD's website, 29 Dec 2026 | 2 |
+| Wok Paradise Food Court | Building 2, Level 1 (#01-206), near the Auditorium | Noodles and dumplings, wok stir-fry, Korean hotplate; all halal. Stalls: Flowmee 食光里 (noodles and dumplings), Wok Paradise 云锦小炒 (mini wok stir-fry), Korean Hotplate 韩式铁板烧 | Mon-Sat 8am-7pm for the noodle stall; the others may differ. From Google Maps, 29 Dec 2026 | 2 |
+| Gomgom | Building 2, Level 1 (#01-202A), facing Lobby F | Sandwiches and subs; SUTD lists it as a halal option | Mon-Fri 8:30am-8pm, Sat-Sun 10am-6pm. From Google Maps, 29 Dec 2026 | 1 |
+| Luckin Coffee | Building 2, Level 1 (#01-202), beside Gomgom | Coffee and drinks | Mon-Fri 7:30am-6pm in term time, 8am-4pm in vacations. From a notice of its opening, October 2026 | 1 |
+| Hafu | Building 2, Level 1 (#01-203), facing the MRT entrance | Mala, claypot and rice bowls | Daily 10am-8pm. From Google Maps, 29 Dec 2026 | 1 |
+| Cayenne's by Daa.Gengs | Building 2, Level 1 (#01-204), beside the MRT entrance | Western and Asian fusion, build-your-own salads, kueh for dessert; Muslim-owned and halal | Mon-Fri 9am-10pm, Sat 12pm-10pm. From Google Maps, 29 Dec 2026 | 1 |
+| Cheers | Building 2, Level 1 (#01-201) | Unmanned convenience store with snacks and drinks (enter with the FairPrice app) | 24 hours, every day. From Cheers' website, 29 Dec 2026 | 1 |
 | Library | Building 1 | Printing on paper. The library also has discussion rooms to book and cubicles for self-study |  | 4 |
 | Pi Lab | Building 1, Level 5 (1.505) | Used only for printing on paper. It isn't a laboratory |  | Building only |
 | Hostel meeting rooms | Some meeting rooms in the hostel blocks have a printer | For residents' privacy, I don't have much information about the inside of the hostels. Printing on paper |  | None |
@@ -564,6 +564,12 @@ People also ask for these. SAM answers from this table, and doesn't have the exa
 | If you ask for | SAM says |
 | --- | --- |
 | Toilet | There are toilets all around campus, so just follow the signs. I don't keep a list of exactly where each one is. |
+| Rubbish Bin | Come on man... Do you really expect me to know where each rubbish bin is on campus? |
+| Building 4 | We don't talk about Building 4. (It doesn't exist.) |
+| Girlfriend | I do maps, not miracles. |
+| GPA | Last seen in Week 1. |
+| Cat | They find you. |
+| Escape SUTD | Graduate. Or take the Downtown Line. |
 | Locker | There are lockers all around campus, but I don't keep a list of exactly where they are. |
 | Clinic | SUTD doesn't have a clinic or a nursing room. |
 | Prayer Room | SUTD doesn't have a prayer room or a quiet room. |
@@ -632,6 +638,7 @@ They are kept in `data/descriptions.json`, not copied word for word, and were ch
 | <https://www.sutd.edu.sg/news-listing/sutd-and-ongong-establish-air-studio/> | Architect-in-Residence (AiR) (1.616) |
 | <https://www.sutd.edu.sg/dmand/about/resources/> | Digital Manufacturing and Design (DManD) Centre (1.706); Digital Manufacturing and Design (DManD) Research Studio (1.707); Digital Manufacturing and Design (1.708) |
 | <https://www.sutd.edu.sg/epd/about/academic-facilities/dyson-sutd-innovation-studios/> | ARMS SIX (1.712); DS-01 (2.313A), DS-02 (2.313B), DS-03 (2.314) |
+| <https://www.sutd.edu.sg/campus-life/fnb-and-services/retail/> | Cheers Convenience Store |
 | <https://www.sutd.edu.sg/swic/> | SUTD Wireless Innovation Centre (2.204A) |
 | <https://fcp.sutd.edu.sg/2022/09/19/launch-of-sutds-future-communications-connectivity-fcc-lab-on-19-september-2022/> | AI Mega Centre (2.301) |
 | <https://sg.finance.yahoo.com/news/heres-sutd-support-flight-testing-033027221.html> | Aerial Arena (2.400) |

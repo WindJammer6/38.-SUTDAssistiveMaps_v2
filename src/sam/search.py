@@ -177,7 +177,10 @@ class CampusSearch:
     def known_answer(self, query: str) -> KnownAnswer | None:
         """For "where are the toilets", or "is there a climbing wall"."""
         tokens = tuple(tokenize(query))
-        return next((known for ask, known in self._answers if _contains(tokens, ask)), None)
+        for ask, known in self._answers:
+            if tokens == ask if known.whole else _contains(tokens, ask):
+                return known
+        return None
 
     def mentioned(self, query: str) -> list[Place]:
         """Places a longer question names in full, or by room code."""

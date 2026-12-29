@@ -179,7 +179,7 @@ def build() -> str:
                 for t in (s.about, s.details, s.stalls and f"Stalls: {', '.join(s.stalls)}")
                 if t
             ),
-            s.hours or "",
+            f"{s.hours}. From {s.hours_from}" if s.hours else "",
             photo_count(photos, s.location, s.name),
         ]
         for s in load_services()
@@ -197,7 +197,10 @@ def build() -> str:
         "People also ask for these. SAM answers from this table, and doesn't have the exact "
         "location of any toilet or locker.",
         "",
-        *table(["If you ask for", "SAM says"], [[a.asks[0], a.answer] for a in load_answers()]),
+        *table(
+            ["If you ask for", "SAM says"],
+            [[a.asks[0], a.answer] for a in load_answers()],
+        ),
         "## Room numbers not seen yet",
         "",
         "Room numbers on a level normally run on from 01, so these gaps may be rooms that aren't "

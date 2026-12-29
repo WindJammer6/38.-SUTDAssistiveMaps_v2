@@ -18,9 +18,10 @@
       "Stall 4 is coming soon"
     ],
     "hours": "Mon-Fri 7:30am-7pm, Sat 8am-2pm",
+    "hours_from": "SUTD's website, 29 Dec 2026",
     "keywords": ["drink", "japanese", "western", "halal", "stall", "dong", "sheng", "uncle", "lim", "shanghai", "pao", "fan", "canopy", "prince", "handmade", "wish", "padang"],
     "source": "https://www.sutd.edu.sg/campus-life/fnb-and-services",
-    "checked_on": "2026-12-28",
+    "checked_on": "2026-12-29",
     "confirmed": true
   },
   {
@@ -35,10 +36,11 @@
       "Wok Paradise 云锦小炒 (mini wok stir-fry)",
       "Korean Hotplate 韩式铁板烧"
     ],
-    "hours": null,
+    "hours": "Mon-Sat 8am-7pm for the noodle stall; the others may differ",
+    "hours_from": "Google Maps, 29 Dec 2026",
     "keywords": ["chinese", "flowmee"],
     "source": "https://www.sutd.edu.sg/campus-life/fnb-and-services",
-    "checked_on": "2026-12-28",
+    "checked_on": "2026-12-29",
     "confirmed": true
   },
   {
@@ -48,10 +50,11 @@
     "lat": 1.340731,
     "lng": 103.96255,
     "about": "sandwiches and subs; SUTD lists it as a halal option",
-    "hours": null,
+    "hours": "Mon-Fri 8:30am-8pm, Sat-Sun 10am-6pm",
+    "hours_from": "Google Maps, 29 Dec 2026",
     "keywords": ["sandwich", "sub"],
     "source": "https://www.sutd.edu.sg/campus-life/fnb-and-services",
-    "checked_on": "2026-12-23",
+    "checked_on": "2026-12-29",
     "confirmed": true
   },
   {
@@ -62,10 +65,11 @@
     "lng": 103.96255,
     "approximate": true,
     "about": "coffee and drinks",
-    "hours": null,
+    "hours": "Mon-Fri 7:30am-6pm in term time, 8am-4pm in vacations",
+    "hours_from": "a notice of its opening, October 2026",
     "keywords": ["cafe", "latte"],
     "source": "https://www.sutd.edu.sg/campus-life/fnb-and-services",
-    "checked_on": "2026-12-23",
+    "checked_on": "2026-12-29",
     "confirmed": true
   },
   {
@@ -75,10 +79,11 @@
     "lat": 1.340793,
     "lng": 103.962179,
     "about": "mala, claypot and rice bowls",
-    "hours": null,
+    "hours": "Daily 10am-8pm",
+    "hours_from": "Google Maps, 29 Dec 2026",
     "keywords": ["cafe", "chinese", "spicy"],
     "source": "https://www.sutd.edu.sg/campus-life/fnb-and-services",
-    "checked_on": "2026-12-23",
+    "checked_on": "2026-12-29",
     "confirmed": true
   },
   {
@@ -88,10 +93,11 @@
     "lat": 1.340894,
     "lng": 103.961965,
     "about": "Western and Asian fusion, build-your-own salads, kueh for dessert; Muslim-owned and halal",
-    "hours": null,
+    "hours": "Mon-Fri 9am-10pm, Sat 12pm-10pm",
+    "hours_from": "Google Maps, 29 Dec 2026",
     "keywords": ["salad", "dessert", "kueh", "halal"],
     "source": "https://www.sutd.edu.sg/campus-life/fnb-and-services",
-    "checked_on": "2026-12-28",
+    "checked_on": "2026-12-29",
     "confirmed": true
   },
   {
@@ -100,11 +106,12 @@
     "location": "Building 2, Level 1 (#01-201)",
     "lat": 1.340762,
     "lng": 103.962688,
-    "about": "convenience store with snacks and drinks",
-    "hours": null,
+    "about": "unmanned convenience store with snacks and drinks (enter with the FairPrice app)",
+    "hours": "24 hours, every day",
+    "hours_from": "Cheers' website, 29 Dec 2026",
     "keywords": ["convenience", "store", "shop", "minimart", "snack"],
     "source": "https://www.sutd.edu.sg/campus-life/fnb-and-services/retail/",
-    "checked_on": "2026-12-28",
+    "checked_on": "2026-12-29",
     "confirmed": true
   },
   {

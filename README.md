@@ -8,14 +8,14 @@ SUTD Assistive Maps, or SAM, is a Telegram bot that helps students and visitors 
 - Professor finder in SUTD
 - Bus timings for bus stops near SUTD
 - Train timing for Upper Changi MRT (the closest MRT to SUTD)
-- Food stores
+- Food stores, with their opening hours
 - Printing locations, and the cash machine
 - Weather forecast for the next two hours
 - Understands other languages and replies in them. Chinese, Malay, Tamil, Spanish, French and Japanese have been tested. Others may work too
   - **How it works:** `assistant.py` checks the language of each message. The simple search only knows English, so other languages go to the agent in `agent.py`. There, Gemini looks the answer up in English with SAM's tools, then replies in the user's language
   - **At the daily limit:** without Gemini, SAM goes back to English until midnight. It can still find a room code such as 2.305, but otherwise asks for the question in English. See [Daily limits](#limits)
 
-**Commands:** `/about`, `/buses`, `/busstops`, `/trains`, `/weather`, `/food` and `/printing`, or just ask in your own words. `/help` shows examples.
+**Commands:** `/about`, `/buses`, `/busstops`, `/trains`, `/weather`, `/food` and `/printing`, or just ask in your own words. `/help` shows examples, and `/suggest` says how to send the author an idea or report a mistake.
 
 Link to original SAM: https://t.me/SUTDMapBot  
 Link to SAM v2: https://t.me/sam_version2_bot  
@@ -287,12 +287,12 @@ Bus times, train disruptions and the weather are fetched live when someone asks.
 | Floors in each building | Checked by the author, a student of SUTD | `data/buildings.json` |
 | 57 more places, such as Upper Changi MRT, Cheers, the One Stop Centre, the tennis courts, the playground, the drop-off points, the three car parks and the antique buildings | Door signs, photographed on 27 and 28 December 2026, and the author. The preschool is from [SUTD's website](https://www.sutd.edu.sg/campus-life/fnb-and-services/childcare-preschool-services/). Building 3's rooms on Levels 4 to 7 come from the directory board at Lift Lobby J, without room numbers. Some positions © OpenStreetMap contributors (ODbL), and the rest are approximate | `data/more_places.json` |
 | Other names for 18 rooms, mostly from their doors | Door signs, photographed on 27 and 28 December 2026, and the author | `data/sign_names.json` |
-| Things that aren't rooms, such as the toilets and the climbing wall. See [below](#not-rooms) | The author. NAMIC's room is from [SUTD's website](https://www.sutd.edu.sg/namic) | `data/common_questions.json` |
+| Things that aren't rooms, such as the toilets and the climbing wall, and a few jokes. See [below](#not-rooms) | The author. NAMIC's room is from [SUTD's website](https://www.sutd.edu.sg/namic) | `data/common_questions.json` |
 | Rooms to combine, correct or leave out. A place with several doors, such as the Auditorium (2.101 and 2.302), is one record | Door signs, and the author | `data/room_fixes.json` |
 | What each place is for: a short description of every room and place, shown in replies and used by Gemini to pick the right one. See [below](#descriptions) | SUTD's web pages, door signs and the author, on 28 December 2026. [Every description and its source](data/README.md#descriptions) | `data/descriptions.json` |
 | Hostel blocks 51, 53, 55, 57 and 59 | © OpenStreetMap contributors (ODbL). They replace modSUTD's single "Hostel" | `data/hostel_blocks.json` |
 | Music rooms, squash courts, outdoor basketball court and street soccer (futsal) court | © OpenStreetMap contributors (ODbL), copied on 25 December 2026. SUTD's [sports centre page](https://www.sutd.edu.sg/Campus-Life/Sports-and-Recreation-Centre) confirms that it has them. The music rooms' numbers are from their doors. OpenStreetMap doesn't name the soccer court's sport, so that was checked against photos | `data/sports_and_music.json` |
-| Food, printing and the cash machine | [SUTD's website](https://www.sutd.edu.sg/campus-life/fnb-and-services), with a source link and checked date for each. The Pi Lab, the hostel printers and most halal details are from the author. Positions © OpenStreetMap contributors (ODbL) | `data/services.json` |
+| Food, printing and the cash machine | [SUTD's website](https://www.sutd.edu.sg/campus-life/fnb-and-services), with a source link and checked date for each. The Pi Lab, the hostel printers and most halal details are from the author. SUTD gives opening hours only for the canteen, so the others are from [Cheers](https://cheers.com.sg/store/cheers-sutd/), Google Maps and a notice of Luckin Coffee's opening ([which is which](data/README.md#food-printing-and-cash)). Positions © OpenStreetMap contributors (ODbL) | `data/services.json` |
 | Photos | 259 photos from the author, made smaller, without location data, and with faces blurred or people cropped out. Four more are from [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Singapore_University_of_Technology_and_Design), by Smuconlaw and zhenkang ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), two of the bus stops are from [KartaView](https://kartaview.org), taken in 2023 ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), and 15 were found online, so their owners aren't known. [Photo credits](data/README.md#photo-credits) lists them. A place without its own photo gets one of its building, and the caption says so | `data/photos/`, listed in `data/photos.json` |
 | Campus map | Drawn by `scripts/draw_map.py`, after the directory board on campus. It is a sketch, not to scale | `data/photos/campus_map.png` |
 | Bus stops and headings | [SUTD's website](https://www.sutd.edu.sg/contact-us/directions-to-sutd/), [BusRouter SG](https://busrouter.sg) and LTA DataMall | `data/bus_stops.json` |
@@ -326,6 +326,8 @@ SAM has a short answer ready for these, with or without Gemini:
 | If you ask for | SAM says |
 |---|---|
 | Toilets | They are all around campus, so just follow the signs. SAM doesn't have a list of their exact locations |
+| Rubbish bins | "Come on man... Do you really expect me to know where each rubbish bin is on campus?" |
+| Building 4, the campus cats and a few others | More jokes. [All of them](data/README.md#things-that-arent-rooms) |
 | Lockers | They are all around campus too, and SAM doesn't have a list of their exact locations |
 | A clinic or nursing room | SUTD doesn't have one |
 | A prayer room or quiet room | SUTD doesn't have one |
@@ -378,7 +380,7 @@ SAM answers from its own copy of the records, so a change on campus doesn't make
 | What changes | What SAM does |
 |---|---|
 | Bus times, train disruptions, weather | Always up to date, because SAM fetches them when asked. If a feed is down, SAM says so |
-| A room is renamed, moved or closed, or a food stall changes | Gives the old details until the record is updated |
+| A room is renamed, moved or closed, or a food stall changes or has new hours | Gives the old details until the record is updated |
 | A new room opens | Says it can't find it, and may suggest places with similar names |
 | modSUTD changes its list | Nothing, until the new list is copied in |
 | Train times | Copied from LTA's timetable, so `scripts/fetch_train_times.py` has to be run again when LTA changes it |
@@ -639,5 +641,3 @@ These come up often in AI engineering, and each one is in this project:
 | Idempotency | Handling the same message twice does no harm | `server.py`, `store.py` |
 | Cold start | The wait while a sleeping server wakes up | `infra/main.bicep` |
 | CI/CD | Testing and releasing each change automatically | `.github/workflows/ci.yml` |
-
-**What I want to learn next:** running the evals with Gemini before every release, scoring real answers from the live bot, and when a vector database is worth it.

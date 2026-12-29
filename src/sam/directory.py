@@ -34,11 +34,12 @@ class KnownAnswer:
     asks: tuple[str, ...]
     answer: str
     place: str | None = None  # the code of the place it is in, if SAM knows it
+    whole: bool = False  # a joke, so only if nothing else is asked: not "food with my girlfriend"
 
 
 def load_answers(path: Path = QUESTIONS_FILE) -> list[KnownAnswer]:
     rows = json.loads(path.read_text(encoding="utf-8"))
-    return [KnownAnswer(tuple(r["asks"]), r["answer"], r.get("place")) for r in rows]
+    return [KnownAnswer(**{**row, "asks": tuple(row["asks"])}) for row in rows]
 
 
 @dataclass(frozen=True)

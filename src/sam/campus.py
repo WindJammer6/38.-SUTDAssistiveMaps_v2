@@ -2,6 +2,7 @@
 
 import json
 from dataclasses import dataclass
+from html import escape
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parents[2] / "data"
@@ -24,14 +25,19 @@ def load_buildings(path: Path = DATA / "buildings.json") -> list[Building]:
     return [Building(tuple(r["numbers"]), r["name"], r["floors"]) for r in rows]
 
 
-def about_text() -> str:
-    """Goes under the campus map, so it has to stay short."""
-    buildings = "\n".join(f"• {b.name}: {b.height}" for b in load_buildings())
+def about_html() -> str:
+    """Goes under the campus map in Telegram, so it has to stay short."""
+    # &#160; is a space that never splits "12 floors" over two lines.
+    buildings = "\n".join(
+        f"• {escape(b.name)}: <b>{b.height.replace(' ', '&#160;')}</b>" for b in load_buildings()
+    )
     return (
-        f"SUTD's campus\n{buildings}\nThere is no Building 4.\n\n"
-        "How to read a room code\n"
-        "2.410 is Building 2, Level 4, room 10.\n"
-        "• 61.103 is Block 61, Level 1, room 3.\n"
-        "• 1.410A is next to 1.410.\n"
-        "• 5.101-16 is a smaller room in the area 5.101."
+        f"<b>🏢 Buildings</b>\n{buildings}\n"
+        "<i>There is no Building 4.</i>\n\n"
+        "<b>🔢 How to read a room code</b>\n"
+        "<blockquote><b>2.410</b>\nBuilding 2 → Level 4 → Room 10</blockquote>\n"
+        "• <b>61.103</b>: Block 61, Level 1, room 3\n"
+        "• <b>1.410A</b>: next to 1.410\n"
+        "• <b>5.101-16</b>: a smaller room inside 5.101\n\n"
+        "Send me any room code and I'll show you where it is."
     )

@@ -103,6 +103,13 @@ FIRST_LAST = re.compile(
     r"\b(?:first|last|earliest|latest|start|end|open|close|until|tomorrow|weekdays?|weekends?|"
     r"holidays?|\w+day(?<!today))\b"
 )
+# "Is Cheers open now?", "what time does Gomgom close"
+OPENING = re.compile(r"\b(?:open|opens|opening|close|closes|closed|closing|hours?)\b")
+OPENING_WORDS = re.compile(
+    rf"{OPENING.pattern}|\b(?:times?|timings?|now|still|today|tonight|tomorrow|until|till|late|when|"
+    r"yet|weekdays?|weekends?|(?:public )?holidays?|(?:mon|tues|wednes|thurs|fri|satur|sun)days?)\b"
+)
+HOURS_NOTE = "Hours can differ in vacations and on public holidays."
 HALAL_NOTE = (
     "\nHalal details are as of 28 Dec 2026, from an SUTD student and SUTD's website. "
     "Please check with the stall."
@@ -206,6 +213,8 @@ def describe_service(service: Service) -> str:
         lines.append(service.stall_list)
     if service.hours:
         lines.append(f"Hours: {service.hours}")
+    if service.hours_vary:
+        lines.append(HOURS_NOTE)
     if service.approximate:
         lines.append("Its position on the map is approximate.")
     return "\n".join(lines)
@@ -284,12 +293,17 @@ class Dialog:
         if topic:
             return self._follow_up(chat_id, topic)
         around = None
-        known = self.search.known_answer(message)
+        # "Prof Bin" isn't after a rubbish bin.
+        about_prof = re.search(r"\bprof", plain(message))
+        known = None if about_prof else self.search.known_answer(message)
         if not NEGATION.search(plain(message)):
             if known and not known.place:
                 self._last.pop(chat_id, None)
                 # "the library and a toilet" also asks for something else.
                 return Reply(known.answer, sure=" and " not in plain(message))
+            if outlets := self._asks_hours_of(message):
+                self._last.pop(chat_id, None)
+                return self._service_reply(outlets, message)
             around = self._near_place(chat_id, message)
             if around and around.sure:
                 return around
@@ -375,6 +389,12 @@ class Dialog:
             "Try a room code like 2.305 or a name like Think Tank 20.",
             sure=False,
         )
+
+    def _asks_hours_of(self, message: str) -> list[Service]:
+        text = plain(message)
+        if not OPENING.search(text) or re.search(r"\bclose to\b", text):
+            return []
+        return self._services.mentioned(OPENING_WORDS.sub(" ", text))
 
     def _group(self, name: str) -> Reply:
         """What a group of similar places is for, and all of them by building and level."""
@@ -571,6 +591,8 @@ class Dialog:
                 lines.append(f"🕒 Hours: {service.hours}")
         if "halal" in plain(message).split():
             lines.append(HALAL_NOTE)
+        if any(s.hours_vary for s in services):
+            lines.append(f"\n{HOURS_NOTE}")
         oldest = date.fromisoformat(min(s.checked_on for s in services))
         changing = "outlets" if services[0].kind == "food" else "services"
         lines.append(f"\nListed on {oldest.day} {oldest:%b %Y}; {changing} can change.")

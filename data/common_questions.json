@@ -1,5 +1,11 @@
 [
   {"asks": ["Toilet", "Washroom", "Restroom", "Bathroom", "Loo"], "answer": "There are toilets all around campus, so just follow the signs. I don't keep a list of exactly where each one is."},
+  {"asks": ["Rubbish Bin", "Rubbish", "Bin", "Dustbin", "Trash", "Trashcan", "Garbage", "Litter", "Recycling", "Recycle", "Throw Away"], "answer": "Come on man... Do you really expect me to know where each rubbish bin is on campus?"},
+  {"asks": ["Building 4"], "answer": "We don't talk about Building 4. (It doesn't exist.)"},
+  {"asks": ["Girlfriend", "Boyfriend", "GF", "BF", "Soulmate"], "answer": "I do maps, not miracles.", "whole": true},
+  {"asks": ["GPA", "Motivation", "Did My GPA Go", "Did My Motivation Go", "Lost My Motivation"], "answer": "Last seen in Week 1.", "whole": true},
+  {"asks": ["Cat", "Campus Cat", "SUTD Cat", "School Cat"], "answer": "They find you.", "whole": true},
+  {"asks": ["Escape SUTD", "Escape School", "Escape Campus", "Escape From SUTD"], "answer": "Graduate. Or take the Downtown Line.", "whole": true},
   {"asks": ["Locker", "Bag Storage", "Leave Bag", "Store Bag", "Keep Bag"], "answer": "There are lockers all around campus, but I don't keep a list of exactly where they are."},
   {"asks": ["Clinic", "Sick Bay", "Nursing Room", "Lactation Room", "Breastfeeding Room"], "answer": "SUTD doesn't have a clinic or a nursing room."},
   {"asks": ["Prayer Room", "Prayer", "Pray", "Surau", "Musholla", "Quiet Room", "Meditation Room"], "answer": "SUTD doesn't have a prayer room or a quiet room."},

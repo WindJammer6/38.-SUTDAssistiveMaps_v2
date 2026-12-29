@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
-from sam.search import SERVICES, tokenize
+from sam.search import FILLER, SERVICES, tokenize
 
 DATA = Path(__file__).resolve().parents[2] / "data"
 
@@ -31,6 +31,11 @@ class Service:
     approximate: bool = False  # the position is a neighbour's
     details: str = ""  # what else is there. Lists leave it out, and the stalls
     stalls: tuple[str, ...] = ()
+    hours_from: str = ""  # where the hours are from, for data/README.md
+
+    @property
+    def hours_vary(self) -> bool:
+        return bool(self.hours) and not self.hours.startswith("24 hours")
 
     @property
     def stall_list(self) -> str:
@@ -80,7 +85,7 @@ class ServiceSearch:
         if kind == "printing" and set(tokenize(query)) & set(SERVICES["cash"]):
             kinds.add("cash")  # /printing asks for both
         everything = [s for s in self.services if s.kind in kinds]
-        wanted = set(tokenize(query)) - GENERIC
+        wanted = set(tokenize(query)) - GENERIC - FILLER
         return [s for s in everything if wanted & self._words[s]] or everything
 
     def mentioned(self, query: str) -> list[Service]:

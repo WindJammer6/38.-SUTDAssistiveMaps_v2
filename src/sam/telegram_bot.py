@@ -30,7 +30,7 @@ from telegram.ext import (
 from telegram.request import HTTPXRequest
 
 from sam.assistant import Assistant, build_assistant
-from sam.campus import about_text
+from sam.campus import about_html
 from sam.dialog import HELP, Pin, Reply
 from sam.photos import BUILDING, Photo, Photos
 
@@ -50,6 +50,7 @@ I can also help with:
 🌦️ /weather: weather forecast
 🍽️ /food: places to eat
 🖨️ /printing: where to print, and the cash machine
+💡 /suggest: share an idea, or report a mistake
 
 You can write in English, 中文, Bahasa Melayu, தமிழ் or another language.
 
@@ -71,10 +72,20 @@ COMMANDS = {
     "weather": "🌦️ Weather forecast for the next 2 hours",
     "food": "🍽️ Places to eat on campus",
     "printing": "🖨️ Where to print or get cash on campus",
+    "suggest": "💡 Share an idea, or report a mistake",
 }
 
+SUGGEST = """💡 Got an idea, or found a mistake?
+
+Please PM the author, @Jetwei, on Telegram. I can't pass messages on myself, so anything you type \
+here won't reach them.
+
+If I got something wrong, tell them what you asked and what I said.
+
+Thank you for helping to make SAM better! 🙏"""
+
 # Lines that start with one of these are headings, so they are shown in bold.
-HEADING = re.compile(r"^(?:🚌|🚏|🚇|📅|🗓|🍽|🍴|🖨|📄|🏧|⛈|🌧|🌫|💨|⛅|☁|🌙|☀).*$", re.M)
+HEADING = re.compile(r"^(?:🚌|🚏|🚇|📅|🗓|🍽|🍴|🖨|📄|🏧|⛈|🌧|🌫|💨|⛅|☁|🌙|☀|💡).*$", re.M)
 
 PHOTOS = Photos()
 PHOTO_CREDITS = (
@@ -220,10 +231,19 @@ def build_app(token: str, sam: Assistant) -> Application:
         await send(update, context, Reply(f"{HELP}\n\nCommands:\n{commands}"))
 
     async def on_about(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-        photos = PHOTOS.album("about")
-        caption = f'{escape(about_text())}\n\n<a href="{PHOTO_CREDITS}">Photo and map credits</a>'
-        if not await send_photos(context.bot, update.effective_chat.id, photos, caption):
-            await send(update, context, Reply(about_text()))
+        chat_id, photos = update.effective_chat.id, PHOTOS.album("about")
+        text = f'{about_html()}\n\n<a href="{PHOTO_CREDITS}">Map credits</a>'
+        if not await send_photos(context.bot, chat_id, photos, text):
+            await context.bot.send_message(
+                chat_id,
+                text,
+                parse_mode=ParseMode.HTML,
+                reply_markup=None,
+                link_preview_options=LinkPreviewOptions(is_disabled=True),
+            )
+
+    async def on_suggest(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+        await send(update, context, Reply(SUGGEST))
 
     async def answer(update: Update, context: ContextTypes.DEFAULT_TYPE, question: str) -> None:
         # A thread, because bus and rain answers wait on the network.
@@ -288,6 +308,7 @@ def build_app(token: str, sam: Assistant) -> Application:
     app.add_handler(CommandHandler("weather", on_weather))
     app.add_handler(CommandHandler("food", on_food))
     app.add_handler(CommandHandler("printing", on_printing))
+    app.add_handler(CommandHandler("suggest", on_suggest))
     app.add_handler(MessageHandler(filters.COMMAND, on_help))  # unknown commands
     app.add_handler(MessageHandler(filters.TEXT, on_text))
     app.add_handler(CallbackQueryHandler(on_button))

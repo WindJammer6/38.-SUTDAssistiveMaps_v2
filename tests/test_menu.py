@@ -82,13 +82,20 @@ def test_about_shows_the_campus_map_and_explains_room_codes():
     assert run("/about", photo) == (None, None)  # one picture, with the text under it
     assert photo.call_args.kwargs["filename"] == "campus_map.png"
     caption = photo.call_args.kwargs["caption"]
-    assert "Building 5: 6 floors" in caption and "no Building 4" in caption
-    assert "2.410 is Building 2, Level 4, room 10." in caption and "#photo-credits" in caption
+    assert "Building 5: <b>6&#160;floors</b>" in caption and "no Building 4" in caption
+    assert "<b>2.410</b>\nBuilding 2 → Level 4 → Room 10" in caption and "#photo-credits" in caption
 
 
 def test_about_still_answers_without_its_photos():
     text, _ = run("/about")
-    assert "12 floors" in text and "2.410 is Building 2" in text
+    assert "12&#160;floors" in text and "<b>2.410</b>\nBuilding 2" in text
+
+
+def test_suggest_points_to_the_author():
+    for command in ("/suggest", "/suggest add more jokes"):
+        text, _ = run(command)
+        assert "PM the author, @Jetwei," in text and "Thank you" in text
+        assert "won't reach them" in text  # or people would think that SAM passed it on
 
 
 def test_weather():

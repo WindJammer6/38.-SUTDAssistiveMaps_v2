@@ -12,7 +12,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 OUT = Path(__file__).resolve().parents[1] / "data" / "photos" / "campus_map.png"
-LEFT, TOP, RIGHT, BOTTOM = 175, 130, 1105, 1400  # the part of the board to show
+LEFT, TOP, RIGHT, BOTTOM = 175, 232, 1105, 1290  # the part of the board to show
 ZOOM = 1.5
 SMOOTH = 2  # drawn larger, then shrunk, for clean edges
 FONTS = ("arialbd.ttf", "DejaVuSans-Bold.ttf", "Arial Bold.ttf")
@@ -209,8 +209,8 @@ class Map:
 
 def draw() -> Image.Image:
     board = Map()
-    board.words("SUTD campus map", 30, (330, 168), INK)
-    board.words("A sketch, not to scale", 15, (271, 200), "#6b665c")
+    board.words("SUTD campus map", 30, (330, 268), INK)
+    board.words("A sketch, not to scale", 15, (271, 298), "#6b665c")
     for pond in PONDS:
         board.shape(pond, WATER)
     for points, width in PATHS:
@@ -243,9 +243,9 @@ def draw() -> Image.Image:
         board.words(text, 12, where, INK, PAPER if "Bus" in text else WATER)
     for spot in SPOTS:
         board.marker(*spot)
-    board.north(1060, 168)
+    board.north(1060, 270)
     for number, (kind, (meaning, _)) in enumerate(MARKERS.items()):
-        x, y = 200 + 300 * (number % 3), 1325 + 40 * (number // 3)
+        x, y = 200, 334 + 32 * number
         board.marker(kind, x, y)
         board.draw.text(at(x + 20, y), meaning, INK, font(15), anchor="lm")
     size = board.image.width // SMOOTH, board.image.height // SMOOTH

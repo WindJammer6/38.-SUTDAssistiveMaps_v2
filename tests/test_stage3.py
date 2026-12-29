@@ -8,6 +8,7 @@ from fakes import NOW, bus, bus_feed, forecast_feed, make_dialog
 
 from sam.live import BusArrivals, FeedError, RainForecast, fetch_json
 from sam.search import CampusSearch, Kind
+from sam.services import load_services
 
 # Rain
 
@@ -162,12 +163,15 @@ def test_network_errors_become_feed_errors(monkeypatch):
 # Food and printing
 
 
-@pytest.mark.parametrize("message", ["food", "I'm hungry", "where can I eat", "food near me"])
+@pytest.mark.parametrize(
+    "message",
+    ["food", "I'm hungry", "where can I eat", "food near me", "where can I eat with my girlfriend"],
+)
 def test_food_lists_every_outlet(message):
     text = make_dialog().answer(1, message).text
     for name in ("SUTD Canteen", "Wok Paradise", "Gomgom", "Luckin", "Hafu", "Cayenne's", "Cheers"):
         assert name in text
-    assert "Listed on 23 Dec 2026" in text and "https://www.sutd.edu.sg/" in text
+    assert "Listed on 29 Dec 2026" in text and "https://www.sutd.edu.sg/" in text
 
 
 @pytest.mark.parametrize(
@@ -196,10 +200,41 @@ def test_one_outlet_looks_like_any_other_place():
     dialog = make_dialog()
     assert dialog.answer(1, "luckin").text == (
         "Luckin Coffee\nBuilding 2, Level 1 (#01-202), beside Gomgom\nCoffee and drinks\n"
+        "Hours: Mon-Fri 7:30am-6pm in term time, 8am-4pm in vacations\n"
+        "Hours can differ in vacations and on public holidays.\n"
         "Its position on the map is approximate."
     )
     assert "\nHours: Mon-Fri" in dialog.pick(1, "food:SUTD Canteen").text
     assert dialog.pick(1, "food:Cheers").text.startswith("Cheers\nBuilding 2, Level 1 (#01-201)\n")
+
+
+@pytest.mark.parametrize(
+    "message, start, hours",
+    [
+        ("is cheers open now?", "Cheers\n", "Hours: 24 hours, every day"),
+        ("what time does gomgom close", "Gomgom\n", "Hours: Mon-Fri 8:30am-8pm, Sat-Sun 10am-6pm"),
+        ("Hafu opening hours", "Hafu\n", "Hours: Daily 10am-8pm"),
+        ("is the canteen still open on saturday", "SUTD Canteen\n", "Sat 8am-2pm"),
+        ("food", "🍽️ Places to eat", "🕒 Hours: Mon-Fri 9am-10pm, Sat 12pm-10pm"),
+    ],
+)
+def test_opening_hours(message, start, hours):
+    reply = make_dialog().answer(1, message)
+    assert reply.sure and reply.text.startswith(start) and hours in reply.text
+    # An unmanned shop doesn't close for the holidays.
+    assert ("Hours can differ" in reply.text) == (start != "Cheers\n")
+
+
+def test_every_outlet_has_hours_and_says_where_they_are_from():
+    for service in load_services():
+        assert bool(service.hours) == bool(service.hours_from) == (service.kind == "food")
+
+
+def test_opening_hours_of_other_places_are_not_made_up():
+    dialog = make_dialog()
+    assert not dialog.answer(1, "is the library open now").sure
+    assert "First and last trains" in dialog.answer(1, "what time does the mrt open").text
+    assert dialog.answer(1, "close to gomgom").text.startswith("Closest to Gomgom")
 
 
 def test_the_stalls_are_for_one_outlet_and_the_llm():

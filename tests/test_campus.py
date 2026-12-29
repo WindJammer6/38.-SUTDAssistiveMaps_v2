@@ -288,6 +288,9 @@ def test_a_wrong_type_is_corrected():
 @pytest.mark.parametrize(
     "message, answer",
     [
+        ("where is the nearest rubbish bin", "Come on man... Do you really expect me"),
+        ("where can I throw this away", "each rubbish bin is on campus?"),
+        ("dustbins near the library", "each rubbish bin is on campus?"),
         ("where are the toilets", "follow the signs"),
         ("nearest washroom to TT1", "follow the signs"),
         ("lockers", "lockers all around campus"),
@@ -304,6 +307,34 @@ def test_things_without_a_known_spot(message, answer):
     assert answer in reply.text and reply.sure and not reply.place
     search = {t.name: t for t in make_tools(dialog, dialog.search)}["search_places"]
     assert answer in json.loads(search.invoke({"query": message}))["answer"]
+
+
+@pytest.mark.parametrize(
+    "message, joke",
+    [
+        ("where is building 4", "We don't talk about Building 4."),
+        ("Where can I find a girlfriend?", "I do maps, not miracles."),
+        ("where is my GPA", "Last seen in Week 1."),
+        ("where are the campus cats", "They find you."),
+        ("how do I escape SUTD", "Graduate. Or take the Downtown Line."),
+    ],
+)
+def test_jokes(message, joke):
+    reply = make_dialog().answer(1, message)
+    assert reply.sure and reply.text.startswith(joke) and not reply.choices
+
+
+@pytest.mark.parametrize(
+    "message",
+    ["study with my boyfriend", "how to check my GPA", "where to buy cat food", "escape room"],
+)
+def test_jokes_dont_hide_a_real_question(message):
+    jokes = [known.answer for known in load_answers() if known.whole]
+    assert len(jokes) == 4 and make_dialog().answer(1, message).text not in jokes
+
+
+def test_a_professor_is_not_a_rubbish_bin():
+    assert "rubbish" not in make_dialog().answer(1, "prof bin").text
 
 
 def test_a_toilet_and_a_place_is_left_to_the_llm():
