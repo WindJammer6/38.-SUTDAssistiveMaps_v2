@@ -103,6 +103,15 @@ def with_map_link(text: str, pin: Pin) -> str:
     return f"{text}\n\nMap: {link}"
 
 
+def with_bold_name(html: str, name: str) -> str:
+    """The place's name in bold: the line with only its name, or else where it is first named."""
+    name = re.escape(escape(name))
+    html, found = re.subn(rf"^{name}$", r"<b>\g<0></b>", html, count=1, flags=re.M)
+    if found or "<b>" in html:  # a heading, such as a bus stop's, is bold already
+        return html
+    return re.sub(rf"(?<!\w){name}(?!\w)", r"<b>\g<0></b>", html, count=1, flags=re.I | re.A)
+
+
 def photo_note(pin: Pin) -> str:
     building = f"Building {BUILDING.search(pin.address)[1]}"
     return f"The photo shows {building}, not the exact spot."
@@ -167,6 +176,8 @@ async def send(update: Update, context: ContextTypes.DEFAULT_TYPE, reply: Reply)
         pin, names = Pin(place.name, place.where, place.lat, place.lng), [*place.codes, place.name]
     text = with_map_link(reply.text, pin) if pin else escape(reply.text, quote=False)
     text = HEADING.sub(r"<b>\g<0></b>", text)
+    if title := pin.name if pin else reply.title:
+        text = with_bold_name(text, title)
     photos, exact = PHOTOS.find(pin.address, *names) if pin else ([], False)
     if keyboard:
         photos = photos[:1]  # Telegram doesn't allow buttons under an album

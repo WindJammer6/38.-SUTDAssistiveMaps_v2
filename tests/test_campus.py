@@ -2,6 +2,7 @@
 
 import json
 import sys
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -179,6 +180,65 @@ def test_a_place_can_be_found_by_what_it_is_for(need, code):
     assert code in [p.code for p in make_dialog().search.by_purpose(need)]
 
 
+def test_replies_say_what_a_place_is_for():
+    dialog = make_dialog()
+    for reply in (dialog.answer(1, "TT20"), dialog.pick(1, "2.305")):
+        details, about = reply.text.split("\n\n")
+        assert "Room 2.305" in details and about.startswith("A small classroom")
+    assert "Exit E opens at Building 2" in dialog.answer(1, "upper changi mrt").text
+    assert "Exit E" not in dialog.answer(1, "next train").text  # they didn't ask where it is
+
+
+def test_replies_leave_out_a_description_that_was_not_found():
+    text = make_dialog().answer(1, "hobby shop").text
+    assert "2.303" in text and "Nothing found" not in text
+
+
+@pytest.mark.parametrize("message", ["Whats at the library", "tell me about the library"])
+def test_whats_there_comes_before_where_it_is(message):
+    reply = make_dialog().answer(1, message)
+    assert reply.sure and reply.place.name == "Library"  # so it never needs the LLM
+    assert reply.text.index("cubicles") < reply.text.index("Building 1, Level 1")
+    assert reply.text.count("cubicles") == 1
+
+
+@pytest.mark.parametrize("message", ["where is the library", "what level is the library on"])
+def test_where_it_is_still_comes_first(message):
+    text = make_dialog().answer(1, message).text
+    assert text.index("Building 1, Level 1") < text.index("cubicles")
+
+
+def test_whats_there_when_nothing_is_known():
+    text = make_dialog().answer(1, "what is the hobby shop").text
+    assert "I don't know what it is for" in text and "2.303" in text
+
+
+def test_large_sets_of_similar_places_have_a_group_name():
+    shared = Counter(p.description for p in PLACES if p.description)
+    for place in PLACES:
+        assert place.group or shared[place.description] <= 3, place
+        assert len(f"group:{place.group}".encode()) <= 64  # Telegram's limit for a button
+
+
+def test_a_group_lists_all_its_places():
+    dialog = make_dialog()
+    reply = dialog.pick(1, "group:Think tanks")
+    assert "group discussions" in reply.text and reply.place is None
+    assert "• Building 2, Level 3: Think Tank 19 to 22" in reply.text and len(reply.choices) == 8
+    assert dialog.pick(1, reply.choices[0].data).place.name == "Think Tank 1"
+    assert dialog.answer(1, "what are think tanks for") == reply
+    for name in dialog.search.groups:
+        assert len(dialog.pick(1, f"group:{name}").text) < 4096
+    assert "expired" in dialog.pick(1, "group:Old name").text
+
+
+def test_without_the_llm_different_kinds_of_place_are_offered():
+    reply = make_dialog().answer(1, "Where to study with friends?")
+    labels = [c.label for c in reply.choices]
+    assert {"Cohort classrooms", "Library"} <= set(labels) and not reply.sure
+    assert not any("Lab" in label for label in labels)  # "a lab for studying materials"
+
+
 def test_a_name_with_a_number_is_not_a_need():
     assert make_dialog().search.by_purpose("think tank 99") == ()  # not the lab on thinking
 
@@ -260,7 +320,7 @@ def test_a_toilet_and_a_place_is_left_to_the_llm():
         ("where is the running track", "The running track is in the Stadium.", "Stadium"),
         ("soccer field", "The soccer field is in the Stadium.", "Stadium"),
         ("taxi stand", "is the drop-off point at the library", "Library Drop-off Point"),
-        ("bicycle parking", "beside Lecture Theatre 1", "1.102"),
+        ("bicycle parking", "beside Lecture Theatre 1, and around the hostels", "1.102"),
         ("NAMIC", "National Additive Manufacturing Innovation Cluster", "1.706"),
     ],
 )

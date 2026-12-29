@@ -4,6 +4,7 @@ These test the wiring and safety rules. How well a real LLM does is measured by 
 """
 
 import json
+import re
 from types import SimpleNamespace
 
 import pytest
@@ -16,8 +17,10 @@ from sam.agent import (
     AgentError,
     CampusAgent,
     NoReplyError,
+    in_wrong_language,
     load_model,
     make_tools,
+    phrases,
     unsupported,
 )
 from sam.assistant import (
@@ -79,7 +82,7 @@ def test_a_place_on_two_levels_is_found_on_both():
     for level in (1, 3):
         result = json.loads(tools()["search_places"].invoke({"building": "2", "level": level}))
         if level == 1:
-            assert "2.101 and 2.302" in {p["code"] for p in result["places"]}
+            assert "2.101 and 2.302" in {p.get("code") for p in result["places"]}
         found = [p for p in make_dialog().search.places if p.name == "Auditorium"]
         assert level in found[0].floors
     record = json.loads(tools()["search_places"].invoke({"query": "auditorium"}))["places"][0]
@@ -92,6 +95,51 @@ def test_an_answer_naming_the_second_room_still_brings_the_place():
         AIMessage("The Auditorium's upper door is 2.302."),
     )
     assert [p.code for p in agent.answer("way in upstairs?").places] == ["2.101"]
+
+
+def test_similar_rooms_are_one_result():
+    search = tools()["search_places"]
+
+    def names(**args):
+        places = json.loads(search.invoke(args))["places"]
+        return [p.get("group") or p["name"] for p in places]
+
+    assert {"Cohort classrooms", "Library"} <= set(names(query="study with friends"))
+    assert "Think tanks" in names(query="group discussion")
+    # Particular rooms are still listed one by one.
+    assert "Think Tank 27" in names(type="Think Tank", building="1", level=6)
+    assert "Think Tank 20" in names(query="think tanks in building 2 level 3")
+
+
+def test_options_are_of_different_kinds():
+    needs = ["self-study", "group discussion", "lounge"]
+    found = json.loads(tools()["suggest_options"].invoke({"needs": needs}))["options"]
+    names = [o["option"] for o in found]
+    assert {"Cohort classrooms", "Think tanks", "Library", "Root Cove"} <= set(names)
+    assert not any(re.search(r"\d", name) for name in names)  # no single rooms from a group
+    assert len(names) == len(set(names)) <= 8 and all(o["about"] for o in found)
+    assert json.loads(tools()["suggest_options"].invoke({"needs": ["zzz"]}))["options"] == []
+
+
+def test_options_become_buttons_in_the_order_of_the_answer():
+    options = "It depends:\n• Library: cubicles\n• Cohort classrooms: tables\nWhich one?"
+    dialog = make_dialog()
+    agent, _ = make_agent(call("suggest_options", needs=["self-study"]), AIMessage(options))
+    sam = Assistant(dialog, agent)
+    reply = sam.answer(1, "somewhere for my friends and I")
+    assert reply.place is None
+    assert [c.data for c in reply.choices] == ["Library", "group:Cohort classrooms"]
+    assert "Cohort Classroom 1" in sam.pick(1, reply.choices[1].data).text
+
+
+def test_a_numbered_room_is_not_an_offer_of_its_group():
+    agent, _ = make_agent(
+        call("search_places", query="group discussion"),
+        call("search_places", type="Think Tank"),
+        AIMessage("Try Think Tank 1 (1.308)."),
+    )
+    answer = agent.answer("somewhere to talk")
+    assert answer.groups == () and [p.code for p in answer.places] == ["1.308"]
 
 
 def test_nearby_tool():
@@ -217,6 +265,37 @@ def test_answers_without_a_tool_are_nudged_once():
     assert len(model.seen) == 2 and answer.places == ()
 
 
+def test_an_english_answer_to_a_chinese_question_is_sent_back_once():
+    english = "The Library is in Building 1, Level 1. It is a place for reading."
+    lookup = call("search_places", query="library")
+    agent, model = make_agent(lookup, AIMessage(english), AIMessage("图书馆 (Library) 在1号楼。"))
+    assert agent.answer("图书馆在哪里？").text == "图书馆 (Library) 在1号楼。"
+    assert "some of your answer is in English" in model.seen[-1][-1].text
+    agent, model = make_agent(lookup, AIMessage(english))
+    assert agent.answer("图书馆在哪里？").text == english  # still better than no answer
+    assert len(model.seen) == 3
+    agent, model = make_agent(lookup, AIMessage(english))
+    assert agent.answer("where is it").text == english and len(model.seen) == 2
+
+
+@pytest.mark.parametrize(
+    "question, answer, wrong",
+    [
+        ("TT20在几楼？", "Think Tank 20 is on Level 3.", True),
+        ("TT20在几楼？", "Think Tank 20 (2.305) 在 Building 2 的三楼。", False),
+        ("¿Dónde está el gimnasio?", "Gym (61.103). A gym with exercise equipment.", True),
+        ("¿Dónde está el gimnasio?", "El Fitness Centre / Gym está en Building 61.", False),
+        ("Où imprimer ?", "À la Library. It has rooms to book and desks for study.", True),
+        ("Perpustakaan di mana?", "Di Office of Housing, Building 1, Level 1.", False),
+        ("where is the gym", "Gym (61.103). A gym with exercise equipment.", False),
+        ("where is 图书馆 in the campus please", "Library, Building 1", False),
+    ],
+)
+def test_the_language_check(question, answer, wrong):
+    descriptions = phrases("A gym with exercise equipment.")
+    assert in_wrong_language(question, answer, descriptions) is wrong
+
+
 def test_the_halal_warning_is_added_by_code():
     agent, _ = make_agent(
         call("find_services", kind="food", query="halal"), AIMessage("Gomgom has halal food.")
@@ -252,7 +331,7 @@ class FakeAgent:
         self.calls.append((question, background))
         if self.error:
             raise self.error
-        return SimpleNamespace(text=self.text, places=(), tools_used=())
+        return SimpleNamespace(text=self.text, places=(), tools_used=(), groups=())
 
 
 def make_assistant(agent, clock=lambda: 1000.0, now=lambda: NOW):

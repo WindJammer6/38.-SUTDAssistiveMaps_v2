@@ -1,0 +1,17 @@
+[
+  {"group": "open", "q": "Where to study with friends?", "any": ["Think tanks", "Cohort classrooms"], "options": 2},
+  {"group": "open", "q": "where can I study", "all": ["Library"], "options": 2},
+  {"group": "open", "q": "quiet place to do my homework alone", "all": ["Library"], "options": 2},
+  {"group": "open", "q": "where can my team work on our project", "any": ["Think tanks", "Cohort classrooms"], "options": 2},
+  {"group": "open", "q": "somewhere for 5 of us to have a meeting", "any": ["Meeting rooms", "Think tanks"], "options": 2},
+  {"group": "open", "q": "where can I exercise", "any": ["61.103", "Swimming Pool", "Sports Hall"], "options": 2},
+  {"group": "open", "q": "im bored, where can I hang out between classes", "all": ["Root Cove"]},
+  {"group": "open", "q": "我想和朋友一起学习，去哪里好？", "any": ["Think tanks", "Cohort classrooms"], "options": 2},
+  {"group": "one answer", "q": "where can I 3D print", "all": ["5.101-08"], "one": true},
+  {"group": "one answer", "q": "where do I borrow books", "all": ["Library"], "one": true},
+  {"group": "one answer", "q": "I lost my wallet", "all": ["5.109"], "one": true},
+  {"group": "one answer", "q": "I feel stressed and want to talk to someone", "all": ["1.517"], "one": true},
+  {"group": "what's there", "q": "Whats at the library", "all": ["cubicles"], "one": true},
+  {"group": "what's there", "q": "what can I do at root cove", "any": ["karaoke", "pool table"], "one": true},
+  {"group": "what's there", "q": "what are think tanks for", "any": ["discussion"], "options": 2}
+]

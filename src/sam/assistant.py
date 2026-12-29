@@ -8,7 +8,7 @@ import time
 import unicodedata
 from dataclasses import replace
 
-from sam.dialog import MAX_BUTTONS, MEMORY_SECONDS, Dialog, Reply, build_dialog, place_choices
+from sam.dialog import MAX_BUTTONS, MEMORY_SECONDS, Dialog, Reply, build_dialog, option_choices
 from sam.live import clock_time, now_in_singapore
 from sam.store import MemoryLimits
 
@@ -110,6 +110,8 @@ class Assistant:
         pin = reply.place or reply.pin
         if pin:
             self._remember(chat_id, pin.name, reply.text)
+        elif data.startswith("group:"):
+            self._remember(chat_id, data.removeprefix("group:"), reply.text)
         return reply
 
     def answer(self, chat_id: int, message: str, username: str | None = None) -> Reply:
@@ -163,10 +165,17 @@ class Assistant:
                     return None, OUT_FOR_A_MINUTE
             return None, ""
         log.info("Answered by the agent using %s", ", ".join(found.tools_used) or "no tools")
-        if len(found.places) == 1:
+        if len(found.places) == 1 and not found.groups:
             self._dialog.remember_place(chat_id, found.places[0])
             return Reply(found.text, place=found.places[0]), ""
-        return Reply(found.text, choices=place_choices(found.places[:MAX_BUTTONS])), ""
+        said = found.text.lower()
+
+        def position(option) -> int:  # so the buttons are in the same order as the answer
+            names = [option] if isinstance(option, str) else [option.name, *option.codes]
+            return min((i for n in names if (i := said.find(n.lower())) >= 0), default=len(said))
+
+        options = sorted((*found.groups, *found.places), key=position)
+        return Reply(found.text, choices=option_choices(options[:MAX_BUTTONS])), ""
 
     def _recent(self, chat_id: int) -> list[tuple[float, str, str]]:
         cutoff = self._clock() - MEMORY_SECONDS

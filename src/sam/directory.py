@@ -57,7 +57,8 @@ class Place:
     note: str | None = None  # where it is, if a building and level would mislead
     more_codes: tuple[str, ...] = ()  # its other rooms, such as the upper door of an auditorium
     more_floors: tuple[int, ...] = ()  # and the other levels it is on
-    about: str = ""  # what it is for, to help the LLM choose
+    about: str = ""  # what it is for
+    group: str = ""  # the similar places it is one of, such as "Think tanks"
 
     @property
     def codes(self) -> tuple[str, ...]:
@@ -82,6 +83,11 @@ class Place:
         if len(self.floors) > 2 and max(self.floors) - self.floor == len(self.floors) - 1:
             return f"Levels {self.floor} to {max(self.floors)}"
         return f"Levels {join(self.floors)}"
+
+    @property
+    def description(self) -> str:
+        """`about`, unless it only says that nothing was found. That is for the LLM."""
+        return "" if self.about.startswith("Nothing found") else self.about
 
     @property
     def label(self) -> str:
@@ -155,7 +161,9 @@ def load_places(path: Path = DATA_FILE, hostel_path: Path = HOSTEL_FILE) -> list
         first, others = known[codes[0]], [known.pop(c) for c in codes[1:] if c in known]
         known[first.code] = combine(first, others, codes)
     descriptions = json.loads(DESCRIPTIONS_FILE.read_text(encoding="utf-8"))
-    return [
-        replace(p, about=next((row["about"] for row in descriptions if describes(row, p)), ""))
-        for p in known.values()
-    ]
+    places = []
+    for place in known.values():
+        row = next((row for row in descriptions if describes(row, place)), {})
+        about, group = row.get("about", ""), row.get("group", "")
+        places.append(replace(place, about=about, group=group))
+    return places

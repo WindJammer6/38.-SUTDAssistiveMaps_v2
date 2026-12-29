@@ -4,7 +4,7 @@ Written by `scripts/list_places.py` from the files in this folder, so please don
 
 SAM knows 274 rooms and places, plus the food outlets and bus stops at the end. 234 of the 274 have a photo of their own. "Building only" means SAM shows a photo of the building and says it isn't the exact spot.
 
-**What it is for:** a short description that helps Gemini pick the right place. "Fab Lab" alone doesn't say which room has the 3D printers, but its description does. Similar places, such as the think tanks, share one. See [where they come from](#descriptions).
+**What it is for:** a short description, which SAM shows when it finds the place. It also helps Gemini pick the right one: "Fab Lab" alone doesn't say which room has the 3D printers, but its description does. Similar places, such as the think tanks, share one. See [where they come from](#descriptions).
 
 ## Floors in each building
 
@@ -30,8 +30,8 @@ There is no Building 4. It isn't clear whether one is planned, or whether the nu
 
 | Room | Name | Type | What it is for | Photos |
 | --- | --- | --- | --- | --- |
-| 1.102 | Lecture Theatre 1 (Albert Hong) | Lecture Theatre | A large room for lectures and talks. There is bicycle parking beside it. | 1 |
-|  | Library | Facility | A technology and design library, for borrowing books, reading and research. It has discussion rooms to book, small cubicles for self-study, and printing services. Project showcases are sometimes held here. | 4 |
+| 1.102 | Lecture Theatre 1 (Albert Hong) | Lecture Theatre | A large room for lectures and talks. There is bicycle parking beside it, and more around the hostels. | 1 |
+|  | Library | Facility | A technology and design library, for borrowing books, reading and research. It is also a place for self-study and group discussions, much like the think tanks and cohort classrooms, with small cubicles and discussion rooms to book. It has printing services too. Project showcases are sometimes held here. | 4 |
 
 ### Level 2
 
@@ -181,7 +181,7 @@ There is no Building 4. It isn't clear whether one is planned, or whether the nu
 | 2.308 | Cohort Classroom 10 | Cohort Classroom | A classroom, mainly for lessons and tutorials, with tables that can be rearranged. Also used for self-study, group discussions, projects and seminars. | 2 |
 | 2.310 | Think Tank 21 (Kwan Im Thong Hood Cho Temple) | Think Tank | A small classroom, mainly for lessons and tutorials. Also used for group discussions, project work, meetings and seminars. | 2 |
 | 2.311 | Think Tank 22 | Think Tank | A small classroom, mainly for lessons and tutorials. Also used for group discussions, project work, meetings and seminars. | 2 |
-| 2.311A, 2.409A | Root Cove | Facility | A student lounge on two levels for any recreation, not only for ROOT, the student government that runs it. It has karaoke, a pool table, foosball, musical instruments, a pantry, couches and bean bags. | 4 |
+| 2.311A, 2.409A | Root Cove | Facility | A student lounge on two levels to relax, hang out or have fun, not only for ROOT, the student government that runs it. It has karaoke, a pool table, foosball, musical instruments, a pantry, couches and bean bags. | 4 |
 | 2.312, 2.410, 2.511, 2.613, 2.711 | Tech Office | Facility | An office for technical staff. | 5 |
 | 2.313A | DS-01 | Facility | One of the three Dyson-SUTD Innovation Studios, where students build hardware and software projects with guidance from Dyson engineers. | 2 |
 | 2.313B | DS-02 | Facility | One of the three Dyson-SUTD Innovation Studios, where students build hardware and software projects with guidance from Dyson engineers. | 2 |
@@ -572,7 +572,7 @@ People also ask for these. SAM answers from this table, and doesn't have the exa
 | Soccer Field | The soccer field is in the Stadium. |
 | Sports Field | The sports field is in the Stadium. |
 | Taxi Stand | The taxi stand is the drop-off point at the library. |
-| Bicycle Parking | There is bicycle parking beside Lecture Theatre 1. |
+| Bicycle Parking | There is bicycle parking beside Lecture Theatre 1, and around the hostels. |
 | National Additive Manufacturing Innovation Cluster | The National Additive Manufacturing Innovation Cluster (NAMIC) is in room 1.706. |
 
 ## Room numbers not seen yet
@@ -610,6 +610,8 @@ Room numbers on a level normally run on from 01, so these gaps may be rooms that
 | 3 | Level 7 | Board Room; Office of Advancement and Development; Office of Education and Innovation, Level 7; Office of Investment; Senior Management Office |
 | 5 | Level 1 | Scrapyard (5.101-0); Woodwork Section (5.101-06); Assembly space (5.101-07); Fire Command Centre (FCC) (5.108) |
 | 53 | Level 1 | Small Wonder Preschool |
+
+**Still to add: vending machine areas.** SAM doesn't know where any vending machines are yet. Each area needs a photo, its building and level, and what is beside it.
 
 ## Where the descriptions come from <a name="descriptions"></a>
 

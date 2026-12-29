@@ -8,6 +8,6 @@
   {"asks": ["Soccer Field", "Football Field", "Soccer Pitch", "Football Pitch"], "answer": "The soccer field is in the Stadium.", "place": "Stadium"},
   {"asks": ["Sports Field"], "answer": "The sports field is in the Stadium.", "place": "Stadium"},
   {"asks": ["Taxi Stand", "Taxi"], "answer": "The taxi stand is the drop-off point at the library.", "place": "Library Drop-off Point"},
-  {"asks": ["Bicycle Parking", "Bike Parking", "Bicycle Rack", "Bike Rack"], "answer": "There is bicycle parking beside Lecture Theatre 1.", "place": "1.102"},
+  {"asks": ["Bicycle Parking", "Bike Parking", "Bicycle Rack", "Bike Rack"], "answer": "There is bicycle parking beside Lecture Theatre 1, and around the hostels.", "place": "1.102"},
   {"asks": ["National Additive Manufacturing Innovation Cluster", "NAMIC"], "answer": "The National Additive Manufacturing Innovation Cluster (NAMIC) is in room 1.706.", "place": "1.706"}
 ]

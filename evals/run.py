@@ -9,6 +9,8 @@ one of:
   unsure    didn't answer, but didn't mislead either
   WRONG     gave a place, time or number that isn't the answer
 
+A question can need a number of "options", as buttons, or "one" place.
+
 With --agent it also reports every question where the LLM failed and SAM fell back to the simple
 reply. Rate limits are waited out, so they don't count against the model.
 """
@@ -99,6 +101,8 @@ def grade(case: dict, reply) -> str:
     if case.get("admit"):
         # Offering "did you mean" is fine; asserting a fact is not.
         return "WRONG" if states_fact and reply.sure else "correct"
+    if len(reply.choices) < case.get("options", 0) or (case.get("one") and not reply.place):
+        return "WRONG" if states_fact and reply.sure else "unsure"
     has_all = all(want.lower() in said for want in case.get("all", []))
     has_any = not case.get("any") or any(want.lower() in said for want in case["any"])
     if has_all and has_any:

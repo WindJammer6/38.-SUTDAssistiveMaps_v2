@@ -130,9 +130,10 @@ def build() -> str:
         '"Building only" means SAM shows a photo of the building and says it isn\'t the exact '
         "spot.",
         "",
-        '**What it is for:** a short description that helps Gemini pick the right place. "Fab Lab" '
-        "alone doesn't say which room has the 3D printers, but its description does. Similar "
-        "places, such as the think tanks, share one. See [where they come from](#descriptions).",
+        "**What it is for:** a short description, which SAM shows when it finds the place. It also "
+        'helps Gemini pick the right one: "Fab Lab" alone doesn\'t say which room has the 3D '
+        "printers, but its description does. Similar places, such as the "
+        "think tanks, share one. See [where they come from](#descriptions).",
         "",
         "## Floors in each building",
         "",
@@ -208,6 +209,9 @@ def build() -> str:
         "## Places without their own photo",
         "",
         *table(["Building", "Level", "Places"], without_photo(places, photos)),
+        "**Still to add: vending machine areas.** SAM doesn't know where any vending machines are "
+        "yet. Each area needs a photo, its building and level, and what is beside it.",
+        "",
         '## Where the descriptions come from <a name="descriptions"></a>',
         "",
         "They are kept in `data/descriptions.json`, not copied word for word, and were checked "

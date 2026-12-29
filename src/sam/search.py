@@ -36,7 +36,8 @@ STOPWORDS = set(
     """a an the of and or to at in on for is are am was be i im me my we you u it its this that
     where wheres what whats which how do does can could would should will go get getting find
     finding locate location look looking show tell give take bring want need know please pls thanks
-    thank hi hello hey there here sam sutd place directions direction way up off""".split()
+    thank hi hello hey there here sam sutd place directions direction way up off about inside
+    used""".split()
 )
 ABBREVIATIONS = {
     "tt": "think tank",
@@ -62,6 +63,8 @@ SERVICES = {
     "printing": "print printing printer photocopy photocopier".split(),
     "cash": "cash atm bank banking dbs posb withdraw withdrawal deposit".split(),
 }
+# Says nothing about what a place is for, so "with friends" doesn't match "with tables".
+FILLER = {"with", "from", "by", "as", "or", "other", "such", "also", "not", "only", "out"}
 NEGATION = re.compile(r"\b(not|dont|doesnt|never|except|isnt)\b")
 COMMON_WORD_LIMIT = 8  # a word in more places than this can't justify a suggestion
 MAX_SUGGESTIONS = 5
@@ -130,6 +133,14 @@ def _ranges(numbers: list[int]) -> str:
     return join(n for part in parts for n in part)
 
 
+def name_all(names: list[str]) -> str:
+    """ "Think Tank 7, 8 and 12 to 14", if they differ only in their number."""
+    numbered = [re.fullmatch(r"(.*) (\d+)(?: \([^)]*\))?", name) for name in names]
+    if len(names) > 1 and all(numbered) and len({m[1] for m in numbered}) == 1:
+        return f"{numbered[0][1]} {_ranges(sorted(int(m[2]) for m in numbered))}"
+    return join(names)
+
+
 class CampusSearch:
     def __init__(self, places: list[Place]):
         self.places = places
@@ -150,8 +161,13 @@ class CampusSearch:
                     words.update(key)
             self._words[place.code] = words
         self._frequency = Counter(w for words in self._words.values() for w in words)
-        self._purposes = {p.about: set(map(_stem, tokenize(p.about))) for p in places}
+        # "A lab for studying materials" isn't somewhere to study.
+        self._purposes = {p.about: self._needs(p.about.replace("studying", "")) for p in places}
         self._purpose_frequency = Counter(w for words in self._purposes.values() for w in words)
+        self.groups: dict[str, list[Place]] = defaultdict(list)
+        for place in places:
+            if place.group:
+                self.groups[place.group].append(place)
         answers = load_answers()
         self._answers = [(tuple(tokenize(ask)), known) for known in answers for ask in known.asks]
 
@@ -170,11 +186,15 @@ class CampusSearch:
             return [p for p in dict.fromkeys(map(self.get, codes)) if p]
         return self._mentions(_drop_bare_filters(tokenize(query)))[0]
 
+    @staticmethod
+    def _needs(text: str) -> set[str]:
+        return set(map(_stem, tokenize(text))) - FILLER
+
     def by_purpose(self, query: str) -> tuple[Place, ...]:
         """Places whose description fits best: "3D printing", "counselling"."""
         if re.search(r"\b\d+\b", query):
             return ()  # "think tank 99" is a name, not a need
-        wanted = set(map(_stem, tokenize(query)))
+        wanted = self._needs(query)
         scores = {}
         for about, words in self._purposes.items():
             shared = wanted & words

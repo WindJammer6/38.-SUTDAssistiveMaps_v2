@@ -122,6 +122,7 @@ Frameworks and tools used:
 + [Directory](#directory)
 + [Settings and API keys](#keys)
 + [For developers: run your own copy](#run)
++ [Learning notes](#learning)
 
 <br>
 
@@ -200,9 +201,10 @@ flowchart TB
     check -->|yes| reply(["Reply"])
     check -->|still no| fallback(["The simple reply"])
 
-    run --> search_places & find_nearby & find_services & get_bus_times & get_train_times & get_rain_forecast
+    run --> search_places & suggest_options & find_nearby & find_services & get_bus_times & get_train_times & get_rain_forecast
 
     search_places --> places[("modSUTD venues<br/>+ hostel blocks<br/>+ courts and music rooms")]
+    suggest_options --> places
     find_nearby --> places
     find_nearby --> services[("Food, printing,<br/>cash and bus stops")]
     find_services --> services
@@ -216,6 +218,7 @@ flowchart TB
 | Tool | Answers |
 |---|---|
 | `search_places` | Where is it, and which room fits what I need? It searches names, room codes and [descriptions](#descriptions) |
+| `suggest_options` | Where could I study, meet or relax? For open questions, it returns a few different kinds of place, so SAM can offer 2 to 4 with a button for each |
 | `find_nearby` | What is close to this place? The simple search answers plain ones, such as "nearest think tank to TT1" |
 | `find_services` | Where can I eat or print? |
 | `get_bus_times` | When is the next bus? |
@@ -234,7 +237,7 @@ Gemini never talks to the user directly. `assistant.py` and `agent.py` decide wh
 | Part | What it does |
 |---|---|
 | Simple search first | Gemini is only asked when the simple search isn't sure, or the message isn't in English |
-| Tools | Gemini gets the six tools above. They can only look things up, not change anything |
+| Tools | Gemini gets the seven tools above. They can only look things up, not change anything |
 | Limited input | It sees the question, the time and the chat's last three exchanges. Questions over 400 characters aren't sent |
 | Fact check | Plain code, not another LLM, looks for every number, link and known place name in what the tools returned. It can miss a real room paired with the wrong detail |
 | Fallback | If Gemini fails, or its answer doesn't pass the check, SAM sends the simple reply |
@@ -244,7 +247,7 @@ Gemini never talks to the user directly. `assistant.py` and `agent.py` decide wh
 There are two loops. The first runs inside SAM for each question, and is drawn in the section above:
 
 1. Gemini reads the question and picks tools. SAM runs them and hands back the results. This can repeat for up to 5 rounds.
-2. When Gemini answers, the check decides what happens next. If it used no tool, it is told once to look the answer up. If a detail came from nowhere, it is told which one and gets one more try.
+2. When Gemini answers, the check decides what happens next. If it used no tool, it is told once to look the answer up. If a detail came from nowhere, it is told which one and gets one more try. If the question isn't in English but part of the answer is, it is told to translate it.
 3. If it still fails, or asks for a sixth round, the loop stops and SAM sends the simple reply.
 
 The second loop is how SAM was improved: score it, read every wrong answer, fix the cause, then score it again. On the 100 questions, this took it from about 82 correct to 98 on 23 December 2026.
@@ -254,12 +257,13 @@ The second loop is how SAM was improved: score it, read every wrong answer, fix 
 
 | Questions | Correct | Unsure | Wrong |
 |---|---|---|---|
-| 100 main questions, simple search only | 82 | 18 | 0 |
+| 100 main questions, simple search only | 83 | 17 | 0 |
 | 100 main questions, with Gemini | 97 | 0 | 3 |
 | 9 questions about trains, with Gemini | 9 | 0 | 0 |
 | 12 questions about what a place is for, with Gemini | 12 | 0 | 0 |
+| 15 open questions, such as "where can I study?", and precise ones to compare, with Gemini | 14 | 0 | 1 |
 
-All are from 28 December 2026, except the trains one, from 25 December. Of the three wrong ones, two were fixed that day and passed when asked again. The third asks for the Wi-Fi password: SAM said to ask IT Care, which is a fair answer, but the marking is strict about it. Scores vary a little between runs. They are also optimistic, because the fixes were made after reading earlier mistakes on the same questions. On 25 questions kept aside for a fairer test, SAM got 22 right, 1 unsure and 2 wrong, although one mistake on those has also been read and fixed.
+The scores with Gemini are from 29 December 2026, except the trains one, from 25 December. The 100 main questions were scored just before SAM learned to offer options. Of the three wrong ones, two passed when asked again, after a small change to Gemini's instructions. The third asks for the Wi-Fi password: SAM said it doesn't know, but then suggested an unrelated place. The wrong open question was fixed, and passed when asked again. Scores vary a little between runs. They are also optimistic, because the fixes were made after reading earlier mistakes on the same questions. On 25 questions kept aside for a fairer test, SAM got 22 right, 1 unsure and 2 wrong, although one mistake on those has also been read and fixed.
 
 ### Tracing: what happened inside one answer
 LangSmith records each step the agent took: every call to Gemini, the tools it picked, how long each step took and the tokens used. When an answer is wrong, this shows whether Gemini picked the wrong tool or misread the result. The main bot's records leave out what people wrote and what SAM replied.
@@ -285,7 +289,7 @@ Bus times, train disruptions and the weather are fetched live when someone asks.
 | Other names for 18 rooms, mostly from their doors | Door signs, photographed on 27 and 28 December 2026, and the author | `data/sign_names.json` |
 | Things that aren't rooms, such as the toilets and the climbing wall. See [below](#not-rooms) | The author. NAMIC's room is from [SUTD's website](https://www.sutd.edu.sg/namic) | `data/common_questions.json` |
 | Rooms to combine, correct or leave out. A place with several doors, such as the Auditorium (2.101 and 2.302), is one record | Door signs, and the author | `data/room_fixes.json` |
-| What each place is for: a short description of every room and place, so that Gemini can pick the right one. See [below](#descriptions) | SUTD's web pages, door signs and the author, on 28 December 2026. [Every description and its source](data/README.md#descriptions) | `data/descriptions.json` |
+| What each place is for: a short description of every room and place, shown in replies and used by Gemini to pick the right one. See [below](#descriptions) | SUTD's web pages, door signs and the author, on 28 December 2026. [Every description and its source](data/README.md#descriptions) | `data/descriptions.json` |
 | Hostel blocks 51, 53, 55, 57 and 59 | © OpenStreetMap contributors (ODbL). They replace modSUTD's single "Hostel" | `data/hostel_blocks.json` |
 | Music rooms, squash courts, outdoor basketball court and street soccer (futsal) court | © OpenStreetMap contributors (ODbL), copied on 25 December 2026. SUTD's [sports centre page](https://www.sutd.edu.sg/Campus-Life/Sports-and-Recreation-Centre) confirms that it has them. The music rooms' numbers are from their doors. OpenStreetMap doesn't name the soccer court's sport, so that was checked against photos | `data/sports_and_music.json` |
 | Food, printing and the cash machine | [SUTD's website](https://www.sutd.edu.sg/campus-life/fnb-and-services), with a source link and checked date for each. The Pi Lab, the hostel printers and most halal details are from the author. Positions © OpenStreetMap contributors (ODbL) | `data/services.json` |
@@ -308,10 +312,10 @@ A room's name often doesn't say what it is for. "Fab Lab" doesn't mention 3D pri
 | Fab Lab Satellites 4 and 5 (2.502 and 2.602) | A small branch of the Fab Lab for project work. It isn't known to offer 3D printing |
 | Think Tanks 1 to 29 | A small classroom, mainly for lessons and tutorials. Also used for group discussions, project work, meetings and seminars |
 
-- **Similar places share one.** All the think tanks have the same description, and so do the cohort classrooms, capstone rooms and studios.
+- **Similar places share one.** All the think tanks have the same description, and so do the cohort classrooms, capstone rooms and studios. Larger sets also have a group name, such as "Think tanks", so that 29 of them count as one option instead of hiding every other kind of place.
 - **Gemini uses them in two ways.** It can search by need, such as "3D printing" or "counselling", and it reads the description of each place it finds before answering. It is told not to say a place offers something unless the description does.
 - **They are also a backup.** If Gemini can't answer, for example at the daily limit, SAM offers the places whose description fits best as "Did you mean".
-- **People don't see them in replies.** They are only there to help SAM choose.
+- **People see them too.** When SAM finds a place, its reply ends with the description. If they ask "what's at the library", it comes first instead. In another language, or when Gemini answers, Gemini puts it in its own words. Lists of several places leave it out, and so do the few rooms nothing was found for.
 - **Some are educated guesses.** Where no web page explains a room, its description comes from its name, its door sign or the author. For a few rooms nothing was found, and the description says so.
 
 SUTD's website terms ask for written permission before its content is republished, so the descriptions are not copied word for word, and SAM links to SUTD's pages for professors instead of copying them. `data/professors.sample.json` holds invented people, used only in tests.
@@ -328,7 +332,7 @@ SAM has a short answer ready for these, with or without Gemini:
 | The rock climbing wall | It is in Sports Hall 2 |
 | The running track, soccer field or sports field | It is in the Stadium |
 | The taxi stand | It is the drop-off point at the library |
-| Bicycle parking | There is some beside Lecture Theatre 1 |
+| Bicycle parking | There is some beside Lecture Theatre 1, and around the hostels |
 | NAMIC (National Additive Manufacturing Innovation Cluster) | It is in room 1.706 |
 
 ### Rooms that may be missing <a name="missing"></a>
@@ -419,7 +423,7 @@ On Azure, SAM sleeps about five minutes after the last message, takes about six 
 │   ├── buildings.json              How many floors each building has
 │   ├── bus_stops.json              Bus stops beside SUTD, and where each bus goes
 │   ├── common_questions.json       Answers about things that aren't rooms, such as toilets
-│   ├── descriptions.json           What each place is for, to help Gemini choose
+│   ├── descriptions.json           What each place is for, for replies and Gemini
 │   ├── hostel_blocks.json          The five hostel blocks
 │   ├── more_places.json            Places added from door signs and directory boards
 │   ├── photos.json                 What each photo shows, and who took it
@@ -434,6 +438,7 @@ On Azure, SAM sleeps about five minutes after the last message, takes about six 
 ├── evals/                          Measures how well SAM answers
 │   ├── holdout.json                25 separate questions
 │   ├── languages.json              11 questions in other languages
+│   ├── options.json                15 open and precise questions, such as "where can I study?"
 │   ├── purpose.json                12 questions about what a place is for
 │   ├── questions.json              The 100 main questions
 │   ├── run.py                      Scores SAM, with or without the LLM
@@ -552,3 +557,87 @@ docker build --platform linux/amd64 -t sam-bot .
 ```
 
 **On Windows:** keep the project in a short path such as `C:\Users\you\sam-bot`, because very long paths break the Telegram library's install. If you see "An Application Control policy has blocked this file", run `py -3.12 -m venv --clear .venv` once with Python from python.org, then try again.
+
+<br>
+
+## Learning notes <a name="learning"></a>
+
+What I learned about AI engineering from building SAM.
+
+### 1. Most of an AI app isn't the AI
+Gemini is one box in the [architecture](#architecture). Most of the work is around it: the data, the search, the tools, the checks, the limits and the server. Splitting these up also helped a lot. The part that answers questions knows nothing about Telegram, so I can test it on my laptop, score it with evals or put it behind another app.
+
+An **agentic workflow** means the LLM decides the next step, instead of following a fixed script. In SAM, Gemini picks a tool, reads the result, then picks another tool or answers. That is flexible, but it can also go wrong in new ways, so the loop needs a maximum number of rounds, a check on the answer and a fallback. See [The LangGraph agent](#agent).
+
+### 2. Not every question needs a smart answer
+"TT20" only needs a lookup, not an LLM. So SAM **routes** each message: the free simple search goes first, and Gemini only gets what the search isn't sure about. The simple search alone gets 83 of the 100 test questions right, and gives no wrong answers. Up to 28 December 2026, only 47 of 461 real questions (10%) needed Gemini.
+
+This saves tokens, and it is also faster and still works when Gemini is down. The hard part is knowing when the simple search *isn't* sure. A confident wrong answer is worse than passing the question on.
+
+### 3. Open questions need a step in between
+"Where can I study with friends?" has no single right room. SAM used to pick one, such as Cohort Classroom 1, which felt random. Now it takes a step in between:
+
+1. Gemini turns the question into a few needs, such as "self-study" and "group discussion".
+2. A tool finds different *kinds* of place for them. All 29 think tanks count as one option, or they would crowd out everything else.
+3. SAM offers 2 to 4 options with a reason for each, and the user picks with a button.
+
+Asking back is sometimes a better answer than answering.
+
+### 4. A free quota has to be shared
+Gemini's free plan allows 500 requests a day and 15 a minute, for everyone together. One question takes about two requests, because Gemini first picks a tool and then writes the answer. That forced me to think about how to split it between users:
+
+- **A limit for each chat (30 a day),** so that one person can't use it all.
+- **A limit for everyone (200 a day),** so that SAM stops before Google does. If each person asks two harder questions, that is enough for about 100 people a day.
+- **Failed questions are given back,** since users shouldn't pay for Google's errors.
+- **It gets simpler instead of breaking.** At the limit, SAM says so and still answers with the simple search.
+
+The limit per minute matters too. A few people asking at once can reach it long before the daily one.
+
+### 5. Better data can beat a better prompt
+At first SAM only knew the names of places, and names say very little. After every place got a short [description](#descriptions), it could answer harder questions that never mention a place:
+
+| Question | What SAM finds | Why the name isn't enough |
+|---|---|---|
+| "I feel stressed and want to talk to someone" | Wellbeing Services | The name doesn't mention counselling |
+| "Where can I 3D print my model?" | Fab Lab | The name doesn't mention 3D printing |
+| "Where do I practise hacking for security class?" | Leet Lab | The name doesn't mention security |
+
+Giving an LLM your own facts to answer from is called **grounding**. Looking them up first and adding them to the prompt is the idea behind **RAG** (retrieval-augmented generation). SAM does it with a word search, not a vector database, which is enough for a few hundred places.
+
+### 6. Making the photo dataset is exhausting lol
+There are no online pictures for most places in SUTD, so I had to walk around campus and take them myself. I basically made the photo dataset from scratch: 259 photos, all sorted, named, made smaller, and with faces blurred or cropped out. Respect to everyone who collects data for a living.
+
+### 7. Never trust the LLM's answer by default
+An LLM can invent a room that sounds real. Asking it nicely in the prompt helps, but it isn't a guarantee. So plain code checks that every number, link and place name came from a tool, and sends the answer back if not. The rule I follow now: **if something must always be true, put it in code, not in the prompt.** The halal warning is added by code for the same reason.
+
+### 8. Small models need simple jobs
+When I first asked Gemini to offer options, I wrote more instructions. It still picked single rooms and pasted whole descriptions. What worked was a separate tool that returns a short list, with the instructions right beside it, while code makes the buttons. Changing what the model *sees* worked better than telling it more.
+
+### 9. You can't improve what you don't measure
+Trying a few questions by hand feels fine, but it hides mistakes. [Evals](#engineering) showed me things I would have missed:
+
+- **A fix can break something else.** Adding descriptions to replies made some Spanish, French and Chinese answers switch to English.
+- **The marking can be wrong too.** Read the failed answers, not just the score.
+- **Scores on questions you have already fixed are too optimistic.** Keep some aside that you never look at.
+- **LLM answers change between runs,** so one good answer proves little.
+
+### 10. Plan for things to fail
+Bus feeds go down, Telegram sends the same message twice, and Gemini runs out of quota. Each needs a plan: a timeout, one more try, a fallback, or an honest "I can't get that right now". Releases need one too, so a new version goes to the test bot first, and the old one comes back if it doesn't start.
+
+### Words worth knowing
+These come up often in AI engineering, and each one is in this project:
+
+| Word | What it means | Where to see it |
+|---|---|---|
+| Tool calling | The LLM asks for a function to be run, and the code runs it | `agent.py` |
+| Router | Decides which part of the system handles a question | `assistant.py` |
+| Grounding | Answering from given facts, not from the LLM's memory | `agent.py`, `data/` |
+| Guardrail | A check that stops a bad answer or too much use | `agent.py`, `assistant.py` |
+| Graceful degradation | Getting simpler instead of breaking | `assistant.py` |
+| Eval | A fixed set of questions that scores the system | `evals/` |
+| Tracing | A record of each step the agent took | LangSmith |
+| Idempotency | Handling the same message twice does no harm | `server.py`, `store.py` |
+| Cold start | The wait while a sleeping server wakes up | `infra/main.bicep` |
+| CI/CD | Testing and releasing each change automatically | `.github/workflows/ci.yml` |
+
+**What I want to learn next:** running the evals with Gemini before every release, scoring real answers from the live bot, and when a vector database is worth it.

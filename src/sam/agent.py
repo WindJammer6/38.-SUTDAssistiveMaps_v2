@@ -2,7 +2,8 @@
 
     START -> agent <-> tools
                |
-             check -> END, or back to agent if it used no tool or invented something
+             check -> END, or back to agent if it used no tool, invented something or
+                      answered in English when the question wasn't
 
 The LLM reads the question and picks tools. Every fact must come from a tool: `check` rejects
 an answer containing a number, link or place name that no tool returned.
@@ -11,7 +12,9 @@ an answer containing a number, link or place name that no tool returned.
 import json
 import logging
 import re
+import unicodedata
 from dataclasses import dataclass
+from itertools import zip_longest
 from typing import Annotated, TypedDict
 
 from langchain.chat_models import init_chat_model
@@ -23,7 +26,7 @@ from langgraph.graph.message import add_messages
 from langgraph.prebuilt import ToolNode
 
 from sam.around import FOOD, LIFT, STATION_KIND
-from sam.dialog import EXTRA_TYPES, HALAL_NOTE, Dialog
+from sam.dialog import EXTRA_TYPES, HALAL_NOTE, Dialog, in_groups
 from sam.directory import Place, join
 from sam.nearby import nearest_to
 from sam.search import SERVICES, CampusSearch, Kind
@@ -32,6 +35,7 @@ log = logging.getLogger("sam.agent")
 
 MAX_TOOL_ROUNDS = 5
 MAX_RESULTS = 10
+MAX_OPTIONS = 8
 MAX_RETRIES = 2  # one nudge to use a tool, one to fix unsupported details
 
 SYSTEM = """You are SAM (short for SUTD Assistive Maps), a campus assistant for the Singapore \
@@ -40,12 +44,19 @@ University of Technology and Design (SUTD), answering in a Telegram chat.
 Use the tools for every fact. Your own knowledge of SUTD is out of date, so if the tools don't \
 have something, say you don't know. Never fill a gap with a guess.
 
-- If the question could mean several places, ask one short question.
+- If only one kind of place does what the user needs, such as 3D printing, answer with it.
+- If several kinds of place would do, such as somewhere to study, meet, relax or exercise, don't \
+choose for the user: call suggest_options and offer what fits.
 - When you name a place, give its code, building and level.
 - `about` in a room record says what the place is for. Use it to choose the right place. Never \
 say that a place offers something unless its `about` does.
-- Room records don't say how many people a room holds, or whether it is free, quiet, open or \
-bookable. Only if the user asks about that, say so, and offer places of the right type.
+- If your answer is one place, also tell the user what it is for, in one or two full sentences \
+with whatever matters most for the question. `about` is in English, so translate it if the \
+question is in another language. Leave it out if it says nothing was found, and never write the \
+word `about`.
+- You don't know how many people a room holds, or whether it is free, quiet, open or bookable. \
+If the user asks for that, say you don't know, and offer places of the right type. If they don't \
+ask, don't bring it up.
 - Never name an office, team or service from memory. To find who handles something, first call \
 search_places with the need itself, such as "lost property", and choose by `about`. Only if \
 nothing fits, look up the closest name in the list below.
@@ -83,6 +94,27 @@ RETRY = (
     "Answer again in the same language, using only what the tools returned, or say you don't know."
 )
 
+# Beside the options, where a small LLM follows it better than in the long prompt above.
+HOW_TO_OFFER = (
+    "Leave out options that don't fit. Offer the 2 to 4 best, each on its own line: '• ', the "
+    "option's name exactly as it is here, ': ' and your own reason in under 12 words, in the "
+    "language of the question. Say only what `about` supports, but don't copy it. Don't give "
+    "codes, buildings or levels: the user gets a button for each. End by asking which one they'd "
+    "like. If only one option fits, just answer with that one."
+)
+
+TRANSLATE = (
+    "Automatic check: some of your answer is in English. If the question is in another language, "
+    "write the whole answer again in that language, keeping only the names of places in English. "
+    "If the question is in English, repeat your answer."
+)
+# Words that show a text is in English, and aren't common in the names of places.
+ENGLISH_QUESTION = set(
+    "where what which who how when why the there any can my need want for near you have with "
+    "does find".split()
+)
+ENGLISH_ANSWER = set("the for with is to has have are this that you your".split())
+
 NUMBER = re.compile(r"\d+(?:[.:]\d+)*(?:[a-z](?![a-z]))?")
 # [!-~] is any plain character: Chinese has no space to mark where a link ends.
 LINK = re.compile(r"[!-~]+@[!-~]+\.\w+|https?://[!-~]+")
@@ -104,6 +136,7 @@ class NoReplyError(AgentError):
 
 class State(TypedDict):
     messages: Annotated[list[AnyMessage], add_messages]
+    question: str
     background: str  # earlier turns and the time: also counts as known
     problems: list[str]
     retries: int
@@ -114,11 +147,12 @@ class AgentAnswer:
     text: str
     places: tuple[Place, ...]  # places the answer names, for pins and buttons
     tools_used: tuple[str, ...]
+    groups: tuple[str, ...] = ()  # groups of similar places it offers, such as "Think tanks"
 
 
 def _describe(place: Place) -> dict:
     record = {
-        "code": join(place.codes),
+        "code": join(place.codes) if place.has_room_code else None,  # otherwise it is the name
         "name": place.name,
         "type": place.type,
         # An outdoor place is only filed under a building, so its own description replaces that.
@@ -129,6 +163,15 @@ def _describe(place: Place) -> dict:
         "about": place.about or None,
     }
     return {key: value for key, value in record.items() if value is not None}
+
+
+def _describe_group(name: str, places: list[Place]) -> dict:
+    return {
+        "group": name,
+        "rooms": len(places),
+        "buildings": join(sorted({p.building for p in places}, key=int)),
+        "about": places[0].about,
+    }
 
 
 def make_tools(dialog: Dialog, search: CampusSearch) -> list:
@@ -170,8 +213,17 @@ def make_tools(dialog: Dialog, search: CampusSearch) -> list:
             answer["services"] = dialog.service_text(result.detail, query)
         elif result and result.detail:
             answer["note"] = result.detail
-        answer["total"] = len(found)
-        answer["places"] = [_describe(p) for p in found[:MAX_RESULTS]]
+        # Ten think tanks would hide every other kind of place. A number, type or level asks for
+        # particular rooms, so those are listed one by one.
+        listed = type or level is not None or re.search(r"\d", query) or not query
+        options = found if listed else in_groups(found)
+        answer["total"] = len(options)
+        answer["places"] = [
+            _describe_group(o, [p for p in found if p.group == o])
+            if isinstance(o, str)
+            else _describe(o)
+            for o in options[:MAX_RESULTS]
+        ]
         if result and result.kind is Kind.FOUND and not found:
             answer["only_found_elsewhere"] = [_describe(p) for p in places]
         return json.dumps(answer, ensure_ascii=False)
@@ -179,8 +231,29 @@ def make_tools(dialog: Dialog, search: CampusSearch) -> list:
     search_places.description += (
         " `query` is a name, nickname, room code, or what the place is for, such as "
         f"'counselling'. `type` is one of: {types}. `match` in the result is 'found' for a sure "
-        "match, 'suggestions' for a guess and 'by purpose' if `about` fits: read it to be sure."
+        "match, 'suggestions' for a guess and 'by purpose' if `about` fits: read it to be sure. "
+        "Many similar rooms are one result with a `group`. To list them, give their `type`."
     )
+
+    @tool
+    def suggest_options(needs: list[str]) -> str:
+        """For open questions, where several kinds of place would do: somewhere to study, meet,
+        relax, exercise or hang out. `needs` is 2 to 4 short needs in English that cover the
+        question from different sides, such as ["self-study", "group discussion", "lounge"]."""
+        found = []
+        for need in needs[:4]:
+            result = search.search(need)
+            named = result.places if result.kind in (Kind.FOUND, Kind.CHOICES) else ()
+            found.append(in_groups(dict.fromkeys((*search.by_purpose(need), *named))))
+        # The best of each need first, so that one need can't fill the list.
+        turns = [option for turn in zip_longest(*found) for option in turn if option]
+        options = [
+            {"option": o, "about": search.groups[o][0].about}
+            if isinstance(o, str)
+            else {"option": o.name, "about": o.about}
+            for o in list(dict.fromkeys(turns))[:MAX_OPTIONS]
+        ]
+        return json.dumps({"how_to_answer": HOW_TO_OFFER, "options": options}, ensure_ascii=False)
 
     @tool
     def find_nearby(place: str, type: str = "") -> str:
@@ -243,6 +316,7 @@ def make_tools(dialog: Dialog, search: CampusSearch) -> list:
 
     return [
         search_places,
+        suggest_options,
         find_nearby,
         find_services,
         get_bus_times,
@@ -256,6 +330,40 @@ def _says(text: str, phrase: str) -> bool:
     # ASCII, so that a code still counts when Chinese touches it: "在2.305室".
     pattern = rf"(?<![\w.]){re.escape(phrase)}(?!\w|[.-]\d)"
     return re.search(pattern, text, re.I | re.A) is not None
+
+
+def _offers(text: str, group: str) -> bool:
+    """ "Think tanks" or "a think tank", but not "Think Tank 20"."""
+    pattern = rf"(?<!\w){re.escape(group.removesuffix('s'))}s?(?!\w|\s*\d)"
+    return re.search(pattern, text, re.I | re.A) is not None
+
+
+def _other_script(text: str) -> float:
+    """The share of letters that aren't Latin, such as Chinese or Tamil."""
+    letters = [c for c in text if c.isalpha()]
+    other = [c for c in letters if not unicodedata.name(c, "LATIN").startswith("LATIN")]
+    return len(other) / max(1, len(letters))
+
+
+def _words(text: str) -> list[str]:
+    return re.findall(r"[a-z]+", text.lower())
+
+
+def phrases(text: str) -> set[tuple[str, ...]]:
+    """Every four words in a row."""
+    words = _words(text)
+    return set(zip(words, words[1:], words[2:], words[3:], strict=False))
+
+
+def in_wrong_language(question: str, answer: str, descriptions: set[tuple[str, ...]]) -> bool:
+    """True if the question isn't in English but the answer is, or has a description copied in."""
+    if _other_script(question) >= 0.3:
+        # Place names stay in English, so a short answer can have few letters in the other script.
+        if _other_script(answer) < 0.1:
+            return True
+    elif ENGLISH_QUESTION & set(_words(question)):
+        return False
+    return bool(phrases(answer) & descriptions) or len(ENGLISH_ANSWER & set(_words(answer))) >= 3
 
 
 def unsupported(answer: str, evidence: str, places: list[Place]) -> list[str]:
@@ -274,7 +382,8 @@ def unsupported(answer: str, evidence: str, places: list[Place]) -> list[str]:
 
 class CampusAgent:
     def __init__(self, model: BaseChatModel, dialog: Dialog, search: CampusSearch):
-        self._places = search.places
+        self._places, self._groups = search.places, search.groups
+        self._descriptions = set().union(*(phrases(p.about) for p in search.places))
         numbered = ("Think Tank", "Cohort Classroom")  # no need to list Think Tank 1 to 29
         names = dict.fromkeys(p.name for p in search.places if p.type not in numbered)
         self._system = SystemMessage(SYSTEM.format(names="; ".join(names)))
@@ -318,6 +427,14 @@ class CampusAgent:
         seen += [state["messages"][0].text, state["background"]]
         problems = unsupported(text, "\n".join(seen), self._places)
         if not problems:
+            if state["retries"] < MAX_RETRIES and in_wrong_language(
+                state["question"], text, self._descriptions
+            ):
+                return {
+                    "problems": ["wrong language"],
+                    "retries": MAX_RETRIES,
+                    "messages": [HumanMessage(TRANSLATE)],
+                }
             return {"problems": []}
         if state["retries"] >= MAX_RETRIES:
             raise AgentError(f"Unsupported details: {problems}")
@@ -339,6 +456,7 @@ class CampusAgent:
             state = self.graph.invoke(
                 {
                     "messages": [HumanMessage(content)],
+                    "question": question,
                     "background": background,
                     "problems": [],
                     "retries": 0,
@@ -358,8 +476,22 @@ class CampusAgent:
         if HALAL.search(text) and HALAL_NOTE.strip() not in text:
             text += f"\n{HALAL_NOTE}"
         # Without a tool, a word like "hostel" is just a word, not a place SAM looked up.
-        places = tuple(p for p in self._places if used and any(_says(text, c) for c in p.codes))
-        return AgentAnswer(text, places, tuple(used))
+        seen = "\n".join(m.text for m in state["messages"] if isinstance(m, ToolMessage))
+        places = tuple(
+            p
+            for p in self._places
+            if used
+            and (
+                any(_says(text, c) for c in p.codes)
+                or (f'"option": "{p.name}"' in seen and _says(text, p.name))
+            )
+        )
+        groups = tuple(
+            g
+            for g in self._groups
+            if re.search(rf'"(?:option|group)": "{re.escape(g)}"', seen) and _offers(text, g)
+        )
+        return AgentAnswer(text, places, tuple(used), groups)
 
 
 def load_model(name: str, **extra) -> BaseChatModel:

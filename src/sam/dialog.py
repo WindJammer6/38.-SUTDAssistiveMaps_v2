@@ -30,12 +30,13 @@ from sam.professors import (
     directory_link,
     real_professors,
 )
-from sam.search import NEGATION, SERVICES, CampusSearch, Kind, Result, tokenize
+from sam.search import NEGATION, SERVICES, CampusSearch, Kind, Result, name_all, tokenize
 from sam.services import BusStop, Service, ServiceSearch, load_bus_stops, load_services
 from sam.trains import TrainTimes
 
 MEMORY_SECONDS = 10 * 60
 MAX_BUTTONS = 8
+MIN_GROUP = 3  # fewer similar places than this are offered one by one
 
 HELP = (
     "Send me a place, a room code or a type of room:\n"
@@ -69,6 +70,11 @@ NEAR_BUTTON = re.compile(r"near:([^:]+):(-?\d+\.\d+),(-?\d+\.\d+)")
 # "think tanks near the library": about the surroundings, not the place itself.
 AROUND = re.compile(r"\b(?:near|nearby|nearest|closest|close|around|beside)\b")
 FROM_BUTTON = re.compile(r"from:([^:]+):(.*)")
+# "What's at the library", but not "what level is the library on".
+WHATS_THERE = re.compile(r"\b(?:whats?|tell|about|used)\b")
+WHERE_IS_IT = re.compile(
+    r"\b(?:floor|level|building|block|room|code|number|lift|lobby|way|location|directions?|where)\b"
+)
 HOW_FAR = re.compile(r"\b(?:how far|distance)\b")
 STRAIGHT_LINES = "\nDistances are straight lines, so the walk is longer."
 ANY_TYPE = "Anything"
@@ -128,11 +134,26 @@ class Reply:
     pin: Pin | None = None  # or for something that isn't a campus place
     choices: tuple[Choice, ...] = ()  # show these as buttons
     ask_location: bool = False  # offer a "share my location" button
+    title: str = ""  # shown in bold, if it isn't the name of a place or pin
     sure: bool = True  # False: the simple search could not resolve the question
 
 
 def place_choices(places: Iterable[Place]) -> tuple[Choice, ...]:
     return tuple(Choice(p.label, p.code) for p in places)
+
+
+def in_groups(places: Iterable[Place]) -> list[str | Place]:
+    """Several similar places become the name of their group: "Think tanks"."""
+    places = list(places)
+    sizes = Counter(p.group for p in places if p.group)
+    return list(dict.fromkeys(p.group if sizes[p.group] >= MIN_GROUP else p for p in places))
+
+
+def option_choices(options: Iterable[str | Place]) -> tuple[Choice, ...]:
+    """One button for each place or group of similar places."""
+    return tuple(
+        Choice(o, f"group:{o}") if isinstance(o, str) else Choice(o.label, o.code) for o in options
+    )
 
 
 def service_pin(service: Service) -> Pin:
@@ -159,8 +180,11 @@ def weather_icon(forecast: Forecast) -> str:
     return "☀️" if 7 <= forecast.start.hour < 19 else "🌙"
 
 
-def describe(place: Place) -> str:
+def describe(place: Place, about_first: bool = False) -> str:
     lines = [place.name]
+    if about_first:
+        about = place.description or "I don't know what it is for, but here is where it is."
+        lines.append(f"\n{about}\n")
     if place.has_room_code:
         lines.append(f"Room{'s' if place.more_codes else ''} {join(place.codes)}")
     lines.append(place.where)
@@ -168,6 +192,8 @@ def describe(place: Place) -> str:
         lines.append(f"Nearest lift: {place.lift_lobby}")
     if place.approximate:
         lines.append("Its position on the map is approximate.")
+    if place.description and not about_first:
+        lines.append(f"\n{place.description}")
     return "\n".join(lines)
 
 
@@ -211,6 +237,7 @@ class Dialog:
         name = "Upper Changi MRT"
         place = search.get(name)  # so it isn't listed as close to itself
         station = Start(name, trains.address, trains.lat, trains.lng, place=place)
+        self._station_about = place.description if place else ""
         self.around = Around(search, services, station)
         self._types = [t for t, _ in Counter(p.type for p in search.places).most_common()]
         self._clock = clock
@@ -235,6 +262,9 @@ class Dialog:
             if outlet:
                 self._last.pop(chat_id, None)
                 return self._service_reply([outlet], "")
+        if data.startswith("group:") and data.removeprefix("group:") in self.search.groups:
+            self._last.pop(chat_id, None)
+            return self._group(data.removeprefix("group:"))
         if data.startswith("prof:"):
             person = self._professors.get(data.removeprefix("prof:"))
             if person:
@@ -285,6 +315,8 @@ class Dialog:
             return around
 
         result = self.search.search(message)
+        text = plain(message)
+        whats_there = WHATS_THERE.search(text) and not WHERE_IS_IT.search(text)
         if result.kind is Kind.FOUND:
             found = self._found(chat_id, result.places[0])
             if AROUND.search(plain(message)):
@@ -292,7 +324,14 @@ class Dialog:
                 return replace(found, text=text, sure=False)
             if known and known.place in result.places[0].codes:
                 return replace(found, text=f"{known.answer}\n\n{found.text}")
+            if whats_there:
+                return replace(found, text=describe(result.places[0], about_first=True))
             return found
+        if result.kind is Kind.CHOICES and whats_there:
+            group = result.places[0].group
+            if group and set(result.places) == set(self.search.groups[group]):
+                self._last.pop(chat_id, None)
+                return self._group(group)
 
         if result.kind in (Kind.NOT_FOUND, Kind.SUGGESTIONS) and self._professors.is_named_in(
             message, min_words=1
@@ -322,6 +361,7 @@ class Dialog:
                 )
             return Reply(text, choices=choices)
         if result.kind is Kind.SUGGESTIONS:
+            choices = option_choices(in_groups(result.places)[:MAX_BUTTONS])
             return Reply(
                 f"{result.detail or 'I am not sure.'} Did you mean:", choices=choices, sure=False
             )
@@ -335,6 +375,21 @@ class Dialog:
             "Try a room code like 2.305 or a name like Think Tank 20.",
             sure=False,
         )
+
+    def _group(self, name: str) -> Reply:
+        """What a group of similar places is for, and all of them by building and level."""
+        places = self.search.groups[name]
+        lines = [f"{name}\n\n{places[0].about}\n"]
+        by_level: dict[str, list[Place]] = {}
+        for place in sorted(places, key=lambda p: (int(p.building), p.floor)):
+            by_level.setdefault(place.where, []).append(place)
+        for where, here in by_level.items():
+            lines.append(f"• {where}: {name_all([p.name for p in here])}")
+        lines.append("\nTap one, or send me its name.")
+        if len(places) > MAX_BUTTONS:
+            lines[-1] = f"\nSend me the name of one, or tap one of the first {MAX_BUTTONS}."
+        shown = [p for here in by_level.values() for p in here][:MAX_BUTTONS]
+        return Reply("\n".join(lines), choices=place_choices(shown), title=name)
 
     def _outlets(self, message: str = "") -> list[Service]:
         """Food outlets with a map position, narrowed by the message if it names a dish."""
@@ -542,7 +597,9 @@ class Dialog:
             where = re.search(r"\b(?:wheres?|get|go|near|nearest|closest)\b", text)
             if where or STATION_NAME.fullmatch(text):
                 t = self._trains
-                reply = replace(reply, pin=Pin("Upper Changi MRT", t.address, t.lat, t.lng))
+                text = f"{self._station_about}\n\n{reply.text}".lstrip()
+                pin = Pin("Upper Changi MRT", t.address, t.lat, t.lng)
+                reply = replace(reply, text=text, pin=pin)
             return reply
         if RAIN.search(text):
             return Reply(self._rain_text())

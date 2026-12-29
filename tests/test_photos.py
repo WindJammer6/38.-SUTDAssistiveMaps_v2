@@ -14,7 +14,7 @@ from sam import telegram_bot
 from sam.dialog import Choice, Pin, Reply
 from sam.photos import DATA, MAX_PHOTOS, Photos
 from sam.services import load_bus_stops, load_services
-from sam.telegram_bot import send, with_map_link
+from sam.telegram_bot import send, with_bold_name, with_map_link
 
 PHOTOS = Photos()
 SENT = SimpleNamespace(photo=[SimpleNamespace(file_id="small"), SimpleNamespace(file_id="large")])
@@ -172,6 +172,23 @@ def test_an_old_photo_id_is_replaced():
     )
     bot.send_message.assert_not_called()
     assert telegram_bot._sent_photos["luckin.jpg"] == "large"
+
+
+@pytest.mark.parametrize(
+    "html, name, expected",
+    [
+        ("Library\nBuilding 1", "Library", "<b>Library</b>\nBuilding 1"),
+        # The line with only the name, not the sentence before it.
+        ("It is in Hall 2.\n\nHall 2\nRoom", "Hall 2", "It is in Hall 2.\n\n<b>Hall 2</b>\nRoom"),
+        ("Go to the Library, or library.", "Library", "Go to the <b>Library</b>, or library."),
+        ("在Library里", "Library", "在<b>Library</b>里"),
+        ("A &amp; B Lab", "A & B Lab", "<b>A &amp; B Lab</b>"),
+        ("Think Tank 20", "Think Tank 2", "Think Tank 20"),
+        ("<b>🚏 Bus stop</b>", "Bus stop", "<b>🚏 Bus stop</b>"),  # bold already
+    ],
+)
+def test_the_name_of_a_place_is_bold(html, name, expected):
+    assert with_bold_name(html, name) == expected
 
 
 def test_text_from_the_llm_cannot_break_the_html():

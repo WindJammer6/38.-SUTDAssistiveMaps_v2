@@ -33,7 +33,7 @@
   {"group": "reworded", "q": "where can I run on a track", "all": ["Stadium"]},
   {"group": "reworded", "q": "where can I take product photos with proper lighting", "all": ["1.519"]},
   {"group": "reworded", "q": "I want help with my startup idea", "all": ["3.301"]},
-  {"group": "reworded", "q": "place where I can practise dance", "any": ["61.101", "61.102", "61.201", "61.202", "61.203", "61.204", "61.205", "61.206"]},
+  {"group": "reworded", "q": "place where I can practise dance", "any": ["Dance studios", "61.101", "61.102", "61.201", "61.202", "61.203", "61.204", "61.205", "61.206"]},
   {"group": "reworded", "q": "somewhere for my band to practise", "any": ["61.209", "61.210"]},
   {"group": "reworded", "q": "where is the robotics lab", "any": ["1.703", "1.704"]},
   {"group": "reworded", "q": "the wifi on my phone doesn't work, who helps", "any": ["2.204", "2.205", "2.206"]},
