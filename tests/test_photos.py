@@ -11,6 +11,7 @@ from fakes import make_dialog
 from telegram.error import BadRequest
 
 from sam import telegram_bot
+from sam.campus import load_whole_buildings
 from sam.dialog import Choice, Pin, Reply
 from sam.photos import DATA, MAX_PHOTOS, Photos
 from sam.services import load_bus_stops, load_services
@@ -38,6 +39,7 @@ def deliver(reply, send_photo=None, send_album=None):
 
 
 OTHER_PLACES = {
+    *(b.name for b in load_whole_buildings()),
     *(s.name for s in load_services()),
     *(s.name for s in load_bus_stops()),
 }
@@ -119,6 +121,26 @@ def test_buttons_keep_to_one_photo():
     bot = deliver(replace(reply, choices=(Choice("More", "more"),)))
     bot.send_media_group.assert_not_called()
     assert bot.send_photo.call_args.kwargs["reply_markup"].inline_keyboard
+
+
+@pytest.mark.parametrize(
+    "message, name, file",
+    [
+        ("building 1", "Building 1", "building_1.jpg"),
+        ("building 2", "Building 2", "building_2.jpg"),
+        ("building 3", "Building 3", "building_3.jpg"),
+        ("building 5", "Building 5", "building_5.jpg"),
+        ("block 61", "Sports and Recreation Centre (Block 61)", "block_61.jpg"),
+    ],
+)
+def test_a_whole_building_comes_with_its_photo_and_a_button_for_each_level(message, name, file):
+    bot = deliver(make_dialog().answer(7, message))
+    sent = bot.send_photo.call_args
+    assert sent.args[1] == (DATA / "photos" / file).read_bytes()
+    caption = sent.kwargs["caption"]
+    assert caption.startswith(f"<b>{name}</b>\n<a href=") and "not the exact spot" not in caption
+    labels = [b.text for row in sent.kwargs["reply_markup"].inline_keyboard for b in row]
+    assert labels and all(label.startswith("Level ") for label in labels)
 
 
 def test_a_building_photo_says_it_is_not_the_exact_spot():

@@ -25,6 +25,37 @@ def load_buildings(path: Path = DATA / "buildings.json") -> list[Building]:
     return [Building(tuple(r["numbers"]), r["name"], r["floors"]) for r in rows]
 
 
+@dataclass(frozen=True)
+class WholeBuilding:
+    """A building as a place of its own, for "where is Building 1"."""
+
+    number: str
+    name: str
+    floors: int
+    about: str  # what is in it
+    alt_names: tuple[str, ...] = ()
+
+    @property
+    def short(self) -> str:
+        """As on its sign: "Building 1" or "Block 61"."""
+        return f"{'Block' if int(self.number) > 50 else 'Building'} {self.number}"
+
+    @property
+    def where(self) -> str:
+        return f"Building {self.number}, Levels 1 to {self.floors}"
+
+
+def load_whole_buildings(path: Path = DATA / "whole_buildings.json") -> list[WholeBuilding]:
+    floors = {number: b.floors for b in load_buildings() for number in b.numbers}
+    rows = json.loads(path.read_text(encoding="utf-8"))
+    return [
+        WholeBuilding(
+            **{**r, "alt_names": tuple(r.get("alt_names", ()))}, floors=floors[r["number"]]
+        )
+        for r in rows
+    ]
+
+
 def about_html() -> str:
     """Goes under the campus map in Telegram, so it has to stay short."""
     # &#160; is a space that never splits "12 floors" over two lines.

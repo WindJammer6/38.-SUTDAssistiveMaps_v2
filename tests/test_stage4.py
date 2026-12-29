@@ -142,6 +142,30 @@ def test_a_numbered_room_is_not_an_offer_of_its_group():
     assert answer.groups == () and [p.code for p in answer.places] == ["1.308"]
 
 
+def test_the_llm_can_look_up_a_whole_building():
+    search = tools()["search_places"]
+    for args in ({"query": "Building 1"}, {"building": "1"}, {"query": "block 1"}):
+        found = json.loads(search.invoke(args))
+        assert found["match"] == "building" and "Library" in found["about"] and found["levels"] == 7
+    inside = json.loads(search.invoke({"building": "1", "level": 1}))
+    assert "Library" in [p["name"] for p in inside["places"]]
+
+
+def test_a_building_in_another_language_brings_its_photo_and_levels():
+    said = "1号楼里有 Library。您要找哪个地方？"
+    agent, _ = make_agent(call("search_places", query="Building 1"), AIMessage(said))
+    reply = Assistant(make_dialog(), agent).answer(1, "1号楼在哪里？")
+    assert reply.text == said and reply.pin.name == "Building 1" and reply.place is None
+    assert [c.label for c in reply.choices][0] == "Level 1"
+    agent, _ = make_agent(
+        call("search_places", query="Building 1"),
+        call("search_places", building="1", type="Think Tank", level=6),
+        AIMessage("Try 1.603."),
+    )
+    reply = Assistant(make_dialog(), agent).answer(1, "哪里可以讨论？")
+    assert reply.place.code == "1.603"  # it went on to look for a place inside
+
+
 def test_nearby_tool():
     result = json.loads(tools()["find_nearby"].invoke({"place": "2.403", "type": "Think Tank"}))
     assert len(result["places"]) == 5
@@ -331,7 +355,7 @@ class FakeAgent:
         self.calls.append((question, background))
         if self.error:
             raise self.error
-        return SimpleNamespace(text=self.text, places=(), tools_used=(), groups=())
+        return SimpleNamespace(text=self.text, places=(), tools_used=(), groups=(), building=None)
 
 
 def make_assistant(agent, clock=lambda: 1000.0, now=lambda: NOW):

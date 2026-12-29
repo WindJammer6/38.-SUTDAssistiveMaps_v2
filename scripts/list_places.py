@@ -11,7 +11,7 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
-from sam.campus import load_buildings
+from sam.campus import load_buildings, load_whole_buildings
 from sam.directory import DESCRIPTIONS_FILE, Place, describes, load_answers, load_places
 from sam.photos import Photos
 from sam.services import load_bus_stops, load_services
@@ -141,6 +141,10 @@ def build() -> str:
         "There is no Building 4. It isn't clear whether one is planned, or whether the number was "
         "skipped on purpose.",
         "",
+        "**Buildings as places:** SAM also knows these by themselves. It shows a photo, says what "
+        "is in the building, and asks which place there you want, with a button for each level.",
+        "",
+        *table(["Building", "What SAM says"], [[b.name, b.about] for b in load_whole_buildings()]),
         "**Reading a room code:** 2.410 is Building 2, Level 4, room 10.",
         "",
         "**Several room codes:** a place with doors on more than one level, or several rooms with "

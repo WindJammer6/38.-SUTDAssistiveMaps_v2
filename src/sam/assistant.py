@@ -110,8 +110,8 @@ class Assistant:
         pin = reply.place or reply.pin
         if pin:
             self._remember(chat_id, pin.name, reply.text)
-        elif data.startswith("group:"):
-            self._remember(chat_id, data.removeprefix("group:"), reply.text)
+        elif reply.title:  # a group of similar places, or one level of a building
+            self._remember(chat_id, reply.title, reply.text)
         return reply
 
     def answer(self, chat_id: int, message: str, username: str | None = None) -> Reply:
@@ -165,6 +165,8 @@ class Assistant:
                     return None, OUT_FOR_A_MINUTE
             return None, ""
         log.info("Answered by the agent using %s", ", ".join(found.tools_used) or "no tools")
+        if found.building:
+            return replace(self._dialog.building(found.building), text=found.text), ""
         if len(found.places) == 1 and not found.groups:
             self._dialog.remember_place(chat_id, found.places[0])
             return Reply(found.text, place=found.places[0]), ""

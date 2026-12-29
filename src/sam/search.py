@@ -12,6 +12,7 @@ from enum import Enum
 
 from rapidfuzz.distance import OSA
 
+from sam.campus import WholeBuilding, load_whole_buildings
 from sam.directory import ROOM_CODE, KnownAnswer, Place, join, load_answers
 
 
@@ -78,7 +79,9 @@ def simplify(text: str) -> str:
 
 def tokenize(text: str) -> list[str]:
     text = simplify(text)
-    text = re.sub(r"\b(tt|thinktank|lt|cc|mph|blk)(\d+)\b", r"\1 \2", text)
+    text = re.sub(
+        r"\b(tt|thinktank|lt|cc|mph|blk|block|bldg|building|level)(\d+)\b", r"\1 \2", text
+    )
     tokens = []
     for word in re.findall(r"[^\W_]+", text):
         if word in STOPWORDS:
@@ -168,6 +171,11 @@ class CampusSearch:
         for place in places:
             if place.group:
                 self.groups[place.group].append(place)
+        self._buildings = {
+            _drop_bare_filters(tokenize(name)): building
+            for building in load_whole_buildings()
+            for name in (building.name, f"Building {building.number}", *building.alt_names)
+        }
         answers = load_answers()
         self._answers = [(tuple(tokenize(ask)), known) for known in answers for ask in known.asks]
 
@@ -180,6 +188,20 @@ class CampusSearch:
         for ask, known in self._answers:
             if tokens == ask if known.whole else _contains(tokens, ask):
                 return known
+        return None
+
+    def whole_building(self, query: str) -> tuple[WholeBuilding, int | None] | None:
+        """For "where is building 1" or "building 1 level 3", if nothing else is asked."""
+        tokens = _drop_bare_filters(tokenize(query))
+        for words in (tokens, self._repair(tokens)):
+            rest, level = list(words), None
+            for i, (word, after) in enumerate(zip(words, words[1:], strict=False)):
+                if word == "level" and after.isdigit():
+                    level = int(after)
+                    del rest[i : i + 2]
+                    break
+            if building := self._buildings.get(tuple(rest)):
+                return building, level
         return None
 
     def mentioned(self, query: str) -> list[Place]:

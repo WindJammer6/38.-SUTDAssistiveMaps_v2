@@ -18,6 +18,16 @@ SAM knows 274 rooms and places, plus the food outlets and bus stops at the end. 
 
 There is no Building 4. It isn't clear whether one is planned, or whether the number was skipped on purpose.
 
+**Buildings as places:** SAM also knows these by themselves. It shows a photo, says what is in the building, and asks which place there you want, with a button for each level.
+
+| Building | What SAM says |
+| --- | --- |
+| Building 1 | Has the Library, Lecture Theatres 1 and 2, Think Tanks 1 to 15, 27 and 28, Cohort Classrooms 1 to 8, Wellbeing Services, and the EPD, HASS, ISTD, ASD and ESD offices. |
+| Building 2 | Has the Campus Centre, the Auditorium, the canteen and the other food outlets, Lecture Theatres 3 to 5, Think Tanks 16 to 26 and 29, Cohort Classrooms 9 to 16, IT Care and many labs. |
+| Building 3 | Has the Office of Admissions, the Office of Student Administration and many of SUTD's other offices, the design labs, and Meeting Rooms 22 and 26 to 29. |
+| Building 5 | Has the Fab Lab and its workshops, the Student Activity Centre, the Career Development Centre and the Security Control room. |
+| Sports and Recreation Centre (Block 61) | Has the gym, the Swimming Pool, the Stadium, Sports Halls 1 and 2, the squash, tennis, basketball and street soccer courts, Dance Studios 1 to 8, Music Rooms 1 and 2, and the Office of Housing. |
+
 **Reading a room code:** 2.410 is Building 2, Level 4, room 10.
 
 **Several room codes:** a place with doors on more than one level, or several rooms with one name, is one entry. It is listed under its lowest level.

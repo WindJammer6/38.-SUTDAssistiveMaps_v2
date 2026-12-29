@@ -109,6 +109,8 @@ class Around:
             return (self._station,)
         if number := BUILDING.fullmatch(text):
             return self._whole_building(number[1])
+        if (whole := self._search.whole_building(text)) and whole[1] is None:
+            return self._whole_building(whole[0].number)  # "the sports centre"
         result = self._search.search(text)
         if result.kind is Kind.FOUND:
             return (Start.at(result.places[0]),)

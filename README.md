@@ -3,6 +3,7 @@ SUTD Assistive Maps, or SAM, is a Telegram bot that helps students and visitors 
 
 **Features:**
 - Location finder in SUTD: rooms, labs, lecture theatres, hostel blocks, sports courts and music rooms, with photos and a map link. [Every place it knows](data/README.md)
+- Whole buildings: ask for "Building 1", or the Sports and Recreation Centre (Block 61), then tap a level and a place
 - Campus map, with an explanation of the buildings and room codes
 - Find nearest location to your current location, or to another room
 - Professor finder in SUTD
@@ -285,6 +286,7 @@ Bus times, train disruptions and the weather are fetched live when someone asks.
 |---|---|---|
 | 225 rooms and places | [modSUTD](https://modsutd.tech/data/venues.json) (Apache 2.0), copied on 22 December 2026. Room positions © OpenStreetMap contributors (ODbL) | `data/modsutd/venues.json` |
 | Floors in each building | Checked by the author, a student of SUTD | `data/buildings.json` |
+| What is in Buildings 1, 2, 3 and 5 and Block 61, for when someone asks for the building itself | Summed up from the places in this table | `data/whole_buildings.json` |
 | 57 more places, such as Upper Changi MRT, Cheers, the One Stop Centre, the tennis courts, the playground, the drop-off points, the three car parks and the antique buildings | Door signs, photographed on 27 and 28 December 2026, and the author. The preschool is from [SUTD's website](https://www.sutd.edu.sg/campus-life/fnb-and-services/childcare-preschool-services/). Building 3's rooms on Levels 4 to 7 come from the directory board at Lift Lobby J, without room numbers. Some positions © OpenStreetMap contributors (ODbL), and the rest are approximate | `data/more_places.json` |
 | Other names for 18 rooms, mostly from their doors | Door signs, photographed on 27 and 28 December 2026, and the author | `data/sign_names.json` |
 | Things that aren't rooms, such as the toilets and the climbing wall, and a few jokes. See [below](#not-rooms) | The author. NAMIC's room is from [SUTD's website](https://www.sutd.edu.sg/namic) | `data/common_questions.json` |
@@ -436,7 +438,8 @@ On Azure, SAM sleeps about five minutes after the last message, takes about six 
 │   ├── services.json               Food, printing and the cash machine
 │   ├── sign_names.json             Other names for rooms, as on their doors
 │   ├── sports_and_music.json       Sports courts and music rooms
-│   └── train_times.json            Every train at Upper Changi MRT
+│   ├── train_times.json            Every train at Upper Changi MRT
+│   └── whole_buildings.json        Buildings as places of their own, and what is in them
 ├── evals/                          Measures how well SAM answers
 │   ├── holdout.json                25 separate questions
 │   ├── languages.json              11 questions in other languages

@@ -9,8 +9,9 @@ import pytest
 from fakes import make_dialog
 
 from sam.agent import make_tools
-from sam.campus import load_buildings
+from sam.campus import load_buildings, load_whole_buildings
 from sam.directory import DESCRIPTIONS_FILE, describes, load_answers, load_places
+from sam.search import name_all
 
 sys.path.append(str(Path(__file__).resolve().parents[1] / "scripts"))
 from list_places import MAIN_README, README, build, with_missing_numbers  # noqa: E402
@@ -456,3 +457,89 @@ def test_descriptions_are_a_backup_without_the_llm(message, code):
 def test_the_backup_offers_nothing_for_an_unknown_topic_or_number():
     for message in ("what is the capital of France", "think tank 99", "2.999"):
         assert not make_dialog().answer(1, message).choices
+
+
+# Whole buildings
+
+
+@pytest.mark.parametrize(
+    "message, number",
+    [
+        ("building 1", "1"),
+        ("where is building 2?", "2"),
+        ("what's in building 3", "3"),
+        ("blk 5", "5"),
+        ("building2", "2"),
+        ("buidling 1", "1"),
+        ("building 61", "61"),
+        ("block 61", "61"),
+        ("Sports and Recreation Centre", "61"),
+        ("sports & recreational center", "61"),
+        ("where is the sports centre", "61"),
+        ("SRC", "61"),
+    ],
+)
+def test_a_whole_building_is_a_place(message, number):
+    reply = make_dialog().answer(1, message)
+    building = next(b for b in load_whole_buildings() if b.number == number)
+    assert reply.sure and reply.pin.name == building.name and building.about in reply.text
+    assert f"Which place in {building.short} are you looking for?" in reply.text
+    assert reply.choices[0].data.startswith(f"in:{number}:")
+
+
+def test_every_place_in_a_building_can_be_reached_with_its_buttons():
+    dialog = make_dialog()
+    for building in load_whole_buildings():
+        reached = set()
+        for level in dialog.answer(1, building.name).choices:
+            inside = dialog.pick(1, level.data)
+            assert inside.title == f"{building.short}, {level.label}"
+            for choice in inside.choices:
+                assert len(choice.data.encode()) <= 64
+                reply = dialog.pick(1, choice.data)
+                assert reply.place or reply.pin, choice
+                reached.add(choice.data)
+        assert {p.code for p in PLACES if p.building == building.number} <= reached
+    assert {"food:SUTD Canteen", "food:Gomgom"} <= {
+        c.data for level in (1, 2) for c in dialog.pick(1, f"in:2:{level}").choices
+    }
+
+
+@pytest.mark.parametrize("message", ["building 1 level 3", "level 3 of building 1"])
+def test_one_level_of_a_building(message):
+    reply = make_dialog().answer(1, message)
+    assert reply.text.startswith("Building 1, Level 3\n") and len(reply.choices) == 11
+    assert "1.308" in [c.data for c in reply.choices]
+
+
+def test_a_level_without_places_offers_the_others():
+    reply = make_dialog().answer(1, "building 5 level 6")
+    assert "I don't know of any places there. Building 5 has 6 levels." in reply.text
+    assert [c.label for c in reply.choices] == ["Level 1", "Level 2", "Level 3", "Level 4"]
+
+
+@pytest.mark.parametrize(
+    "message, expected",
+    [
+        ("block 55", "Hostel Block 55"),
+        ("block 61 drop off", "Block 61 Drop-off Point"),
+        ("campus centre", "Campus Centre"),
+    ],
+)
+def test_places_that_sound_like_a_building_are_still_found(message, expected):
+    assert make_dialog().answer(1, message).place.name == expected
+
+
+def test_what_a_building_is_said_to_have_is_there():
+    text = {b.number: b.about for b in load_whole_buildings()}
+    for kind in ("Think Tank", "Cohort Classroom", "Lecture Theatre", "Dance Studio"):
+        for number, about in text.items():
+            inside = [p.name for p in PLACES if p.building == number and p.name.startswith(kind)]
+            if inside:
+                *_, said = name_all(inside).partition(f"{kind} ")
+                assert f"{kind}s {said}" in about, (number, name_all(inside))
+
+
+def test_the_sports_centre_is_somewhere_to_look_around():
+    reply = make_dialog().answer(1, "food near the sports centre")
+    assert reply.text.startswith("Closest to Building 61 (Food)")

@@ -157,7 +157,9 @@ class FakeAgent:
 
     def answer(self, question, background=""):
         self.backgrounds.append(background)
-        return SimpleNamespace(text="From the agent.", places=(), tools_used=(), groups=())
+        return SimpleNamespace(
+            text="From the agent.", places=(), tools_used=(), groups=(), building=None
+        )
 
 
 def make_webhook(table, time, agent=None):

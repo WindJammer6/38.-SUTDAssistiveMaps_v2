@@ -26,6 +26,7 @@ from langgraph.graph.message import add_messages
 from langgraph.prebuilt import ToolNode
 
 from sam.around import FOOD, LIFT, STATION_KIND
+from sam.campus import WholeBuilding
 from sam.dialog import EXTRA_TYPES, HALAL_NOTE, Dialog, in_groups
 from sam.directory import Place, join
 from sam.nearby import nearest_to
@@ -103,6 +104,12 @@ HOW_TO_OFFER = (
     "like. If only one option fits, just answer with that one."
 )
 
+HOW_TO_SHOW_BUILDING = (
+    "If the user only asked about this building, say what is in it and ask which place there they "
+    "are looking for: they get a photo, a map and a button for each level. If they want something "
+    "inside it, search again with this `building` and a `type` or `level`."
+)
+
 TRANSLATE = (
     "Automatic check: some of your answer is in English. If the question is in another language, "
     "write the whole answer again in that language, keeping only the names of places in English. "
@@ -148,6 +155,7 @@ class AgentAnswer:
     places: tuple[Place, ...]  # places the answer names, for pins and buttons
     tools_used: tuple[str, ...]
     groups: tuple[str, ...] = ()  # groups of similar places it offers, such as "Think tanks"
+    building: WholeBuilding | None = None  # if all it looked up was a whole building
 
 
 def _describe(place: Place) -> dict:
@@ -186,6 +194,17 @@ def make_tools(dialog: Dialog, search: CampusSearch) -> list:
     ) -> str:
         """Find rooms and places on campus. Give at least one argument."""
         building = building.lower().removeprefix("building").strip()
+        whole = search.whole_building(query or f"building {building}")
+        about_whole = whole and whole[1] is None and building in ("", whole[0].number)
+        if about_whole and not type and level is None:
+            record = {
+                "name": whole[0].name,
+                "building": whole[0].number,
+                "levels": whole[0].floors,
+                "about": whole[0].about,
+            }
+            answer = {"match": "building", "how_to_answer": HOW_TO_SHOW_BUILDING, **record}
+            return json.dumps(answer, ensure_ascii=False)
         result = search.search(query) if query else None
 
         def matching(places, type) -> list[Place]:
@@ -382,7 +401,7 @@ def unsupported(answer: str, evidence: str, places: list[Place]) -> list[str]:
 
 class CampusAgent:
     def __init__(self, model: BaseChatModel, dialog: Dialog, search: CampusSearch):
-        self._places, self._groups = search.places, search.groups
+        self._search, self._places, self._groups = search, search.places, search.groups
         self._descriptions = set().union(*(phrases(p.about) for p in search.places))
         numbered = ("Think Tank", "Cohort Classroom")  # no need to list Think Tank 1 to 29
         names = dict.fromkeys(p.name for p in search.places if p.type not in numbered)
@@ -491,7 +510,13 @@ class CampusAgent:
             for g in self._groups
             if re.search(rf'"(?:option|group)": "{re.escape(g)}"', seen) and _offers(text, g)
         )
-        return AgentAnswer(text, places, tuple(used), groups)
+        return AgentAnswer(text, places, tuple(used), groups, self._only_building(state))
+
+    def _only_building(self, state: State) -> WholeBuilding | None:
+        results = {m.text for m in state["messages"] if isinstance(m, ToolMessage)}
+        if len(results) != 1 or not (text := results.pop()).startswith('{"match": "building"'):
+            return None
+        return self._search.whole_building(f"building {json.loads(text)['building']}")[0]
 
 
 def load_model(name: str, **extra) -> BaseChatModel:

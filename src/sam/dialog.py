@@ -9,6 +9,7 @@ from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
 
 from sam.around import BUS_STOP, FOOD, LIFT, STATION_KIND, Around, Start, Wanted
+from sam.campus import WholeBuilding
 from sam.directory import Place, join, load_places
 from sam.live import (
     FORECAST_AREA,
@@ -42,6 +43,7 @@ HELP = (
     "Send me a place, a room code or a type of room:\n"
     "• Think Tank 20, or TT20\n"
     "• 2.305\n"
+    "• Building 2\n"
     "• think tanks in building 2\n\n"
     'After I find a place you can ask "which floor is it on?".\n\n'
     'Say "near me" or share your location to see what is close.\n'
@@ -70,6 +72,8 @@ NEAR_BUTTON = re.compile(r"near:([^:]+):(-?\d+\.\d+),(-?\d+\.\d+)")
 # "think tanks near the library": about the surroundings, not the place itself.
 AROUND = re.compile(r"\b(?:near|nearby|nearest|closest|close|around|beside)\b")
 FROM_BUTTON = re.compile(r"from:([^:]+):(.*)")
+INSIDE_BUTTON = re.compile(r"in:(\d+):(\d+)")
+ON_LEVEL = re.compile(r"Building (\d+), Level (\d+)")
 # "What's at the library", but not "what level is the library on".
 WHATS_THERE = re.compile(r"\b(?:whats?|tell|about|used)\b")
 WHERE_IS_IT = re.compile(
@@ -274,6 +278,10 @@ class Dialog:
         if data.startswith("group:") and data.removeprefix("group:") in self.search.groups:
             self._last.pop(chat_id, None)
             return self._group(data.removeprefix("group:"))
+        inside = INSIDE_BUTTON.fullmatch(data)
+        if inside and (whole := self.search.whole_building(f"building {inside[1]}")):
+            self._last.pop(chat_id, None)
+            return self._level(whole[0], int(inside[2]))
         if data.startswith("prof:"):
             person = self._professors.get(data.removeprefix("prof:"))
             if person:
@@ -327,6 +335,11 @@ class Dialog:
             return self._find_professor(chat_id, message)
         if around:
             return around
+
+        if whole := self.search.whole_building(message):
+            self._last.pop(chat_id, None)
+            building, level = whole
+            return self.building(building) if level is None else self._level(building, level)
 
         result = self.search.search(message)
         text = plain(message)
@@ -410,6 +423,53 @@ class Dialog:
             lines[-1] = f"\nSend me the name of one, or tap one of the first {MAX_BUTTONS}."
         shown = [p for here in by_level.values() for p in here][:MAX_BUTTONS]
         return Reply("\n".join(lines), choices=place_choices(shown), title=name)
+
+    def building(self, building: WholeBuilding) -> Reply:
+        """A whole building, with a button for each level to find a place inside it."""
+        text = (
+            f"{building.name}\n{building.where}\n\n{building.about}\n\n"
+            f"Which place in {building.short} are you looking for? Tap a level, or send me its "
+            "name or room code."
+        )
+        middle = self.around.starts(f"building {building.number}")[0]
+        pin = Pin(building.name, building.where, middle.lat, middle.lng)
+        return Reply(text, pin=pin, choices=self._level_choices(building))
+
+    def _level(self, building: WholeBuilding, level: int) -> Reply:
+        """Every place on one level, each with a button."""
+        inside = self._inside(building.number).get(level, [])
+        title = f"{building.short}, Level {level}"
+        if not inside:
+            text = (
+                f"I don't know of any places there. {building.short} has {building.floors} levels."
+            )
+            choices = self._level_choices(building)
+            return Reply(f"{title}\n\n{text} Try one of these:", choices=choices, title=title)
+        count = "I know one place here" if len(inside) == 1 else f"I know {len(inside)} places here"
+        text = f"{title}\n\n{count}. Which one are you looking for?"
+        if len(inside) == 1:
+            text = f"{title}\n\n{count}. Tap it to see where it is."
+        return Reply(text, choices=tuple(inside), title=title)
+
+    def _level_choices(self, building: WholeBuilding) -> tuple[Choice, ...]:
+        levels = sorted(self._inside(building.number))
+        return tuple(Choice(f"Level {n}", f"in:{building.number}:{n}") for n in levels)
+
+    def _inside(self, number: str) -> dict[int, list[Choice]]:
+        """The places on each level of a building, food outlets and the cash machine included."""
+        levels: dict[int, list[Choice]] = {}
+        places = [p for p in self.search.places if p.building == number]
+        for place in sorted(places, key=lambda p: (not p.has_room_code, p.code)):
+            for floor in place.floors:
+                levels.setdefault(floor, []).append(Choice(place.label, place.code))
+        for service in self._services.services:
+            spot = ON_LEVEL.match(service.location)
+            # Cheers and the printers' rooms are campus places already.
+            listed = any(f"{p.name} ".startswith(f"{service.name} ") for p in places)
+            if spot and spot[1] == number and service.lat is not None and not listed:
+                choice = Choice(service.name, f"food:{service.name}")
+                levels.setdefault(int(spot[2]), []).append(choice)
+        return levels
 
     def _outlets(self, message: str = "") -> list[Service]:
         """Food outlets with a map position, narrowed by the message if it names a dish."""
