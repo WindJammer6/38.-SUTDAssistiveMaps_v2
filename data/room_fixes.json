@@ -1,6 +1,7 @@
 {
   "remove": ["Hostel", "Antique House", "2.405-01", "2.506-01"],
   "rename": {
+    "5.301": "Alumni Office / Lounge",
     "2.702": "TL/iTrust Lab 1",
     "1.709": "Unnamed Room",
     "61.103": "Fitness Centre / Gym",

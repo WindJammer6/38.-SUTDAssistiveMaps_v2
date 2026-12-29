@@ -388,7 +388,7 @@ There is no Building 4. It isn't clear whether one is planned, or whether the nu
 
 | Room | Name | Type | What it is for | Photos |
 | --- | --- | --- | --- | --- |
-| 5.301 | Alumini Office / Lounge | Facility | The office and lounge for SUTD's graduates. | 1 |
+| 5.301 | Alumni Office / Lounge | Facility | The office and lounge for SUTD's graduates. | 1 |
 | 5.302 | Training Room | Meeting Room | A room for training sessions and workshops. | 1 |
 | 5.303 | Career Development Centre / Education Technology / Environmental, Health and Safety Office | Facility | Three offices in one place: career advice, internships and jobs for students; technology for teaching; and safety on campus. SUTD's older records call it the Office of Undergraduate Studies. | 2 |
 | 5.305 | Central Chemical Store | Facility | The store for lab chemicals. | 1 |

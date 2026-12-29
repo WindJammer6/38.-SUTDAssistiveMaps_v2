@@ -60,7 +60,7 @@ def test_the_list_of_places_is_up_to_date():
         ("design ai fab lab", "Design AI Fab Lab"),
         ("bus terminal", "Changi Business Park Bus Terminal"),
         ("roboforge", "Composite Section"),  # the name on its door
-        ("alumni office", "Alumini Office / Lounge"),
+        ("alumni office", "Alumni Office / Lounge"),
         ("board room", "Board Room"),
         ("career development centre", FIVE_303),
         ("education technology", FIVE_303),
