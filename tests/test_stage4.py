@@ -132,6 +132,24 @@ def test_options_become_buttons_in_the_order_of_the_answer():
     assert "Cohort Classroom 1" in sam.pick(1, reply.choices[1].data).text
 
 
+@pytest.mark.parametrize(
+    "question, said, codes",
+    [
+        (
+            "where can I print a model",
+            "The 3D Prototyping Section (5.101-08), in the Fab Lab.",
+            "8",
+        ),
+        ("where can I cut steel", "The Fab Lab, main entrance 5.101, has waterjet cutters.", "F"),
+        ("fab lab and 3D printers", "The Fab Lab, and 5.101-08 inside it.", "F8"),
+    ],
+)
+def test_a_place_inside_the_fab_lab_is_one_place(question, said, codes):
+    agent, _ = make_agent(call("search_places", query="3D printing"), AIMessage(said))
+    wanted = {"8": "5.101-08", "F": "Fab Lab"}
+    assert {p.code for p in agent.answer(question).places} == {wanted[c] for c in codes}
+
+
 def test_a_numbered_room_is_not_an_offer_of_its_group():
     agent, _ = make_agent(
         call("search_places", query="group discussion"),

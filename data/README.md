@@ -2,7 +2,7 @@
 
 Written by `scripts/list_places.py` from the files in this folder, so please don't edit it by hand. The [main README](../README.md#data) says where each record came from.
 
-SAM knows 289 rooms and places, plus the food outlets and bus stops at the end. 289 of the 289 have a photo of their own. "Building only" means SAM shows a photo of the building and says it isn't the exact spot.
+SAM knows 290 rooms and places, plus the food outlets and bus stops at the end. 290 of the 290 have a photo of their own. "Building only" means SAM shows a photo of the building and says it isn't the exact spot.
 
 **What it is for:** a short description, which SAM shows when it finds the place. It also helps Gemini pick the right one: "Fab Lab" alone doesn't say which room has the 3D printers, but its description does. Similar places, such as the think tanks, share one. See [where they come from](#descriptions).
 
@@ -339,7 +339,7 @@ There is no Building 4. It isn't clear whether one is planned, or whether the nu
 | Room | Name | Type | What it is for | Photos |
 | --- | --- | --- | --- | --- |
 | 3.501 | Office of Internal Audit | Facility | The office that checks how SUTD is run. | 1 |
-| 3.502 | Office of Research and International Relations / Office of Education and Innovation | Facility | Two offices in one place: one for research grants, research projects and partner universities, and one for teaching methods. | 2 |
+| 3.502 | Office of Research and International Relations / Office of Education and Innovation | Facility | Two offices in one place: one for research grants, research projects and partner universities, and one for teaching methods. | 1 |
 | 3.503 | Albert Einstein Room | Meeting Room | A room for meetings. | 1 |
 | 3.504 | Alexander Graham Bell Room | Meeting Room | A room for meetings. | 1 |
 | 3.505 | Wright Brothers Room | Meeting Room | A room for meetings. | 1 |
@@ -374,12 +374,12 @@ There is no Building 4. It isn't clear whether one is planned, or whether the nu
 
 | Room | Name | Type | What it is for | Photos |
 | --- | --- | --- | --- | --- |
-| 5.101 | Makerspace 1 | Lab | The main entrance of the Fab Lab, with an open work area of benches, hand tools and basic equipment. The Fab Lab also has metal, wood, laser cutting, welding, electronics and sewing sections. Students need training before using its machines. | 3 |
+| 5.101 | Makerspace 1 | Lab | An open work area of the Fab Lab, with benches, hand tools and basic equipment. The Fab Lab also has metal, wood, laser cutting, welding, electronics and sewing sections. Students need training before using its machines. | 1 |
 | 5.101-0 | Scrapyard | Facility | Where the Fab Lab keeps leftover materials. Look for the loading bay with "Building 2" on its wall. | 1 |
 | 5.101-01 | Wood Store | Facility | The Fab Lab's store of wood. | 1 |
 | 5.101-06 | Woodwork Section | Facility | The Fab Lab's section for working with wood. | 1 |
 | 5.101-07 | Assembly space | Facility | The Fab Lab's open floor for putting together large projects. | 2 |
-| 5.101-08 | Fab Lab | Lab | The part of the Fab Lab with the 3D printers, for 3D printing models and prototypes. Students need training first, then reserve a machine on SUTD's intranet. | 3 |
+| 5.101-08 | 3D Prototyping Section | Lab | The part of the Fab Lab with the 3D printers, for 3D printing models and prototypes. Students need training first, then reserve a machine on SUTD's intranet. | 3 |
 | 5.101-09 | NightOwl Makerspace | Lab | A makerspace beside the Fab Lab for building projects. | 2 |
 | 5.101-14 | Air Compressor Room | Facility | A plant room for the air compressor. | 1 |
 | 5.101-15 | Composite Section | Facility | The Fab Lab's section for composite materials, such as carbon fibre. A sign also says RoboForge. | 1 |
@@ -389,6 +389,7 @@ There is no Building 4. It isn't clear whether one is planned, or whether the nu
 | 5.108 | Fire Command Centre (FCC) | Facility | The control point for fire alarms and fire emergencies. | 1 |
 | 5.109 | Security Control room | Meeting Room | Campus security, for emergencies, theft, lost property and CCTV. | 1 |
 | 5.110 | FM Office | Facility | The facilities management office, for faults and repairs on campus. | 1 |
+|  | Fab Lab | Lab | The SUTD Fab Lab is a prototyping facility equipped with laser cutters, 3D printers, CNC machines, and waterjet cutters that supports interdisciplinary design teaching and helps users turn ideas into tangible products. | 1 |
 
 ### Level 2
 
@@ -670,7 +671,7 @@ They are kept in `data/descriptions.json`, not copied word for word, and were ch
 | <https://www.sutd.edu.sg/research/healthcare/> | SUTD-CGH Joint Lab (2.402) |
 | <https://www.sutd.edu.sg/istd/about/academic-facilities/> | Digital Systems Lab (2.412) |
 | <https://www.sutd.edu.sg/asi/> | Aviation Studies Institute (2.417) |
-| <https://www.sutd.edu.sg/innovation/fabrication-lab> | Fablab Satellite 4 (2.502), FabLab Satellite 5 (2.602); Makerspace 1 (5.101); Fab Lab (5.101-08); Makerspace 2 / Electronic Lab / Laser Cutting Section (5.201); Woodwork Section (5.101-06); Metalworks (5.103); Assembly space (5.101-07) |
+| <https://www.sutd.edu.sg/innovation/fabrication-lab> | Fablab Satellite 4 (2.502), FabLab Satellite 5 (2.602); Fab Lab; Makerspace 1 (5.101); 3D Prototyping Section (5.101-08); Makerspace 2 / Electronic Lab / Laser Cutting Section (5.201); Woodwork Section (5.101-06); Metalworks (5.103); Assembly space (5.101-07) |
 | <https://www.sutd.edu.sg/lkycic/> | Lee Kuan Yew Centre for Innovative Cities (3.202) |
 | <https://www.sutd.edu.sg/lkycic/research/urban-psychology-lab> | LKYCIC Urban Psychology Lab (3.309) |
 | <https://www.sutd.edu.sg/news-listing/book-on-digital-gastronomy-to-be-launched/> | Digital Gastronomy Lab (3.509) |

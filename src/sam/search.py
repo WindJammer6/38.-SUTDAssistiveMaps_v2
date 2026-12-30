@@ -47,6 +47,7 @@ ABBREVIATIONS = {
     "fablab": "fab lab",
     "makerspace": "maker space",
     "boardroom": "board room",
+    "startup": "start",  # as "start-up" is, because "up" is a stopword
     "lt": "lecture theatre",
     "cc": "cohort classroom",
     "mph": "multipurpose hall",

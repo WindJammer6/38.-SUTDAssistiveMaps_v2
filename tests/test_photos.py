@@ -158,9 +158,15 @@ def test_a_building_photo_says_it_is_not_the_exact_spot(monkeypatch):
 
 @pytest.mark.parametrize(
     "names, file",
-    [(("5.101-0", "Scrapyard"), "scrapyard.jpg"), (("DBS Digital Branch",), "dbs.jpg")],
+    [
+        (("5.101-0", "Scrapyard"), "scrapyard.jpg"),
+        (("DBS Digital Branch",), "dbs.jpg"),
+        (("Fab Lab",), "fab_lab_entrance.jpg"),
+        (("5.101", "Makerspace 1"), "5.101.jpg"),
+        (("3.502",), "3.502.jpg"),
+    ],
 )
-def test_the_scrapyard_and_dbs_have_one_photo_each(names, file):
+def test_places_meant_to_have_only_one_photo(names, file):
     photos, exact = PHOTOS.find("", *names)
     assert exact and [p.file for p in photos] == [file]
 

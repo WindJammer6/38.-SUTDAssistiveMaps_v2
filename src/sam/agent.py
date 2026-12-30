@@ -505,6 +505,23 @@ class CampusAgent:
                 or (f'"option": "{p.name}"' in seen and _says(text, p.name))
             )
         )
+        # "The Fab Lab, main entrance 5.101" is the Fab Lab, not also the room with that number.
+        places = tuple(
+            p
+            for p in places
+            if _says(text, p.name)
+            or not any(_says(q.where, c) for q in places if q != p for c in p.codes)
+        )
+        # "Metalworks, in the Fab Lab" is one place, unless the question was about both.
+        asked_for = self._search.mentioned(question)
+        places = tuple(
+            p
+            for p in places
+            if p.has_room_code
+            or p in asked_for
+            or f'"option": "{p.name}"' in seen
+            or not any(q != p and _says(f"{q.where}. {q.about}", p.name) for q in places)
+        )
         groups = tuple(
             g
             for g in self._groups

@@ -14,6 +14,7 @@
   {"code": "2.713", "name": "Unnamed Room", "building": "2", "floor": 7, "type": "Facility", "liftLobby": "Lift Lobby F", "lat": 1.341076, "lng": 103.962335, "coordApprox": true},
   {"code": "2.717", "name": "TL/iTrust Lab 6", "building": "2", "floor": 7, "type": "Lab", "liftLobby": "Lift Lobby E", "lat": 1.341198, "lng": 103.962784},
   {"code": "Cheers", "name": "Cheers Convenience Store", "building": "2", "floor": 1, "note": "In Building 2, Level 1 (#01-201)", "type": "Facility", "altNames": ["Cheers", "Convenience Store", "Convenience Shop", "Minimart", "Mini Mart"], "lat": 1.340762, "lng": 103.962688},
+  {"code": "Fab Lab", "name": "Fab Lab", "building": "5", "floor": 1, "note": "In Building 5, Level 1 (main entrance: 5.101)", "type": "Lab", "altNames": ["Fabrication Lab", "Fab Lab Main Entrance", "Fab Lab Entrance", "Main Fab Lab"], "lat": 1.341645, "lng": 103.962967},
   {"code": "5.101-01", "name": "Wood Store", "building": "5", "floor": 1, "type": "Facility", "altNames": ["Woodstore"], "lat": 1.341594, "lng": 103.963142, "coordApprox": true},
   {"code": "5.103", "name": "Metalworks", "building": "5", "floor": 1, "type": "Lab", "altNames": ["Metalwork Section"], "lat": 1.341608, "lng": 103.962621},
   {"code": "5.305", "name": "Central Chemical Store", "building": "5", "floor": 3, "type": "Facility", "lat": 1.341726, "lng": 103.962794, "coordApprox": true},

@@ -380,7 +380,10 @@ def test_similar_places_are_all_found():
 
 def test_fablab_is_the_main_one_not_a_satellite():
     dialog = make_dialog()
-    assert dialog.answer(1, "fablab").place.code == "5.101-08"
+    for message in ("fablab", "where is the fab lab", "fabrication lab", "fab lab entrance"):
+        reply = dialog.answer(1, message)
+        assert reply.place.code == "Fab Lab" and "The SUTD Fab Lab is a prototyping" in reply.text
+    assert dialog.answer(1, "3d prototyping section").place.code == "5.101-08"
     assert dialog.answer(1, "fablab satellite 5").place.code == "2.602"
     for code in ("2.502", "2.602"):
         assert "isn't known to offer 3D printing" in dialog.search.get(code).about
@@ -395,7 +398,7 @@ def test_the_llm_sees_the_descriptions():
     ):
         result = json.loads(reply)
         assert result["match"] == "by purpose"
-        about = {p["code"]: p["about"] for p in result["places"]}
+        about = {p.get("code", p["name"]): p["about"] for p in result["places"]}
         assert "with the 3D printers" in about["5.101-08"]
 
 
