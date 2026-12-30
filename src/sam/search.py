@@ -7,6 +7,7 @@ explained by it. Anything weaker is offered as a suggestion, never as the answer
 import re
 import unicodedata
 from collections import Counter, defaultdict
+from collections.abc import Iterable
 from dataclasses import dataclass
 from enum import Enum
 
@@ -44,6 +45,8 @@ ABBREVIATIONS = {
     "tt": "think tank",
     "thinktank": "think tank",
     "fablab": "fab lab",
+    "makerspace": "maker space",
+    "boardroom": "board room",
     "lt": "lecture theatre",
     "cc": "cohort classroom",
     "mph": "multipurpose hall",
@@ -59,6 +62,13 @@ ABBREVIATIONS = {
     "characterisation": "characterization",
     "behavioural": "behavioral",
 }
+# "Makerspace Two" is Makerspace 2.
+NUMBERS = "one two three four five six seven eight nine".split()
+ABBREVIATIONS |= {word: str(number) for number, word in enumerate(NUMBERS, 1)}
+# In "which one is closest", "one" isn't a number. It is in "the One Stop Centre".
+PRONOUN = re.compile(
+    r"\b(which|another|any|other|this|that|the|nearest|closest|there) ones?\b(?![ -]stop\b)", re.I
+)
 SERVICES = {
     "food": "food eat eating canteen lunch dinner breakfast hungry cafe coffee makan drink".split(),
     "printing": "print printing printer photocopy photocopier".split(),
@@ -78,9 +88,11 @@ def simplify(text: str) -> str:
 
 
 def tokenize(text: str) -> list[str]:
-    text = simplify(text)
+    text = PRONOUN.sub(r"\1", simplify(text))
     text = re.sub(
-        r"\b(tt|thinktank|lt|cc|mph|blk|block|bldg|building|level)(\d+)\b", r"\1 \2", text
+        r"\b(tt|thinktank|lt|cc|mph|blk|block|bldg|building|level|makerspace)(\d+)\b",
+        r"\1 \2",
+        text,
     )
     tokens = []
     for word in re.findall(r"[^\W_]+", text):
@@ -134,6 +146,16 @@ def _ranges(numbers: list[int]) -> str:
             runs.append([n])
     parts = [[f"{run[0]} to {run[-1]}"] if len(run) > 2 else run for run in runs]
     return join(n for part in parts for n in part)
+
+
+def in_name_order(places: Iterable[Place]) -> list[Place]:
+    """Lab 2 before Lab 10."""
+
+    def key(place: Place) -> list[tuple[int, str]]:
+        parts = re.findall(r"\d+|\D+", place.label.lower())
+        return [(int(part), "") if part.isdigit() else (-1, part) for part in parts]
+
+    return sorted(places, key=key)
 
 
 def name_all(names: list[str]) -> str:

@@ -31,12 +31,23 @@ from sam.professors import (
     directory_link,
     real_professors,
 )
-from sam.search import NEGATION, SERVICES, CampusSearch, Kind, Result, name_all, tokenize
+from sam.search import (
+    NEGATION,
+    PRONOUN,
+    SERVICES,
+    CampusSearch,
+    Kind,
+    Result,
+    in_name_order,
+    name_all,
+    tokenize,
+)
 from sam.services import BusStop, Service, ServiceSearch, load_bus_stops, load_services
 from sam.trains import TrainTimes
 
 MEMORY_SECONDS = 10 * 60
-MAX_BUTTONS = 8
+MAX_BUTTONS = 8  # for guesses and offers
+MAX_LIST = 40  # when every match is right. A longer list is split by building or level first
 MIN_GROUP = 3  # fewer similar places than this are offered one by one
 
 HELP = (
@@ -72,6 +83,7 @@ NEAR_BUTTON = re.compile(r"near:([^:]+):(-?\d+\.\d+),(-?\d+\.\d+)")
 # "think tanks near the library": about the surroundings, not the place itself.
 AROUND = re.compile(r"\b(?:near|nearby|nearest|closest|close|around|beside)\b")
 FROM_BUTTON = re.compile(r"from:([^:]+):(.*)")
+ASK_BUTTON = "ask:"  # then a message to answer, as if the user had sent it
 INSIDE_BUTTON = re.compile(r"in:(\d+):(\d+)")
 ON_LEVEL = re.compile(r"Building (\d+), Level (\d+)")
 # "What's at the library", but not "what level is the library on".
@@ -121,6 +133,11 @@ HALAL_NOTE = (
 HEADINGS = {"food": "🍽️ Places to eat on campus", "printing": "🖨️ Printing on campus"}
 PRINTING_AND_CASH = "🖨️ Printing and cash on campus"
 ICONS = {"food": "🍴", "printing": "📄", "cash": "🏧"}
+# "More?" after a list.
+MORE = re.compile(
+    r"(?:(?:show|see|give|list|any|tell)(?: me)? )?(?:(?:the )?(?:more|rest|others?|all)|next)"
+    r"(?: of them| results?| matches| ones| please| pls)*"
+)
 GREETING = re.compile(r"(?:hi|hello|hey|yo|good (?:morning|afternoon|evening))(?: there| sam)*")
 
 
@@ -258,6 +275,8 @@ class Dialog:
 
     def pick(self, chat_id: int, data: str) -> Reply:
         """The user pressed a button."""
+        if data.startswith(ASK_BUTTON):
+            return self.answer(chat_id, data.removeprefix(ASK_BUTTON))
         near = NEAR_BUTTON.fullmatch(data)
         if near:
             return self._near(near[1], float(near[2]), float(near[3]))
@@ -378,15 +397,8 @@ class Dialog:
 
         # The last place is no longer clearly "it".
         self._last.pop(chat_id, None)
-        choices = place_choices(result.places[:MAX_BUTTONS])
         if result.kind is Kind.CHOICES:
-            text = f"I found {len(result.places)} matches. Which one?"
-            if len(result.places) > MAX_BUTTONS:
-                text = (
-                    f"I found {len(result.places)} matches; here are the first {MAX_BUTTONS}. "
-                    "Add a number, building or level to narrow it down."
-                )
-            return Reply(text, choices=choices)
+            return self._matches(message, result.places)
         if result.kind is Kind.SUGGESTIONS:
             choices = option_choices(in_groups(result.places)[:MAX_BUTTONS])
             return Reply(
@@ -403,6 +415,62 @@ class Dialog:
             sure=False,
         )
 
+    def list_again(self, asked: str, shown: str) -> Reply | None:
+        """For "more?" after a list. None if what was `shown` for `asked` wasn't one."""
+        if asked in self.search.groups:
+            reply = self._group(asked)
+        elif (whole := self.search.whole_building(asked)) and whole[1] is not None:
+            reply = self._level(*whole)
+        elif (result := self.search.search(asked)).kind is Kind.CHOICES:
+            reply = self._matches(asked, result.places)
+        else:
+            return None
+        if not reply.text.startswith(shown):
+            return None
+        if reply.choices[0].data.startswith(ASK_BUTTON):  # not the places themselves yet
+            return reply
+        return replace(reply, text=f"That's all I know of. Here they are again.\n\n{reply.text}")
+
+    def which_one(self, message: str, asked: str, shown: str) -> str | None:
+        """ "Which one is closest to TT1", with "one" replaced by what the last list was of.
+        None if the message isn't like that, or if what was `shown` for `asked` wasn't a list."""
+        text = plain(message)
+        if AROUND.search(text) and PRONOUN.search(text) and self.list_again(asked, shown):
+            return PRONOUN.sub(lambda found: f"{found[1]} {asked}", text)
+        return None
+
+    def _matches(self, message: str, places: tuple[Place, ...]) -> Reply:
+        """Every match, each with a button. If that is too many, a button for each building or
+        level comes first, so that none is ever left out."""
+        text = f"I found {len(places)} matches. Which"
+        known = self.search.known_answer(message)
+        if known and any(known.place in p.codes for p in places):
+            text = f"{known.answer}\n\n{text}"
+        if len(places) > MAX_LIST:
+            for word, sizes in (
+                ("building", Counter(p.building for p in places)),
+                ("level", Counter(str(floor) for p in places for floor in p.floors)),
+            ):
+                asks = {n: f"{message} {word} {n}" for n in sorted(sizes, key=lambda n: n.zfill(3))}
+                if len(asks) > 1 and all(
+                    len(f"{ASK_BUTTON}{ask}".encode()) <= 64
+                    and len(self.search.search(ask).places) == sizes[n]
+                    for n, ask in asks.items()
+                ):
+                    choices = tuple(
+                        Choice(f"{word.title()} {n} ({sizes[n]})", f"{ASK_BUTTON}{ask}")
+                        for n, ask in asks.items()
+                    )
+                    return Reply(f"{text} {word}?", choices=choices)
+            text = (
+                f"I found {len(places)} matches; here are the first {MAX_LIST}. Add a number, "
+                "building or level to narrow it down. Which"
+            )
+            places = tuple(in_name_order(places)[:MAX_LIST])
+        elif len(places) > MAX_BUTTONS:
+            places = tuple(in_name_order(places))
+        return Reply(f"{text} one?", choices=place_choices(places))
+
     def _asks_hours_of(self, message: str) -> list[Service]:
         text = plain(message)
         if not OPENING.search(text) or re.search(r"\bclose to\b", text):
@@ -413,16 +481,16 @@ class Dialog:
         """What a group of similar places is for, and all of them by building and level."""
         places = self.search.groups[name]
         lines = [f"{name}\n\n{places[0].about}\n"]
+        same_name = Counter(p.name for p in places)
         by_level: dict[str, list[Place]] = {}
         for place in sorted(places, key=lambda p: (int(p.building), p.floor)):
             by_level.setdefault(place.where, []).append(place)
         for where, here in by_level.items():
-            lines.append(f"• {where}: {name_all([p.name for p in here])}")
+            names = [p.name if same_name[p.name] == 1 else p.label for p in here]
+            lines.append(f"• {where}: {name_all(names)}")
         lines.append("\nTap one, or send me its name.")
-        if len(places) > MAX_BUTTONS:
-            lines[-1] = f"\nSend me the name of one, or tap one of the first {MAX_BUTTONS}."
-        shown = [p for here in by_level.values() for p in here][:MAX_BUTTONS]
-        return Reply("\n".join(lines), choices=place_choices(shown), title=name)
+        choices = place_choices(in_name_order(places))
+        return Reply("\n".join(lines), choices=choices, title=name)
 
     def building(self, building: WholeBuilding) -> Reply:
         """A whole building, with a button for each level to find a place inside it."""

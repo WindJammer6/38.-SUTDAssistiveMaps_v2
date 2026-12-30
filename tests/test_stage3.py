@@ -200,7 +200,7 @@ def test_one_outlet_looks_like_any_other_place():
     dialog = make_dialog()
     assert dialog.answer(1, "luckin").text == (
         "Luckin Coffee\nBuilding 2, Level 1 (#01-202), beside Gomgom\nCoffee and drinks\n"
-        "Hours: Mon-Fri 7:30am-6pm in term time, 8am-4pm in vacations\n"
+        "Hours: Mon-Fri 7:30am-6:30pm, closed on weekends\n"
         "Hours can differ in vacations and on public holidays.\n"
         "Its position on the map is approximate."
     )

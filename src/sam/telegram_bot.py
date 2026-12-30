@@ -190,9 +190,12 @@ async def send(update: Update, context: ContextTypes.DEFAULT_TYPE, reply: Reply)
     if title := pin.name if pin else reply.title:
         text = with_bold_name(text, title)
     photos, exact = PHOTOS.find(pin.address, *names) if pin else ([], False)
-    if keyboard:
-        photos = photos[:1]  # Telegram doesn't allow buttons under an album
-    if photos:
+    sent = False
+    if keyboard and exact and len(photos) > 1:
+        # Telegram doesn't allow buttons under an album, so they go in a message after it.
+        sent = await send_photos(context.bot, chat_id, photos, "")
+    elif photos:
+        photos = photos[:1] if keyboard else photos
         caption = text if exact else f"{text}\n\n{photo_note(pin)}"
         if await send_photos(context.bot, chat_id, photos, caption, keyboard):
             return
@@ -203,7 +206,7 @@ async def send(update: Update, context: ContextTypes.DEFAULT_TYPE, reply: Reply)
         reply_markup=keyboard,
         link_preview_options=LinkPreviewOptions(is_disabled=True),
     )
-    if pin:
+    if pin and not sent:
         await context.bot.send_venue(
             chat_id,
             latitude=pin.lat,

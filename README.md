@@ -9,7 +9,7 @@ SUTD Assistive Maps, or SAM, is a Telegram bot that helps students and visitors 
 - Professor finder in SUTD
 - Bus timings for bus stops near SUTD
 - Train timing for Upper Changi MRT (the closest MRT to SUTD)
-- Food stores, with their opening hours
+- Food stores, with their opening hours, and vending machines
 - Printing locations, and the cash machine
 - Weather forecast for the next two hours
 - Understands other languages and replies in them. Chinese, Malay, Tamil, Spanish, French and Japanese have been tested. Others may work too
@@ -26,10 +26,10 @@ Link to SAM v2 (for testing): https://t.me/sam_version2_test_bot
 - Each chat can ask 30 harder questions a day, the ones that need Gemini. After that, SAM gives simpler answers, in English only, until midnight. See [Daily limits](#limits).
 - SAM v2 is a student project. It is not affiliated with SUTD (though it is built by me, a student of SUTD).
 - SAM runs on Azure and sleeps when nobody is using it, so the first reply after a quiet spell takes a few seconds longer.
-- Not every record has been checked in person. Building 3's rooms on Levels 4 to 7 have no room numbers or exact positions yet.
+- Not every record has been checked in person. Building 3's rooms on Levels 4 to 7 have no exact positions on the map yet.
 - "Closest" means a straight line on the map, not a walking route.
 - Train times come from LTA's timetable, not from live trains. LTA doesn't publish live train arrivals, so SAM can only add its disruption notices.
-- Halal details were checked by the author on 28 December 2026, except Gomgom's, which is from SUTD's website. Stalls can change, so please check with the stall.
+- Halal details were checked by the author on 28 December 2026, and Gomgom's are from its door on 30 December 2026. Stalls can change, so please check with the stall.
 
 <br>
 
@@ -179,7 +179,7 @@ What happens to a message:
 2. The simple search tries to answer it from the records or a live feed.
 3. If the simple search isn't sure, or the message isn't in English, the question goes to the agent, as long as today's limit isn't used up. Only the agent understands other languages. The buttons, `/` commands and photo captions are always in English.
 4. If the agent fails, or its answer doesn't pass the check, SAM sends the simple reply instead.
-5. SAM replies. For a place, it sends up to five photos with the address as a link to Google Maps, or a map pin if it has no photo.
+5. SAM replies. For a place, it sends up to five photos with the address as a link to Google Maps, or a map pin if it has no photo. If several places match, it lists them all with a button for each. More than 40 are split by building or level first.
 
 <br>
 
@@ -287,15 +287,15 @@ Bus times, train disruptions and the weather are fetched live when someone asks.
 | 225 rooms and places | [modSUTD](https://modsutd.tech/data/venues.json) (Apache 2.0), copied on 22 December 2026. Room positions © OpenStreetMap contributors (ODbL) | `data/modsutd/venues.json` |
 | Floors in each building | Checked by the author, a student of SUTD | `data/buildings.json` |
 | What is in Buildings 1, 2, 3 and 5 and Block 61, for when someone asks for the building itself | Summed up from the places in this table | `data/whole_buildings.json` |
-| 57 more places, such as Upper Changi MRT, Cheers, the One Stop Centre, the tennis courts, the playground, the drop-off points, the three car parks and the antique buildings | Door signs, photographed on 27 and 28 December 2026, and the author. The preschool is from [SUTD's website](https://www.sutd.edu.sg/campus-life/fnb-and-services/childcare-preschool-services/). Building 3's rooms on Levels 4 to 7 come from the directory board at Lift Lobby J, without room numbers. Some positions © OpenStreetMap contributors (ODbL), and the rest are approximate | `data/more_places.json` |
-| Other names for 18 rooms, mostly from their doors | Door signs, photographed on 27 and 28 December 2026, and the author | `data/sign_names.json` |
+| 72 more places, such as Upper Changi MRT, Cheers, the One Stop Centre, the tennis courts, the playground, the drop-off points, the three car parks, the vending machines and the antique buildings | Door signs, photographed from 27 to 30 December 2026, and the author. The preschool is from [SUTD's website](https://www.sutd.edu.sg/campus-life/fnb-and-services/childcare-preschool-services/). Some positions © OpenStreetMap contributors (ODbL), and the rest are approximate | `data/more_places.json` |
+| Other names for 22 rooms, mostly from their doors | Door signs, photographed from 27 to 30 December 2026, and the author | `data/sign_names.json` |
 | Things that aren't rooms, such as the toilets and the climbing wall, and a few jokes. See [below](#not-rooms) | The author. NAMIC's room is from [SUTD's website](https://www.sutd.edu.sg/namic) | `data/common_questions.json` |
 | Rooms to combine, correct or leave out. A place with several doors, such as the Auditorium (2.101 and 2.302), is one record | Door signs, and the author | `data/room_fixes.json` |
 | What each place is for: a short description of every room and place, shown in replies and used by Gemini to pick the right one. See [below](#descriptions) | SUTD's web pages, door signs and the author, on 28 December 2026. [Every description and its source](data/README.md#descriptions) | `data/descriptions.json` |
 | Hostel blocks 51, 53, 55, 57 and 59 | © OpenStreetMap contributors (ODbL). They replace modSUTD's single "Hostel" | `data/hostel_blocks.json` |
 | Music rooms, squash courts, outdoor basketball court and street soccer (futsal) court | © OpenStreetMap contributors (ODbL), copied on 25 December 2026. SUTD's [sports centre page](https://www.sutd.edu.sg/Campus-Life/Sports-and-Recreation-Centre) confirms that it has them. The music rooms' numbers are from their doors. OpenStreetMap doesn't name the soccer court's sport, so that was checked against photos | `data/sports_and_music.json` |
-| Food, printing and the cash machine | [SUTD's website](https://www.sutd.edu.sg/campus-life/fnb-and-services), with a source link and checked date for each. The Pi Lab, the hostel printers and most halal details are from the author. SUTD gives opening hours only for the canteen, so the others are from [Cheers](https://cheers.com.sg/store/cheers-sutd/), Google Maps and a notice of Luckin Coffee's opening ([which is which](data/README.md#food-printing-and-cash)). Positions © OpenStreetMap contributors (ODbL) | `data/services.json` |
-| Photos | 259 photos from the author, made smaller, without location data, and with faces blurred or people cropped out. Four more are from [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Singapore_University_of_Technology_and_Design), by Smuconlaw and zhenkang ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), two of the bus stops are from [KartaView](https://kartaview.org), taken in 2023 ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), and 15 were found online, so their owners aren't known. [Photo credits](data/README.md#photo-credits) lists them. A place without its own photo gets one of its building, and the caption says so | `data/photos/`, listed in `data/photos.json` |
+| Food, printing and the cash machine | [SUTD's website](https://www.sutd.edu.sg/campus-life/fnb-and-services), with a source link and checked date for each. The Pi Lab, the hostel printers and most halal details are from the author. SUTD gives opening hours only for the canteen. Gomgom's, Luckin Coffee's and Hafu's are from their doors, and the others are from [Cheers](https://cheers.com.sg/store/cheers-sutd/) and Google Maps ([which is which](data/README.md#food-printing-and-cash)). Positions © OpenStreetMap contributors (ODbL) | `data/services.json` |
+| Photos | 322 photos from the author, made smaller, without location data, and with faces and number plates blurred or people cropped out. Four more are from [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Singapore_University_of_Technology_and_Design), by Smuconlaw and zhenkang ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), two of the bus stops are from [KartaView](https://kartaview.org), taken in 2023 ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), and 16 were found online, so their owners aren't known. [Photo credits](data/README.md#photo-credits) lists them. A place without its own photo gets one of its building, and the caption says so | `data/photos/`, listed in `data/photos.json` |
 | Campus map | Drawn by `scripts/draw_map.py`, after the directory board on campus. It is a sketch, not to scale | `data/photos/campus_map.png` |
 | Bus stops and headings | [SUTD's website](https://www.sutd.edu.sg/contact-us/directions-to-sutd/), [BusRouter SG](https://busrouter.sg) and LTA DataMall | `data/bus_stops.json` |
 | Bus times | [LTA DataMall](https://datamall.lta.gov.sg), live, reused for up to 20 seconds | Not saved |
@@ -351,7 +351,7 @@ Room numbers on a level normally run on from 01, so a gap may be a room that SAM
 | 1 | 5 | 1.501, 1.516, 1.520 |
 | 1 | 6 | 1.601, 1.613 |
 | 1 | 7 | 1.701, 1.711 |
-| 2 | 1 | 2.102 |
+| 2 | 1 | 2.102, 2.104, 2.106 to 2.115 |
 | 2 | 3 | 2.309, 2.315 |
 | 2 | 4 | 2.407, 2.416 |
 | 2 | 5 | 2.508, 2.516, 2.517 |
@@ -610,7 +610,7 @@ At first SAM only knew the names of places, and names say very little. After eve
 Giving an LLM your own facts to answer from is called **grounding**. Looking them up first and adding them to the prompt is the idea behind **RAG** (retrieval-augmented generation). SAM does it with a word search, not a vector database, which is enough for a few hundred places.
 
 ### 6. Making the photo dataset is exhausting lol
-There are no online pictures for most places in SUTD, so I had to walk around campus and take them myself. I basically made the photo dataset from scratch: 259 photos, all sorted, named, made smaller, and with faces blurred or cropped out. Respect to everyone who collects data for a living.
+There are no online pictures for most places in SUTD, so I had to walk around campus and take them myself. I basically made the photo dataset from scratch: 322 photos, all sorted, named, made smaller, and with faces blurred or cropped out. Respect to everyone who collects data for a living.
 
 ### 7. Never trust the LLM's answer by default
 An LLM can invent a room that sounds real. Asking it nicely in the prompt helps, but it isn't a guarantee. So plain code checks that every number, link and place name came from a tool, and sends the answer back if not. The rule I follow now: **if something must always be true, put it in code, not in the prompt.** The halal warning is added by code for the same reason.

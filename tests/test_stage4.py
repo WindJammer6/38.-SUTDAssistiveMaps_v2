@@ -478,10 +478,10 @@ def test_providers_load_and_accept_the_tools(monkeypatch, name, variable):
 
 def test_questions_about_surroundings_reach_the_llm():
     agent = FakeAgent()
-    make_assistant(agent).answer(1, "which vending machine is closest to 2.403")
+    make_assistant(agent).answer(1, "which smoking area is closest to 2.403")
     assert agent.calls
-    text = make_assistant(None).answer(1, "which vending machine is closest to 2.403").text
-    assert text.startswith('I don\'t have "vending machine" in my records')
+    text = make_assistant(None).answer(1, "which smoking area is closest to 2.403").text
+    assert text.startswith('I don\'t have "smoking area" in my records')
 
 
 # The question set

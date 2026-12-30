@@ -2,7 +2,6 @@
 
 import asyncio
 import re
-from dataclasses import replace
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
@@ -12,7 +11,7 @@ from telegram.error import BadRequest
 
 from sam import telegram_bot
 from sam.campus import load_whole_buildings
-from sam.dialog import Choice, Pin, Reply
+from sam.dialog import Pin, Reply
 from sam.photos import DATA, MAX_PHOTOS, Photos
 from sam.services import load_bus_stops, load_services
 from sam.telegram_bot import send, with_bold_name, with_map_link
@@ -116,19 +115,26 @@ def test_a_refused_album_falls_back_to_the_pin():
     bot.send_venue.assert_called_once()
 
 
-def test_buttons_keep_to_one_photo():
-    reply = make_dialog().answer(7, "library")
-    bot = deliver(replace(reply, choices=(Choice("More", "more"),)))
-    bot.send_media_group.assert_not_called()
-    assert bot.send_photo.call_args.kwargs["reply_markup"].inline_keyboard
+@pytest.mark.parametrize("number", ["1", "2", "3"])
+def test_a_building_with_two_photos_has_its_buttons_in_the_next_message(number):
+    bot = deliver(make_dialog().answer(7, f"building {number}"))
+    album = bot.send_media_group.call_args.args[1]
+    assert [p.media.filename for p in album] == [
+        f"building_{number}.jpg",
+        f"building_{number}_board.jpg",
+    ]
+    assert not any(photo.caption for photo in album)
+    bot.send_photo.assert_not_called()
+    bot.send_venue.assert_not_called()
+    sent = bot.send_message.call_args
+    assert sent.args[1].startswith(f"<b>Building {number}</b>\n<a href=")
+    labels = [b.text for row in sent.kwargs["reply_markup"].inline_keyboard for b in row]
+    assert labels and all(label.startswith("Level ") for label in labels)
 
 
 @pytest.mark.parametrize(
     "message, name, file",
     [
-        ("building 1", "Building 1", "building_1.jpg"),
-        ("building 2", "Building 2", "building_2.jpg"),
-        ("building 3", "Building 3", "building_3.jpg"),
         ("building 5", "Building 5", "building_5.jpg"),
         ("block 61", "Sports and Recreation Centre (Block 61)", "block_61.jpg"),
     ],
@@ -143,15 +149,20 @@ def test_a_whole_building_comes_with_its_photo_and_a_button_for_each_level(messa
     assert labels and all(label.startswith("Level ") for label in labels)
 
 
-def test_a_building_photo_says_it_is_not_the_exact_spot():
-    for query, building in (
-        ("Scrapyard", "5"),
-        ("Board Room", "3"),
-        ("Galileo Room", "3"),
-        ("campus car park", "1"),
-    ):
-        caption = deliver(make_dialog().answer(7, query)).send_photo.call_args.kwargs["caption"]
-        assert f"The photo shows Building {building}, not the exact spot." in caption
+def test_a_building_photo_says_it_is_not_the_exact_spot(monkeypatch):
+    monkeypatch.setitem(telegram_bot.PHOTOS._by_place, "5.101-0", [])  # every place has its own
+    bot = deliver(make_dialog().answer(7, "Scrapyard"))
+    caption = bot.send_photo.call_args.kwargs["caption"]
+    assert "The photo shows Building 5, not the exact spot." in caption
+
+
+@pytest.mark.parametrize(
+    "names, file",
+    [(("5.101-0", "Scrapyard"), "scrapyard.jpg"), (("DBS Digital Branch",), "dbs.jpg")],
+)
+def test_the_scrapyard_and_dbs_have_one_photo_each(names, file):
+    photos, exact = PHOTOS.find("", *names)
+    assert exact and [p.file for p in photos] == [file]
 
 
 def test_a_place_with_several_rooms_shows_each_door_from_the_lowest_level():
@@ -177,7 +188,7 @@ def test_without_a_photo_there_is_a_pin():
 @pytest.mark.parametrize("data", ["stop:96449", "stop:96441", "food:DBS Digital Branch"])
 def test_bus_stops_and_the_cash_machine_have_photos(data):
     bot = deliver(make_dialog().pick(7, data))
-    bot.send_photo.assert_called_once()
+    assert bot.send_photo.called or bot.send_media_group.called
     bot.send_venue.assert_not_called()
 
 

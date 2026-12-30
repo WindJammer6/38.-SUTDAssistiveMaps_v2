@@ -2,7 +2,7 @@
 
 Written by `scripts/list_places.py` from the files in this folder, so please don't edit it by hand. The [main README](../README.md#data) says where each record came from.
 
-SAM knows 274 rooms and places, plus the food outlets and bus stops at the end. 234 of the 274 have a photo of their own. "Building only" means SAM shows a photo of the building and says it isn't the exact spot.
+SAM knows 289 rooms and places, plus the food outlets and bus stops at the end. 289 of the 289 have a photo of their own. "Building only" means SAM shows a photo of the building and says it isn't the exact spot.
 
 **What it is for:** a short description, which SAM shows when it finds the place. It also helps Gemini pick the right one: "Fab Lab" alone doesn't say which room has the 3D printers, but its description does. Similar places, such as the think tanks, share one. See [where they come from](#descriptions).
 
@@ -18,21 +18,21 @@ SAM knows 274 rooms and places, plus the food outlets and bus stops at the end. 
 
 There is no Building 4. It isn't clear whether one is planned, or whether the number was skipped on purpose.
 
-**Buildings as places:** SAM also knows these by themselves. It shows a photo, says what is in the building, and asks which place there you want, with a button for each level.
+**Buildings as places:** SAM also knows these by themselves. It shows its photos, says what is in the building, and asks which place there you want, with a button for each level.
 
 | Building | What SAM says |
 | --- | --- |
 | Building 1 | Has the Library, Lecture Theatres 1 and 2, Think Tanks 1 to 15, 27 and 28, Cohort Classrooms 1 to 8, Wellbeing Services, and the EPD, HASS, ISTD, ASD and ESD offices. |
-| Building 2 | Has the Campus Centre, the Auditorium, the canteen and the other food outlets, Lecture Theatres 3 to 5, Think Tanks 16 to 26 and 29, Cohort Classrooms 9 to 16, IT Care and many labs. |
-| Building 3 | Has the Office of Admissions, the Office of Student Administration and many of SUTD's other offices, the design labs, and Meeting Rooms 22 and 26 to 29. |
+| Building 2 | Has the Campus Centre, the Auditorium, the canteen and the other food outlets, Lecture Theatres 3 to 5, Think Tanks 16 to 26 and 29, Cohort Classrooms 9 to 16, IT Care, vending machines and many labs. |
+| Building 3 | Has the Office of Admissions, the Office of Student Administration and many of SUTD's other offices, the design labs, and Meeting Rooms 22 and 26 to 29, and the boardroom. |
 | Building 5 | Has the Fab Lab and its workshops, the Student Activity Centre, the Career Development Centre and the Security Control room. |
-| Sports and Recreation Centre (Block 61) | Has the gym, the Swimming Pool, the Stadium, Sports Halls 1 and 2, the squash, tennis, basketball and street soccer courts, Dance Studios 1 to 8, Music Rooms 1 and 2, and the Office of Housing. |
+| Sports and Recreation Centre (Block 61) | Has the gym, the Swimming Pool, the Stadium, Sports Halls 1 and 2, the squash, tennis, basketball and street soccer courts, Dance Studios 1 to 8, Music Rooms 1 and 2, vending machines, and the Office of Housing. |
 
 **Reading a room code:** 2.410 is Building 2, Level 4, room 10.
 
 **Several room codes:** a place with doors on more than one level, or several rooms with one name, is one entry. It is listed under its lowest level.
 
-**Building 3, Levels 4 to 7:** these come from the directory board at Lift Lobby J, which gives no room numbers. Until someone can check them, they have a photo of the building and a rough position on the map.
+**Building 3, Levels 4 to 7:** the names and room numbers are from the signs on the doors. The number of the Alexander Graham Bell Room is worked out from the rooms around it, because its sign was hard to read. All of them have only a rough position on the map.
 
 ## Building 1
 
@@ -149,7 +149,7 @@ There is no Building 4. It isn't clear whether one is planned, or whether the nu
 
 | Room | Name | Type | What it is for | Photos |
 | --- | --- | --- | --- | --- |
-|  | Campus Car Park | Facility | The underground car park for the main buildings. | Building only |
+|  | Campus Car Park | Facility | The underground car park for the main buildings. | 1 |
 |  | Library Drop-off Point | Facility | The taxi stand, where cars and taxis drop off and pick up passengers. | 1 |
 
 ## Building 2
@@ -160,9 +160,13 @@ There is no Building 4. It isn't clear whether one is planned, or whether the nu
 | --- | --- | --- | --- | --- |
 | 2.101, 2.302 | Auditorium | Lecture Theatre | A hall for large talks, performances and events. | 3 |
 | 2.103 | Waiting Room | Facility | A waiting room. | 1 |
+| 2.105 | Unnamed Room | Facility | Nothing found on what this room is for. | 2 |
+| 2.116 | Lab Waste | Facility | Where waste from the labs is kept. | 1 |
+| 2.117 | LPG Store | Facility | A store for cooking gas (liquefied petroleum gas, or LPG). | 1 |
 |  | Campus Centre | Facility | The central gathering area on the ground level. | 1 |
+|  | Vending Machines at Building 2 | Facility | A spot with several vending machines. There are more around the buildings and blocks, but most are here and at Block 61, Level 2. | 1 |
 |  | Cheers Convenience Store | Facility | A convenience store for snacks, drinks and everyday items. It is unmanned and open 24 hours, every day. Enter with the FairPrice app. | 1 |
-|  | One Stop Centre | Facility | A counter for general questions, when it isn't clear which office to ask. | 1 |
+|  | One Stop Centre | Facility | A counter for general questions, when it isn't clear which office to ask. It is open Mon-Thu 8:30am-6pm and Fri 8:30am-5:30pm, except on public holidays. Its number is 6303 6666. | 1 |
 
 ### Level 2
 
@@ -279,7 +283,7 @@ There is no Building 4. It isn't clear whether one is planned, or whether the nu
 | 2.712 | Beats Lab | Lab | Nothing found on what this room is for. | 1 |
 | 2.713 | Unnamed Room | Facility | Nothing found on what this room is for. | 1 |
 | 2.714 | TL/iTrust Lab 5 | Lab | A research lab of Temasek Laboratories and iTrust, for defence, robotics and cyber security research. | 1 |
-| 2.715 | TL/iTrust Lab 10 | Lab | A research lab of Temasek Laboratories and iTrust, for defence, robotics and cyber security research. | 1 |
+| 2.715 | TL/iTrust Lab 10 (EPIC Lab) | Lab | Also called the EPIC Lab. EPIC is short for Electric Power and Intelligent Control: a small working power grid that iTrust uses for research on protecting power systems from cyber attacks. | 1 |
 | 2.716 | Graduate Studies Cluster 6 | Facility | Desks and work space for graduate students. | 1 |
 | 2.717 | TL/iTrust Lab 6 | Lab | A research lab of Temasek Laboratories and iTrust, for defence, robotics and cyber security research. | 1 |
 | 2.719 | TL/iTrust Lab 8 | Lab | A research lab of Temasek Laboratories and iTrust, for defence, robotics and cyber security research. | 1 |
@@ -291,69 +295,78 @@ There is no Building 4. It isn't clear whether one is planned, or whether the nu
 
 | Room | Name | Type | What it is for | Photos |
 | --- | --- | --- | --- | --- |
-| 3.201 | Office of Admissions / Office of Student Administration | Facility | The office for applying to SUTD, and for current students' records, course registration and module changes. | 1 |
+| 3.201 | Office of Admissions / Office of Student Administration | Facility | The office for applying to SUTD, and for current students' records, course registration and module changes. | 2 |
 | 3.202 | Lee Kuan Yew Centre for Innovative Cities | Facility | A research institute on cities, covering how technology, design and policy can improve them. | 1 |
-| 3.203 | Meeting Room 22 | Meeting Room | A room for meetings. | 1 |
+| 3.203 | Meeting Room 22 | Meeting Room | A room for meetings. | 2 |
 
 ### Level 3
 
 | Room | Name | Type | What it is for | Photos |
 | --- | --- | --- | --- | --- |
-| 3.301 | Innovation and Enterprise | Facility | The office that helps turn research into products and start-ups. | Building only |
-| 3.302 | Office of International Relations | Facility | The office for overseas exchange and partner universities. | 1 |
-| 3.303 | Behavioral Design Lab 1 | Lab | A lab for research on how design affects what people do. | Building only |
-| 3.304 | Behavioral Design Lab 2 | Lab | A lab for research on how design affects what people do. | Building only |
-| 3.305 | Behavioral Design Lab 3 | Lab | A lab for research on how design affects what people do. | Building only |
-| 3.306 | Computationally Intensive Design Lab | Lab | A lab for design work that needs a lot of computing power. | Building only |
-| 3.307 | Madam Curie Room | Meeting Room | A room for meetings. | Building only |
-| 3.308 | Galileo Room | Meeting Room | A room for meetings. | Building only |
-| 3.309 | Augmented Human Design Lab | Lab | A lab for technology that extends what people can sense and do. | Building only |
-| 3.310 | Composites Design Lab | Lab | A lab for making and studying composite materials, such as carbon fibre. | Building only |
-| 3.311 | Dares Lab | Lab | Nothing found on what this room is for. | Building only |
+| 3.301 | Innovation and Enterprise | Facility | The office that helps turn research into products and start-ups. | 2 |
+| 3.302 | Office of International Relations / SUTD-ZJU Collaboration Office | Facility | The office for overseas exchange and partner universities. The office for SUTD's work with Zhejiang University (ZJU) in China is here too. | 2 |
+| 3.303 | Behavioral Design Lab 1 | Lab | A lab for research on how design affects what people do. | 1 |
+| 3.304 | Behavioral Design Lab 2 | Lab | A lab for research on how design affects what people do. | 1 |
+| 3.305 | Behavioral Design Lab 3 | Lab | A lab for research on how design affects what people do. | 1 |
+| 3.306 | Computationally Intensive Design Lab | Lab | A lab for design work that needs a lot of computing power. | 1 |
+| 3.307 | Madam Curie Room | Meeting Room | A room for meetings. | 1 |
+| 3.308 | Galileo Room | Meeting Room | A room for meetings. | 1 |
+| 3.309 | LKYCIC Urban Psychology Lab | Lab | A lab of the Lee Kuan Yew Centre for Innovative Cities (LKYCIC), for research on human behaviour in cities. | 1 |
+| 3.310 | Composites Design Lab | Lab | A lab for making and studying composite materials, such as carbon fibre. | 1 |
+| 3.311 | Dares Lab | Lab | Nothing found on what this room is for. | 1 |
 
 ### Level 4
 
 | Room | Name | Type | What it is for | Photos |
 | --- | --- | --- | --- | --- |
-|  | Electrical Device Characterization Design Lab | Lab | A lab for testing electrical devices. | Building only |
-|  | Magnetic and Mechanical Materials Characterization Design Lab | Lab | A lab for testing the magnetic and mechanical properties of materials. | Building only |
-|  | Materials Design Lab | Lab | A lab for studying and testing materials. | Building only |
-|  | Optics Design Lab | Lab | A lab for work with light and lenses. | Building only |
-|  | Thin Film Characterization Design Lab | Lab | A lab for studying very thin layers of material. | Building only |
+| 3.401 | Buckminster Fuller Collaboration Space | Facility | A shared space for working together. | 2 |
+| 3.402 | Thomas Edison Room | Meeting Room | A room for meetings. | 1 |
+| 3.403 | Unnamed Meeting Room | Meeting Room | A room for meetings. | 1 |
+| 3.404 | Unnamed Meeting Room | Meeting Room | A room for meetings. | 1 |
+| 3.405 | Unnamed Meeting Room | Meeting Room | A room for meetings. | 1 |
+| 3.406 | Babbage Room | Meeting Room | A room for meetings. | 1 |
+| 3.407 | James Watt Room | Meeting Room | A room for meetings. | 1 |
+| 3.408 | George Washington Carver Room | Meeting Room | A room for meetings. | 1 |
+| 3.409 | Materials Design Lab | Lab | A lab for studying and testing materials. | 1 |
+| 3.410 | Thin Film Characterization Design Lab | Lab | A lab for studying very thin layers of material. | 1 |
+| 3.411 | Electrical Device Characterization Design Lab | Lab | A lab for testing electrical devices. | 1 |
+| 3.412 | Optics Design Lab | Lab | A lab for work with light and lenses. | 1 |
+| 3.413 | Magnetic and Mechanical Materials Characterization Design Lab | Lab | A lab for testing the magnetic and mechanical properties of materials. | 1 |
+|  | Centre of Excellence Hub | Facility | The Level 4 lobby of Building 3, with meeting rooms and design labs around it. | 1 |
 
 ### Level 5
 
 | Room | Name | Type | What it is for | Photos |
 | --- | --- | --- | --- | --- |
-|  | Chemical Analytical Design Lab | Lab | A chemistry lab for making and testing substances. | Building only |
-|  | Chemical Synthesis Lab | Lab | A chemistry lab for making and testing substances. | Building only |
-|  | Digital Gastronomy Lab | Lab | A lab for food technology research, such as printing food. | Building only |
-|  | Office of Education and Innovation, Level 5 | Facility | The office that works on teaching methods and education. | Building only |
-|  | Office of Internal Audit | Facility | The office that checks how SUTD is run. | Building only |
-|  | Office of Research | Facility | The office that supports research grants and projects. | Building only |
+| 3.501 | Office of Internal Audit | Facility | The office that checks how SUTD is run. | 1 |
+| 3.502 | Office of Research and International Relations / Office of Education and Innovation | Facility | Two offices in one place: one for research grants, research projects and partner universities, and one for teaching methods. | 2 |
+| 3.503 | Albert Einstein Room | Meeting Room | A room for meetings. | 1 |
+| 3.504 | Alexander Graham Bell Room | Meeting Room | A room for meetings. | 1 |
+| 3.505 | Wright Brothers Room | Meeting Room | A room for meetings. | 1 |
+| 3.506 | Nikola Tesla Room | Meeting Room | A room for meetings. | 1 |
+| 3.507 | Chemical Analytical Design Lab | Lab | A chemistry lab for making and testing substances. | 2 |
+| 3.508 | Chemical Synthesis Lab | Lab | A chemistry lab for making and testing substances. | 1 |
+| 3.509 | Digital Gastronomy Lab | Lab | A lab for food technology research, such as printing food. | 1 |
+|  | Steve Jobs Collaboration Space | Facility | A shared space for working together. | 1 |
 
 ### Level 6
 
 | Room | Name | Type | What it is for | Photos |
 | --- | --- | --- | --- | --- |
-|  | Meeting Room 26 | Meeting Room | A room for meetings. | Building only |
-|  | Meeting Room 27 | Meeting Room | A room for meetings. | Building only |
-|  | Meeting Room 28 | Meeting Room | A room for meetings. | Building only |
-|  | Meeting Room 29 | Meeting Room | A room for meetings. | Building only |
-|  | Office of Finance and Corporate Services | Facility | The office for finance, payments and purchasing. | Building only |
-|  | Office of Human Resources and Organization Development | Facility | The office for staff jobs and employment matters. | Building only |
-|  | Office of Marketing and Communications | Facility | The office for publicity, media and events. | Building only |
-|  | Office of Strategic Planning | Facility | The office for SUTD's long-term plans. | Building only |
+| 3.601 | Office of Marketing and Communications / Office of Strategic Planning | Facility | Two offices in one place: publicity, media and events; and SUTD's long-term plans. | 1 |
+| 3.602 | Office of Human Resources and Organization Development | Facility | The office for staff jobs and employment matters. | 1 |
+| 3.603 | Meeting Room 26 | Meeting Room | A room for meetings. | 1 |
+| 3.604 | Meeting Room 27 | Meeting Room | A room for meetings. | 1 |
+| 3.605 | Meeting Room 28 | Meeting Room | A room for meetings. | 1 |
+| 3.606 | Meeting Room 29 | Meeting Room | A room for meetings. | 1 |
+| 3.607 | Office of Finance and Corporate Services | Facility | The office for finance, payments and purchasing. | 1 |
 
 ### Level 7
 
 | Room | Name | Type | What it is for | Photos |
 | --- | --- | --- | --- | --- |
-|  | Board Room | Meeting Room | A room for meetings. | Building only |
-|  | Office of Advancement and Development | Facility | The office for donations and donors. | Building only |
-|  | Office of Education and Innovation, Level 7 | Facility | The office that works on teaching methods and education. | Building only |
-|  | Office of Investment | Facility | The office that manages SUTD's investments. | Building only |
-|  | Senior Management Office | Facility | The office of SUTD's senior leaders. | Building only |
+| 3.701 | Senior Management Office / Board Room | Facility | The offices of SUTD's Chairman, President, Deputy President and Provosts. The boardroom is here too. | 1 |
+| 3.702 | Office of Investment / Office of Advancement and Development / Office of Education and Innovation | Facility | Three offices in one place: SUTD's investments; donations and donors; and teaching methods. | 1 |
 
 ## Building 5
 
@@ -361,19 +374,19 @@ There is no Building 4. It isn't clear whether one is planned, or whether the nu
 
 | Room | Name | Type | What it is for | Photos |
 | --- | --- | --- | --- | --- |
-| 5.101 | Makerspace-One | Lab | The main entrance of the Fab Lab, with an open work area of benches, hand tools and basic equipment. The Fab Lab also has metal, wood, laser cutting, welding, electronics and sewing sections. Students need training before using its machines. | 3 |
-| 5.101-0 | Scrapyard | Facility | Where the Fab Lab keeps leftover materials. | Building only |
+| 5.101 | Makerspace 1 | Lab | The main entrance of the Fab Lab, with an open work area of benches, hand tools and basic equipment. The Fab Lab also has metal, wood, laser cutting, welding, electronics and sewing sections. Students need training before using its machines. | 3 |
+| 5.101-0 | Scrapyard | Facility | Where the Fab Lab keeps leftover materials. Look for the loading bay with "Building 2" on its wall. | 1 |
 | 5.101-01 | Wood Store | Facility | The Fab Lab's store of wood. | 1 |
-| 5.101-06 | Woodwork Section | Facility | The Fab Lab's section for working with wood. | Building only |
-| 5.101-07 | Assembly space | Facility | The Fab Lab's open floor for putting together large projects. | Building only |
-| 5.101-08 | Fab Lab | Lab | The part of the Fab Lab with the 3D printers, for 3D printing models and prototypes. Students need training first, then reserve a machine on SUTD's intranet. | 1 |
-| 5.101-09 | NightOwl Makerspace | Lab | A makerspace beside the Fab Lab for building projects. | 1 |
+| 5.101-06 | Woodwork Section | Facility | The Fab Lab's section for working with wood. | 1 |
+| 5.101-07 | Assembly space | Facility | The Fab Lab's open floor for putting together large projects. | 2 |
+| 5.101-08 | Fab Lab | Lab | The part of the Fab Lab with the 3D printers, for 3D printing models and prototypes. Students need training first, then reserve a machine on SUTD's intranet. | 3 |
+| 5.101-09 | NightOwl Makerspace | Lab | A makerspace beside the Fab Lab for building projects. | 2 |
 | 5.101-14 | Air Compressor Room | Facility | A plant room for the air compressor. | 1 |
 | 5.101-15 | Composite Section | Facility | The Fab Lab's section for composite materials, such as carbon fibre. A sign also says RoboForge. | 1 |
 | 5.101-16 | Painting Preparation Section | Facility | The Fab Lab's room for painting and spray painting. | 1 |
 | 5.103 | Metalworks | Lab | The Fab Lab's section for working with metal. | 1 |
 | 5.106 | Logistic Centre | Facility | Where deliveries and goods are handled. | 1 |
-| 5.108 | Fire Command Centre (FCC) | Facility | The control point for fire alarms and fire emergencies. | Building only |
+| 5.108 | Fire Command Centre (FCC) | Facility | The control point for fire alarms and fire emergencies. | 1 |
 | 5.109 | Security Control room | Meeting Room | Campus security, for emergencies, theft, lost property and CCTV. | 1 |
 | 5.110 | FM Office | Facility | The facilities management office, for faults and repairs on campus. | 1 |
 
@@ -381,7 +394,7 @@ There is no Building 4. It isn't clear whether one is planned, or whether the nu
 
 | Room | Name | Type | What it is for | Photos |
 | --- | --- | --- | --- | --- |
-| 5.201 | Electronic Lab / Laser Cutting Section / Maker Space-Two | Lab | An open work area of the Fab Lab with benches and basic tools, plus its electronics and laser cutting sections. | 1 |
+| 5.201 | Makerspace 2 / Electronic Lab / Laser Cutting Section | Lab | An open work area of the Fab Lab with benches and basic tools, plus its electronics and laser cutting sections. | 1 |
 | 5.202 | Pantry Booth | Facility | A pantry for staff. | 1 |
 
 ### Level 3
@@ -420,7 +433,7 @@ There is no Building 4. It isn't clear whether one is planned, or whether the nu
 | Room | Name | Type | What it is for | Photos |
 | --- | --- | --- | --- | --- |
 |  | Housing Block 53 | Hostel | On-campus housing. The hostels also have meeting rooms, shared laundry areas, shared kitchens and bicycle parking. For the sake of privacy, SAM doesn't have exact information on the facilities inside, and only knows roughly what they have. | 3 |
-|  | Small Wonder Preschool | Facility | A preschool that offers childcare. | Building only |
+|  | Small Wonder Preschool | Facility | An outside preschool tucked into SUTD, at hostel Block 53. It offers childcare and isn't affiliated with SUTD. | 1 |
 
 ### Outdoors or on its own
 
@@ -468,6 +481,12 @@ There is no Building 4. It isn't clear whether one is planned, or whether the nu
 | 59.191 | Office of Housing | Facility | The office for hostel applications, rooms and housing problems. | 1 |
 |  | Hostel Block 59 | Hostel | On-campus housing. The hostels also have meeting rooms, shared laundry areas, shared kitchens and bicycle parking. For the sake of privacy, SAM doesn't have exact information on the facilities inside, and only knows roughly what they have. | 3 |
 
+### Level 2
+
+| Room | Name | Type | What it is for | Photos |
+| --- | --- | --- | --- | --- |
+| 59.291 | Dance Studio at Block 59 | Facility | A studio for dance, in one of the hostel blocks. The other dance studios are in Block 61. | 1 |
+
 ### Outdoors or on its own
 
 | Room | Name | Type | What it is for | Photos |
@@ -504,6 +523,7 @@ There is no Building 4. It isn't clear whether one is planned, or whether the nu
 | 61.208 | Office of Housing | Facility | The office for hostel applications, rooms and housing problems. | 1 |
 | 61.209 | Music Room 1 | Facility | A room for practising music, also used by student clubs (Fifth Rows) such as the Chinese orchestra and bands. | 1 |
 | 61.210 | Music Room 2 | Facility | A jamming studio for SUTD's bands. | 1 |
+|  | Vending Machines at Block 61 | Facility | A spot with several vending machines and tables. There are more around the buildings and blocks, but most are here and at Building 2, Level 1. | 1 |
 
 ### Outdoors or on its own
 
@@ -548,10 +568,10 @@ There is no Building 4. It isn't clear whether one is planned, or whether the nu
 | --- | --- | --- | --- | --- |
 | SUTD Canteen | Building 2, Level 2 (#02-201) | Chicken rice, vegetarian (halal), Muslim food (halal), noodles, mixed rice, soup, Japanese and Western, drinks and fruit. Stalls: Dong Sheng Chicken Rice, Uncle Lim's Vegetarian Kitchen (halal), Shanghai Pao Fan, Hafu Express (Japanese and Western), SK Corner (mixed vegetable rice), Canopy Coffee (drinks and fruit), Prince Handmade Noodles, Wish Padang (Muslim food, halal), Stall 4 is coming soon | Mon-Fri 7:30am-7pm, Sat 8am-2pm. From SUTD's website, 29 Dec 2026 | 2 |
 | Wok Paradise Food Court | Building 2, Level 1 (#01-206), near the Auditorium | Noodles and dumplings, wok stir-fry, Korean hotplate; all halal. Stalls: Flowmee 食光里 (noodles and dumplings), Wok Paradise 云锦小炒 (mini wok stir-fry), Korean Hotplate 韩式铁板烧 | Mon-Sat 8am-7pm for the noodle stall; the others may differ. From Google Maps, 29 Dec 2026 | 2 |
-| Gomgom | Building 2, Level 1 (#01-202A), facing Lobby F | Sandwiches and subs; SUTD lists it as a halal option | Mon-Fri 8:30am-8pm, Sat-Sun 10am-6pm. From Google Maps, 29 Dec 2026 | 1 |
-| Luckin Coffee | Building 2, Level 1 (#01-202), beside Gomgom | Coffee and drinks | Mon-Fri 7:30am-6pm in term time, 8am-4pm in vacations. From a notice of its opening, October 2026 | 1 |
-| Hafu | Building 2, Level 1 (#01-203), facing the MRT entrance | Mala, claypot and rice bowls | Daily 10am-8pm. From Google Maps, 29 Dec 2026 | 1 |
-| Cayenne's by Daa.Gengs | Building 2, Level 1 (#01-204), beside the MRT entrance | Western and Asian fusion, build-your-own salads, kueh for dessert; Muslim-owned and halal | Mon-Fri 9am-10pm, Sat 12pm-10pm. From Google Maps, 29 Dec 2026 | 1 |
+| Gomgom | Building 2, Level 1 (#01-202A), facing Lobby F | Sandwiches and subs; Muslim-owned, with only halal ingredients | Mon-Fri 8:30am-8pm, Sat-Sun 10am-6pm, closed on public holidays. From its door, 30 Dec 2026 | 1 |
+| Luckin Coffee | Building 2, Level 1 (#01-202), beside Gomgom | Coffee and drinks | Mon-Fri 7:30am-6:30pm, closed on weekends. From its door, 30 Dec 2026 | 1 |
+| Hafu | Building 2, Level 1 (#01-203), facing the MRT entrance | Mala, claypot and rice bowls | Daily 10am-8pm. From its door, 30 Dec 2026 | 1 |
+| Cayenne's by Daa.Gengs | Building 2, Level 1 (#01-204), beside the MRT entrance | Western and Asian fusion, build-your-own salads, kueh for dessert; Muslim-owned and halal | Mon-Fri 9am-10pm, Sat 12pm-10pm. From Google Maps, 29 Dec 2026 | 2 |
 | Cheers | Building 2, Level 1 (#01-201) | Unmanned convenience store with snacks and drinks (enter with the FairPrice app) | 24 hours, every day. From Cheers' website, 29 Dec 2026 | 1 |
 | Library | Building 1 | Printing on paper. The library also has discussion rooms to book and cubicles for self-study |  | 4 |
 | Pi Lab | Building 1, Level 5 (1.505) | Used only for printing on paper. It isn't a laboratory |  | Building only |
@@ -574,6 +594,8 @@ People also ask for these. SAM answers from this table, and doesn't have the exa
 | If you ask for | SAM says |
 | --- | --- |
 | Toilet | There are toilets all around campus, so just follow the signs. I don't keep a list of exactly where each one is. |
+| Water Cooler | Most water coolers are at the toilet entrances, so follow the signs to the nearest toilet. |
+| Water | Most water coolers are at the toilet entrances, so follow the signs to the nearest toilet. |
 | Rubbish Bin | Come on man... Do you really expect me to know where each rubbish bin is on campus? |
 | Building 4 | We don't talk about Building 4. (It doesn't exist.) |
 | Girlfriend | I do maps, not miracles. |
@@ -588,6 +610,7 @@ People also ask for these. SAM answers from this table, and doesn't have the exa
 | Soccer Field | The soccer field is in the Stadium. |
 | Sports Field | The sports field is in the Stadium. |
 | Taxi Stand | The taxi stand is the drop-off point at the library. |
+| Vending Machine | There are vending machines scattered around the buildings and blocks, but most of them are at these two spots. |
 | Bicycle Parking | There is bicycle parking beside Lecture Theatre 1, and around the hostels. |
 | National Additive Manufacturing Innovation Cluster | The National Additive Manufacturing Innovation Cluster (NAMIC) is in room 1.706. |
 
@@ -603,7 +626,7 @@ Room numbers on a level normally run on from 01, so these gaps may be rooms that
 | 1 | 5 | 1.501, 1.516, 1.520 |
 | 1 | 6 | 1.601, 1.613 |
 | 1 | 7 | 1.701, 1.711 |
-| 2 | 1 | 2.102 |
+| 2 | 1 | 2.102, 2.104, 2.106 to 2.115 |
 | 2 | 3 | 2.309, 2.315 |
 | 2 | 4 | 2.407, 2.416 |
 | 2 | 5 | 2.508, 2.516, 2.517 |
@@ -618,16 +641,6 @@ Room numbers on a level normally run on from 01, so these gaps may be rooms that
 
 | Building | Level | Places |
 | --- | --- | --- |
-| 1 | Outdoors or on its own | Campus Car Park |
-| 3 | Level 3 | Innovation and Enterprise (3.301); Behavioral Design Lab 1 (3.303); Behavioral Design Lab 2 (3.304); Behavioral Design Lab 3 (3.305); Computationally Intensive Design Lab (3.306); Madam Curie Room (3.307); Galileo Room (3.308); Augmented Human Design Lab (3.309); Composites Design Lab (3.310); Dares Lab (3.311) |
-| 3 | Level 4 | Electrical Device Characterization Design Lab; Magnetic and Mechanical Materials Characterization Design Lab; Materials Design Lab; Optics Design Lab; Thin Film Characterization Design Lab |
-| 3 | Level 5 | Chemical Analytical Design Lab; Chemical Synthesis Lab; Digital Gastronomy Lab; Office of Education and Innovation, Level 5; Office of Internal Audit; Office of Research |
-| 3 | Level 6 | Meeting Room 26; Meeting Room 27; Meeting Room 28; Meeting Room 29; Office of Finance and Corporate Services; Office of Human Resources and Organization Development; Office of Marketing and Communications; Office of Strategic Planning |
-| 3 | Level 7 | Board Room; Office of Advancement and Development; Office of Education and Innovation, Level 7; Office of Investment; Senior Management Office |
-| 5 | Level 1 | Scrapyard (5.101-0); Woodwork Section (5.101-06); Assembly space (5.101-07); Fire Command Centre (FCC) (5.108) |
-| 53 | Level 1 | Small Wonder Preschool |
-
-**Still to add: vending machine areas.** SAM doesn't know where any vending machines are yet. Each area needs a photo, its building and level, and what is beside it.
 
 ## Where the descriptions come from <a name="descriptions"></a>
 
@@ -637,7 +650,8 @@ They are kept in `data/descriptions.json`, not copied word for word, and were ch
 | --- | --- |
 | <https://www.sutd.edu.sg/campus-life/academic-facilities/> | Cohort Classroom *; Capstone 11 (1.410A), Capstone 1 (1.411), Capstone 2 (1.412), Capstone 3 (1.511), Capstone 4 (1.512), Capstone 5 (1.606), Capstone 6 (1.607), Capstone 7 (2.408), Capstone 8 (2.409), Capstone 9 (2.509), Capstone 10 (2.510), Capstone 12 (2.510A); Library; iDer Studio (1.504); Photo and Video Lab (1.519); Data Analytics Lab (1.610); Computer Lab (1.611); Leet Lab (1.612); SUTD Cleanroom (2.207); Physics Lab (2.411); The Writing Centre (2.414); O Lab (2.415); Chemistry Biology Learning Lab (2.512, 2.513); iDia Lab (2.605), IDiA Lab Annex (2.616); Characterization Lab (2.614, 2.615); Academic Media Studio (2.710) |
 | <https://www.researchgate.net/lab/RObotics-and-Automation-Research-Lab-ROAR-Lab-Skunkworks-Rajesh-Elara-Mohan> | Graduate Studies Cluster 2 / Skunkworks Lab (2.603) |
-| <https://www.sutd.edu.sg/itrust/about/overview/> | TL/iTrust Lab * |
+| <https://www.sutd.edu.sg/itrust/about/overview/> | TL/iTrust Lab 11 (2.609), TL/iTrust Lab 12 (2.612A), TL/iTrust Lab 1 (2.702), TL/iTrust Lab 2 (2.703), TL/iTrust Lab 5 (2.714), TL/iTrust Lab 8 (2.719), TL/iTrust Lab 9 (2.720), TL/iTrust Lab 3 (2.704), TL/iTrust Lab 4 (2.705), TL/iTrust Lab 6 (2.717) |
+| <https://www.sutd.edu.sg/itrust/epic/> | TL/iTrust Lab 10 (EPIC Lab) (2.715) |
 | <https://www.sutd.edu.sg/temasek-labs/about/> | Temasek Laboratories (2.701) |
 | <https://www.sutd.edu.sg/campus-life/fnb-and-services/childcare-preschool-services/> | Small Wonder Preschool |
 | <https://www.sutd.edu.sg/media-releases-listing/42-singapore-launches-with-190-students-25-more-than-expected/> | 42SG (1.401) |
@@ -656,16 +670,17 @@ They are kept in `data/descriptions.json`, not copied word for word, and were ch
 | <https://www.sutd.edu.sg/research/healthcare/> | SUTD-CGH Joint Lab (2.402) |
 | <https://www.sutd.edu.sg/istd/about/academic-facilities/> | Digital Systems Lab (2.412) |
 | <https://www.sutd.edu.sg/asi/> | Aviation Studies Institute (2.417) |
-| <https://www.sutd.edu.sg/innovation/fabrication-lab> | Fablab Satellite 4 (2.502), FabLab Satellite 5 (2.602); Makerspace-One (5.101); Fab Lab (5.101-08); Electronic Lab / Laser Cutting Section / Maker Space-Two (5.201); Woodwork Section (5.101-06); Metalworks (5.103); Assembly space (5.101-07) |
+| <https://www.sutd.edu.sg/innovation/fabrication-lab> | Fablab Satellite 4 (2.502), FabLab Satellite 5 (2.602); Makerspace 1 (5.101); Fab Lab (5.101-08); Makerspace 2 / Electronic Lab / Laser Cutting Section (5.201); Woodwork Section (5.101-06); Metalworks (5.103); Assembly space (5.101-07) |
 | <https://www.sutd.edu.sg/lkycic/> | Lee Kuan Yew Centre for Innovative Cities (3.202) |
-| <https://www.sutd.edu.sg/news-listing/book-on-digital-gastronomy-to-be-launched/> | Digital Gastronomy Lab |
+| <https://www.sutd.edu.sg/lkycic/research/urban-psychology-lab> | LKYCIC Urban Psychology Lab (3.309) |
+| <https://www.sutd.edu.sg/news-listing/book-on-digital-gastronomy-to-be-launched/> | Digital Gastronomy Lab (3.509) |
 | <https://www.sutd.edu.sg/campus-life/> | Hostel Block 55, Hostel Block 57, Hostel Block 59, Housing Block 51, Housing Block 53 |
 | <https://www.sutd.edu.sg/news-listing/modernity-and-tradition/> | Antique Houses at the Pond; Antique Opera Stage; Antique Pavilion |
 | <https://www.sutd.edu.sg/campus-life/sports-and-recreation-centre/> | Dance Studio 1 (61.101), Dance Studio 2 (61.102), Dance Studio 3 (61.201), Dance Studio 4 (61.202), Dance Studio 5 (61.203), Dance Studio 6 (61.204), Dance Studio 7 (61.205), Dance Studio 8 (61.206); Fitness Centre / Gym (61.103); Sports Hall 1 (61.105); Sports Hall 2 (61.106); Squash Courts; Stadium; Swimming Pool; Tennis Courts; Outdoor Basketball Court; Street Soccer Court |
 | <https://www.sutd.edu.sg/innovation> | Design AI Fab Lab |
 | <https://www.malikameghjani.com/copy-of-home> | MARVL (2.301.09) |
 
-The rest are worked out from the room's name, its door sign or the author's knowledge, so some may be off. Nothing was found for these: Unnamed Room (1.709); Hobby Shop (2.303); Urban Cluster (2.601); Area 65 (2.710A); Beats Lab (2.712); Dares Lab (3.311); Unnamed Room (1.311A); Unnamed Room (2.316); Unnamed Room (2.713).
+The rest are worked out from the room's name, its door sign or the author's knowledge, so some may be off. Nothing was found for these: Unnamed Room (1.709); Hobby Shop (2.303); Urban Cluster (2.601); Area 65 (2.710A); Beats Lab (2.712); Dares Lab (3.311); Unnamed Room (1.311A); Unnamed Room (2.105); Unnamed Room (2.316); Unnamed Room (2.713).
 
 ## Photo credits
 
@@ -694,3 +709,4 @@ The author took every photo except these. The campus map was drawn by `scripts/d
 | hostel_room_2.jpg | a desk and bed in a hostel room |  | Not known. Found online |
 | bus_stop_96449.jpg | the bus stop | 2023 | [KartaView](https://api.kartaview.org/2.0/photo/1888146489), CC BY-SA 4.0 |
 | bus_stop_96441.jpg | the bus stop | 2023 | [KartaView](https://api.kartaview.org/2.0/photo/1888258025), CC BY-SA 4.0 |
+| fab_lab.jpg | the open floor and 3D printers |  | Not known. Found online |

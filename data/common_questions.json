@@ -1,5 +1,7 @@
 [
   {"asks": ["Toilet", "Washroom", "Restroom", "Bathroom", "Loo"], "answer": "There are toilets all around campus, so just follow the signs. I don't keep a list of exactly where each one is."},
+  {"asks": ["Water Cooler", "Water Dispenser", "Water Fountain", "Drinking Fountain", "Water Point", "Drinking Water", "Water Bottle"], "answer": "Most water coolers are at the toilet entrances, so follow the signs to the nearest toilet."},
+  {"asks": ["Water", "Fill Water", "Refill Water", "Water Refill"], "answer": "Most water coolers are at the toilet entrances, so follow the signs to the nearest toilet.", "whole": true},
   {"asks": ["Rubbish Bin", "Rubbish", "Bin", "Dustbin", "Trash", "Trashcan", "Garbage", "Litter", "Recycling", "Recycle", "Throw Away"], "answer": "Come on man... Do you really expect me to know where each rubbish bin is on campus?"},
   {"asks": ["Building 4"], "answer": "We don't talk about Building 4. (It doesn't exist.)"},
   {"asks": ["Girlfriend", "Boyfriend", "GF", "BF", "Soulmate"], "answer": "I do maps, not miracles.", "whole": true},
@@ -14,6 +16,7 @@
   {"asks": ["Soccer Field", "Football Field", "Soccer Pitch", "Football Pitch"], "answer": "The soccer field is in the Stadium.", "place": "Stadium"},
   {"asks": ["Sports Field"], "answer": "The sports field is in the Stadium.", "place": "Stadium"},
   {"asks": ["Taxi Stand", "Taxi"], "answer": "The taxi stand is the drop-off point at the library.", "place": "Library Drop-off Point"},
+  {"asks": ["Vending Machine"], "answer": "There are vending machines scattered around the buildings and blocks, but most of them are at these two spots.", "place": "Vending Machines at Building 2"},
   {"asks": ["Bicycle Parking", "Bike Parking", "Bicycle Rack", "Bike Rack"], "answer": "There is bicycle parking beside Lecture Theatre 1, and around the hostels.", "place": "1.102"},
   {"asks": ["National Additive Manufacturing Innovation Cluster", "NAMIC"], "answer": "The National Additive Manufacturing Innovation Cluster (NAMIC) is in room 1.706.", "place": "1.706"}
 ]

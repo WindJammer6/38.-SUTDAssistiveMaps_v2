@@ -49,12 +49,12 @@
     "location": "Building 2, Level 1 (#01-202A), facing Lobby F",
     "lat": 1.340731,
     "lng": 103.96255,
-    "about": "sandwiches and subs; SUTD lists it as a halal option",
-    "hours": "Mon-Fri 8:30am-8pm, Sat-Sun 10am-6pm",
-    "hours_from": "Google Maps, 29 Dec 2026",
+    "about": "sandwiches and subs; Muslim-owned, with only halal ingredients",
+    "hours": "Mon-Fri 8:30am-8pm, Sat-Sun 10am-6pm, closed on public holidays",
+    "hours_from": "its door, 30 Dec 2026",
     "keywords": ["sandwich", "sub"],
     "source": "https://www.sutd.edu.sg/campus-life/fnb-and-services",
-    "checked_on": "2026-12-29",
+    "checked_on": "2026-12-30",
     "confirmed": true
   },
   {
@@ -65,11 +65,11 @@
     "lng": 103.96255,
     "approximate": true,
     "about": "coffee and drinks",
-    "hours": "Mon-Fri 7:30am-6pm in term time, 8am-4pm in vacations",
-    "hours_from": "a notice of its opening, October 2026",
+    "hours": "Mon-Fri 7:30am-6:30pm, closed on weekends",
+    "hours_from": "its door, 30 Dec 2026",
     "keywords": ["cafe", "latte"],
     "source": "https://www.sutd.edu.sg/campus-life/fnb-and-services",
-    "checked_on": "2026-12-29",
+    "checked_on": "2026-12-30",
     "confirmed": true
   },
   {
@@ -80,10 +80,10 @@
     "lng": 103.962179,
     "about": "mala, claypot and rice bowls",
     "hours": "Daily 10am-8pm",
-    "hours_from": "Google Maps, 29 Dec 2026",
+    "hours_from": "its door, 30 Dec 2026",
     "keywords": ["cafe", "chinese", "spicy"],
     "source": "https://www.sutd.edu.sg/campus-life/fnb-and-services",
-    "checked_on": "2026-12-29",
+    "checked_on": "2026-12-30",
     "confirmed": true
   },
   {

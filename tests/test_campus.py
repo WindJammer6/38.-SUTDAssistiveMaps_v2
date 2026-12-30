@@ -1,14 +1,17 @@
 """The floors in each building, places added from door signs, and the list of every place."""
 
 import json
+import re
 import sys
 from collections import Counter
 from pathlib import Path
+from unittest.mock import Mock
 
 import pytest
 from fakes import make_dialog
 
-from sam.agent import make_tools
+from sam.agent import AgentError, make_tools
+from sam.assistant import Assistant
 from sam.campus import load_buildings, load_whole_buildings
 from sam.directory import DESCRIPTIONS_FILE, describes, load_answers, load_places
 from sam.search import name_all
@@ -17,6 +20,15 @@ sys.path.append(str(Path(__file__).resolve().parents[1] / "scripts"))
 from list_places import MAIN_README, README, build, with_missing_numbers  # noqa: E402
 
 PLACES = load_places()
+MAKERSPACE_2 = "Makerspace 2 / Electronic Lab / Laser Cutting Section"
+MAKERSPACE_2_SPELLINGS = (
+    "Makerspace 2",
+    "makerspace2",
+    "makerspace two",
+    "Maker space two",
+    "maker space 2",
+    "where is makerspace-two",
+)
 FIVE_303 = (
     "Career Development Centre / Education Technology / Environmental, Health and Safety Office"
 )
@@ -61,7 +73,16 @@ def test_the_list_of_places_is_up_to_date():
         ("bus terminal", "Changi Business Park Bus Terminal"),
         ("roboforge", "Composite Section"),  # the name on its door
         ("alumni office", "Alumni Office / Lounge"),
-        ("board room", "Board Room"),
+        ("board room", "Senior Management Office / Board Room"),
+        ("boardroom", "Senior Management Office / Board Room"),
+        ("meeting room 27", "Meeting Room 27"),
+        ("3.504", "Alexander Graham Bell Room"),
+        ("epic lab", "TL/iTrust Lab 10 (EPIC Lab)"),
+        ("augmented human design lab", "LKYCIC Urban Psychology Lab"),  # its old name
+        ("dance studio block 59", "Dance Studio at Block 59"),
+        ("Makerspace 1", "Makerspace 1"),
+        ("makerspace-one", "Makerspace 1"),
+        *((name, MAKERSPACE_2) for name in MAKERSPACE_2_SPELLINGS),
         ("career development centre", FIVE_303),
         ("education technology", FIVE_303),
         ("ehs office", FIVE_303),
@@ -134,10 +155,110 @@ def test_the_library_and_hostel_are_not_mistaken_for_their_drop_off_points():
     assert all("Block" in c.label for c in dialog.answer(1, "hostel").choices)
 
 
-def test_building_3_placeholders_admit_the_position_is_approximate():
+def test_building_3_upper_levels_admit_the_position_is_approximate():
     added = [p for p in PLACES if p.building == "3" and p.floor > 3]
     assert {p.floor for p in added} == {4, 5, 6, 7}
-    assert all(p.approximate and not p.has_room_code for p in added)
+    assert all(p.approximate for p in added)
+    shared_areas = {"Centre of Excellence Hub", "Steve Jobs Collaboration Space"}
+    assert {p.name for p in added if not p.has_room_code} == shared_areas
+    assert all(p.code.startswith(f"3.{p.floor}") for p in added if p.has_room_code)
+
+
+def test_meeting_rooms_without_a_name_show_their_room_numbers():
+    dialog = make_dialog()
+    for code in ("3.403", "3.404", "3.405"):
+        place = dialog.answer(1, code).place
+        assert (place.name, place.where) == ("Unnamed Meeting Room", "Building 3, Level 4")
+    text = dialog.pick(1, "group:Meeting rooms").text
+    assert "Unnamed Meeting Room (3.403), Unnamed Meeting Room (3.404)" in text
+
+
+def test_vending_machines_offer_both_spots_and_say_there_are_more():
+    dialog = make_dialog()
+    reply = dialog.answer(1, "where are the vending machines")
+    assert reply.text.startswith("There are vending machines scattered around")
+    assert [dialog.pick(1, c.data).place.where for c in reply.choices] == [
+        "Building 2, Level 1",
+        "Building 61, Level 2",
+    ]
+
+
+# Long lists
+
+
+def test_a_long_list_shows_every_match_in_order():
+    reply = make_dialog().answer(1, "Itrust")
+    labs = [c.label for c in reply.choices if c.label.startswith("TL/iTrust Lab")]
+    assert reply.sure and reply.text == "I found 12 matches. Which one?"
+    assert len(reply.choices) == 12 and len(set(labs)) == 11
+    assert labs[0] == "TL/iTrust Lab 1 (2.702)" and labs[-1] == "TL/iTrust Lab 12 (2.612A)"
+
+
+def test_a_very_long_list_is_split_so_that_nothing_is_left_out():
+    dialog = make_dialog()
+    reply = dialog.answer(1, "labs")
+    assert "Which building?" in reply.text
+    assert all(len(c.data.encode()) <= 64 for c in reply.choices)
+    total = 0
+    for choice in reply.choices:
+        size = int(re.search(r"\((\d+)\)", choice.label)[1])
+        inside = dialog.pick(1, choice.data)
+        assert len(inside.choices) == size if size > 1 else inside.place
+        total += size
+    assert reply.text == f"I found {total} matches. Which building?"
+
+
+@pytest.mark.parametrize("message", ["More?", "more", "show me more", "the rest", "any others?"])
+def test_more_after_a_list_never_reaches_the_llm(message):
+    agent = Mock()
+    sam = Assistant(make_dialog(), agent)
+    shown = sam.answer(1, "Itrust")
+    again = sam.answer(1, message)
+    assert again.choices == shown.choices and again.text.startswith("That's all I know of.")
+    sam.pick(1, "group:Think tanks")
+    assert len(sam.answer(1, message).choices) == 29
+    sam.pick(1, "in:1:3")
+    assert "Building 1, Level 3" in sam.answer(1, message).text
+    agent.answer.assert_not_called()
+
+
+@pytest.mark.parametrize("before", ["think tanks", "where are the think tanks"])
+def test_which_one_is_about_the_last_list(before):
+    agent = Mock()
+    sam = Assistant(make_dialog(), agent)
+    sam.answer(1, before)
+    reply = sam.answer(1, "Which one is closest to the library?")
+    assert reply.sure and "(Think Tank)" in reply.text
+    assert all(c.label.startswith("Think Tank") for c in reply.choices)
+    agent.answer.assert_not_called()
+
+
+def test_one_is_only_a_number_when_it_names_something():
+    dialog = make_dialog()
+    text = dialog.answer(1, "which one is closest to the library").text
+    assert text.startswith("Closest to Library, Building 1, Level 1:")
+    for message in ("the one stop centre", "where is the one-stop centre", "one stop centre"):
+        assert dialog.answer(1, message).place.name == "One Stop Centre"
+    assert dialog.answer(1, "think tank one").place.name == "Think Tank 1"
+    assert dialog.answer(1, "building one").text.startswith("Building 1\n")
+
+
+@pytest.mark.parametrize(
+    "message",
+    ["water cooler", "nearest water dispenser", "where can I get water", "drinking water"],
+)
+def test_water_coolers_are_at_the_toilets(message):
+    reply = make_dialog().answer(1, message)
+    assert reply.sure and reply.text.startswith("Most water coolers are at the toilet entrances")
+
+
+def test_more_about_one_place_still_goes_to_the_llm():
+    agent = Mock(answer=Mock(side_effect=AgentError("stop")))
+    sam = Assistant(make_dialog(), agent)
+    sam.answer(1, "more")
+    sam.answer(1, "library")
+    sam.answer(1, "more")
+    assert agent.answer.call_count == 2
 
 
 def test_offices_with_the_same_name_offer_a_choice():
@@ -225,7 +346,7 @@ def test_a_group_lists_all_its_places():
     dialog = make_dialog()
     reply = dialog.pick(1, "group:Think tanks")
     assert "group discussions" in reply.text and reply.place is None
-    assert "• Building 2, Level 3: Think Tank 19 to 22" in reply.text and len(reply.choices) == 8
+    assert "• Building 2, Level 3: Think Tank 19 to 22" in reply.text and len(reply.choices) == 29
     assert dialog.pick(1, reply.choices[0].data).place.name == "Think Tank 1"
     assert dialog.answer(1, "what are think tanks for") == reply
     for name in dialog.search.groups:
@@ -331,7 +452,8 @@ def test_jokes(message, joke):
 )
 def test_jokes_dont_hide_a_real_question(message):
     jokes = [known.answer for known in load_answers() if known.whole]
-    assert len(jokes) == 4 and make_dialog().answer(1, message).text not in jokes
+    assert len(jokes) == 5  # four jokes, and the water coolers
+    assert make_dialog().answer(1, message).text not in jokes
 
 
 def test_a_professor_is_not_a_rubbish_bin():

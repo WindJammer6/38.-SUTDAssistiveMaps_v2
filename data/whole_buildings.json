@@ -7,12 +7,12 @@
   {
     "number": "2",
     "name": "Building 2",
-    "about": "Has the Campus Centre, the Auditorium, the canteen and the other food outlets, Lecture Theatres 3 to 5, Think Tanks 16 to 26 and 29, Cohort Classrooms 9 to 16, IT Care and many labs."
+    "about": "Has the Campus Centre, the Auditorium, the canteen and the other food outlets, Lecture Theatres 3 to 5, Think Tanks 16 to 26 and 29, Cohort Classrooms 9 to 16, IT Care, vending machines and many labs."
   },
   {
     "number": "3",
     "name": "Building 3",
-    "about": "Has the Office of Admissions, the Office of Student Administration and many of SUTD's other offices, the design labs, and Meeting Rooms 22 and 26 to 29."
+    "about": "Has the Office of Admissions, the Office of Student Administration and many of SUTD's other offices, the design labs, and Meeting Rooms 22 and 26 to 29, and the boardroom."
   },
   {
     "number": "5",
@@ -32,6 +32,6 @@
       "Sports Building",
       "SRC"
     ],
-    "about": "Has the gym, the Swimming Pool, the Stadium, Sports Halls 1 and 2, the squash, tennis, basketball and street soccer courts, Dance Studios 1 to 8, Music Rooms 1 and 2, and the Office of Housing."
+    "about": "Has the gym, the Swimming Pool, the Stadium, Sports Halls 1 and 2, the squash, tennis, basketball and street soccer courts, Dance Studios 1 to 8, Music Rooms 1 and 2, vending machines, and the Office of Housing."
   }
 ]

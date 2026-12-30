@@ -141,8 +141,9 @@ def build() -> str:
         "There is no Building 4. It isn't clear whether one is planned, or whether the number was "
         "skipped on purpose.",
         "",
-        "**Buildings as places:** SAM also knows these by themselves. It shows a photo, says what "
-        "is in the building, and asks which place there you want, with a button for each level.",
+        "**Buildings as places:** SAM also knows these by themselves. It shows its photos, says "
+        "what is in the building, and asks which place there you want, with a button for each "
+        "level.",
         "",
         *table(["Building", "What SAM says"], [[b.name, b.about] for b in load_whole_buildings()]),
         "**Reading a room code:** 2.410 is Building 2, Level 4, room 10.",
@@ -150,9 +151,9 @@ def build() -> str:
         "**Several room codes:** a place with doors on more than one level, or several rooms with "
         "one name, is one entry. It is listed under its lowest level.",
         "",
-        "**Building 3, Levels 4 to 7:** these come from the directory board at Lift Lobby J, which "
-        "gives no room numbers. Until someone can check them, they have a photo of the building "
-        "and a rough position on the map.",
+        "**Building 3, Levels 4 to 7:** the names and room numbers are from the signs on the "
+        "doors. The number of the Alexander Graham Bell Room is worked out from the rooms around "
+        "it, because its sign was hard to read. All of them have only a rough position on the map.",
         "",
     ]
     by_building = defaultdict(lambda: defaultdict(list))
@@ -216,9 +217,6 @@ def build() -> str:
         "## Places without their own photo",
         "",
         *table(["Building", "Level", "Places"], without_photo(places, photos)),
-        "**Still to add: vending machine areas.** SAM doesn't know where any vending machines are "
-        "yet. Each area needs a photo, its building and level, and what is beside it.",
-        "",
         '## Where the descriptions come from <a name="descriptions"></a>',
         "",
         "They are kept in `data/descriptions.json`, not copied word for word, and were checked "

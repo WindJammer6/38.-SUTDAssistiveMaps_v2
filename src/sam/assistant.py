@@ -8,7 +8,17 @@ import time
 import unicodedata
 from dataclasses import replace
 
-from sam.dialog import MAX_BUTTONS, MEMORY_SECONDS, Dialog, Reply, build_dialog, option_choices
+from sam.dialog import (
+    ASK_BUTTON,
+    MAX_BUTTONS,
+    MEMORY_SECONDS,
+    MORE,
+    Dialog,
+    Reply,
+    build_dialog,
+    option_choices,
+    plain,
+)
 from sam.live import clock_time, now_in_singapore
 from sam.store import MemoryLimits
 
@@ -16,6 +26,7 @@ log = logging.getLogger("sam.assistant")
 
 MAX_QUESTION = 400  # characters
 MAX_TURNS = 3  # earlier exchanges the agent can see
+MAX_REMEMBERED = 600  # characters of each answer
 DAILY_LIMIT = 200  # agent questions a day, for everyone together
 CHAT_LIMIT = 30  # and for one chat
 
@@ -112,11 +123,20 @@ class Assistant:
             self._remember(chat_id, pin.name, reply.text)
         elif reply.title:  # a group of similar places, or one level of a building
             self._remember(chat_id, reply.title, reply.text)
+        elif data.startswith(ASK_BUTTON):  # part of a long list
+            self._remember(chat_id, data.removeprefix(ASK_BUTTON), reply.text)
         return reply
 
     def answer(self, chat_id: int, message: str, username: str | None = None) -> Reply:
+        # The list is already complete, and the LLM would only make up the rest.
+        if MORE.fullmatch(plain(message)) and (turns := self._recent(chat_id)):
+            if again := self._dialog.list_again(*turns[-1][1:]):
+                return again
         english = is_english(message)
-        reply = self._dialog.answer(chat_id, message)
+        asked = None
+        if turns := self._recent(chat_id):
+            asked = self._dialog.which_one(message, *turns[-1][1:])
+        reply = self._dialog.answer(chat_id, asked or message)
         note = ""
         if self._agent and len(message) <= MAX_QUESTION and not (reply.sure and english):
             today = self._now().date().isoformat()
@@ -191,7 +211,7 @@ class Assistant:
         for other in list(self._turns):
             if not self._recent(other):
                 self._turns.pop(other, None)
-        turn = (self._clock(), question[:MAX_QUESTION], answer[:600])
+        turn = (self._clock(), question[:MAX_QUESTION], answer[:MAX_REMEMBERED])
         self._turns[chat_id] = [*self._recent(chat_id), turn][-MAX_TURNS:]
 
     # The server saves a chat after each message, because SAM may be asleep before the next one.
