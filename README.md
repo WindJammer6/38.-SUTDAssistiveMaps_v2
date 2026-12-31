@@ -1,4 +1,8 @@
 # 38.-SUTDAssistiveMaps_v2 🗺️🤖🚌
+<p align="center">
+  <img src="docs/poster.png" width="500" alt="SAM v2 poster: Lost in SUTD? Ask SAM, a free Telegram bot at @sam_version2_bot. It shows six example replies.">
+</p>
+
 SUTD Assistive Maps, or SAM, is a Telegram bot that helps students and visitors find their way around the Singapore University of Technology and Design (SUTD). Ask it the way you'd ask a friend, such as "where is TT20?". It is a rebuild of the original SAM bot, created by **Cherdon** ([GitHub](https://github.com/cherdon), [LinkedIn](https://sg.linkedin.com/in/cherdon)). Its code isn't publicly available, so SAM v2 was written from scratch and left public, inspired by how the original works.
 
 **Features:**
@@ -441,6 +445,8 @@ On Azure, SAM sleeps about five minutes after the last message, takes about six 
 │   ├── sports_and_music.json       Sports courts and music rooms
 │   ├── train_times.json            Every train at Upper Changi MRT
 │   └── whole_buildings.json        Buildings as places of their own, and what is in them
+├── docs/
+│   └── poster.png                  The poster at the top of this page
 ├── evals/                          Measures how well SAM answers
 │   ├── holdout.json                25 separate questions
 │   ├── languages.json              11 questions in other languages
