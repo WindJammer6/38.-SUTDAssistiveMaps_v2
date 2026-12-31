@@ -290,8 +290,8 @@ def test_every_place_has_one_description():
 @pytest.mark.parametrize(
     "need, code",
     [
-        ("3D printing", "5.101-08"),
-        ("3d printer", "5.101-08"),
+        ("3D printing", "Fab Lab"),
+        ("3d printer", "Fab Lab"),
         ("counselling", "1.517"),
         ("drone", "2.400"),
         ("virtual reality", "2.605"),
@@ -383,7 +383,14 @@ def test_fablab_is_the_main_one_not_a_satellite():
     for message in ("fablab", "where is the fab lab", "fabrication lab", "fab lab entrance"):
         reply = dialog.answer(1, message)
         assert reply.place.code == "Fab Lab" and "The SUTD Fab Lab is a prototyping" in reply.text
-    assert dialog.answer(1, "3d prototyping section").place.code == "5.101-08"
+    # The room with the 3D printers isn't a place of its own, but it is on a door.
+    for message in ("3d prototyping section", "5.101-08"):
+        assert dialog.answer(1, message).place.code == "Fab Lab"
+    assert "3D Prototyping Section" not in {p.name for p in PLACES}
+    assert "need training first" in dialog.answer(1, "where can I 3D print").text
+    for message in ("where can I print", "nearest printer"):  # on paper
+        reply = dialog.answer(1, message)
+        assert "Pi Lab" in reply.text and "Fab Lab" not in reply.text
     assert dialog.answer(1, "fablab satellite 5").place.code == "2.602"
     for code in ("2.502", "2.602"):
         assert "isn't known to offer 3D printing" in dialog.search.get(code).about
@@ -397,9 +404,9 @@ def test_the_llm_sees_the_descriptions():
         tools["find_services"].invoke({"kind": "printing", "query": "3D printing"}),
     ):
         result = json.loads(reply)
-        assert result["match"] == "by purpose"
+        assert "need training first" in result["answer"]
         about = {p.get("code", p["name"]): p["about"] for p in result["places"]}
-        assert "with the 3D printers" in about["5.101-08"]
+        assert "3D printers" in about["Fab Lab"]
 
 
 def test_a_wrong_type_is_corrected():

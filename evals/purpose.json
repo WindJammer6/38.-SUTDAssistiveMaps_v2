@@ -1,6 +1,6 @@
 [
-  {"group": "purpose", "q": "where can I 3D print my model", "all": ["5.101-08"]},
-  {"group": "purpose", "q": "does fablab satellite 5 do 3D printing", "all": ["5.101-08"]},
+  {"group": "purpose", "q": "where can I 3D print my model", "all": ["Fab Lab"]},
+  {"group": "purpose", "q": "does fablab satellite 5 do 3D printing", "all": ["Fab Lab"]},
   {"group": "purpose", "q": "I feel stressed and want to talk to someone", "all": ["1.517"]},
   {"group": "purpose", "q": "which place can check my essay before I submit it", "all": ["2.414"]},
   {"group": "purpose", "q": "where can I fly my drone", "all": ["2.400"]},

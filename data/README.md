@@ -2,7 +2,7 @@
 
 Written by `scripts/list_places.py` from the files in this folder, so please don't edit it by hand. The [main README](../README.md#data) says where each record came from.
 
-SAM knows 290 rooms and places, plus the food outlets and bus stops at the end. 290 of the 290 have a photo of their own. "Building only" means SAM shows a photo of the building and says it isn't the exact spot.
+SAM knows 289 rooms and places, plus the food outlets and bus stops at the end. 289 of the 289 have a photo of their own. "Building only" means SAM shows a photo of the building and says it isn't the exact spot.
 
 **What it is for:** a short description, which SAM shows when it finds the place. It also helps Gemini pick the right one: "Fab Lab" alone doesn't say which room has the 3D printers, but its description does. Similar places, such as the think tanks, share one. See [where they come from](#descriptions).
 
@@ -228,7 +228,7 @@ There is no Building 4. It isn't clear whether one is planned, or whether the nu
 | Room | Name | Type | What it is for | Photos |
 | --- | --- | --- | --- | --- |
 | 2.501 | Office of Campus Infrastructure and Facilities | Facility | The office that looks after SUTD's buildings and facilities. | 1 |
-| 2.502 | Fablab Satellite 4 | Seminar Room | A small branch of the Fab Lab for project work. SUTD's website doesn't list its machines, so it isn't known to offer 3D printing. The 3D printers are at the Fab Lab (5.101-08) in Building 5, Level 1. | 1 |
+| 2.502 | Fablab Satellite 4 | Seminar Room | A small branch of the Fab Lab for project work. SUTD's website doesn't list its machines, so it isn't known to offer 3D printing. The 3D printers are at the Fab Lab in Building 5, Level 1. | 1 |
 | 2.503 | Think Tank 24 | Think Tank | A small classroom, mainly for lessons and tutorials. Also used for group discussions, project work, meetings and seminars. | 2 |
 | 2.504 | Think Tank 25 (AC Toh) | Facility | A small classroom, mainly for lessons and tutorials. Also used for group discussions, project work, meetings and seminars. | 2 |
 | 2.505 | Lecture Theatre 5 | Lecture Theatre | A large room for lectures and talks. | 1 |
@@ -249,7 +249,7 @@ There is no Building 4. It isn't clear whether one is planned, or whether the nu
 | Room | Name | Type | What it is for | Photos |
 | --- | --- | --- | --- | --- |
 | 2.601 | Urban Cluster | Facility | Nothing found on what this room is for. | 1 |
-| 2.602 | FabLab Satellite 5 | Lab | A small branch of the Fab Lab for project work. SUTD's website doesn't list its machines, so it isn't known to offer 3D printing. The 3D printers are at the Fab Lab (5.101-08) in Building 5, Level 1. | 1 |
+| 2.602 | FabLab Satellite 5 | Lab | A small branch of the Fab Lab for project work. SUTD's website doesn't list its machines, so it isn't known to offer 3D printing. The 3D printers are at the Fab Lab in Building 5, Level 1. | 1 |
 | 2.603 | Graduate Studies Cluster 2 / Skunkworks Lab | Lab | Work space for graduate students. The other name comes from a robotics research group, the ROAR Lab. | 1 |
 | 2.605 | iDia Lab | Lab | The Innovative Digital Arts Lab, for virtual and augmented reality (VR and AR), animation, games and other digital art. | 1 |
 | 2.606 | Cohort Classroom 15 | Cohort Classroom | A classroom, mainly for lessons and tutorials, with tables that can be rearranged. Also used for self-study, group discussions, projects and seminars. | 2 |
@@ -379,7 +379,6 @@ There is no Building 4. It isn't clear whether one is planned, or whether the nu
 | 5.101-01 | Wood Store | Facility | The Fab Lab's store of wood. | 1 |
 | 5.101-06 | Woodwork Section | Facility | The Fab Lab's section for working with wood. | 1 |
 | 5.101-07 | Assembly space | Facility | The Fab Lab's open floor for putting together large projects. | 2 |
-| 5.101-08 | 3D Prototyping Section | Lab | The part of the Fab Lab with the 3D printers, for 3D printing models and prototypes. Students need training first, then reserve a machine on SUTD's intranet. | 3 |
 | 5.101-09 | NightOwl Makerspace | Lab | A makerspace beside the Fab Lab for building projects. | 2 |
 | 5.101-14 | Air Compressor Room | Facility | A plant room for the air compressor. | 1 |
 | 5.101-15 | Composite Section | Facility | The Fab Lab's section for composite materials, such as carbon fibre. A sign also says RoboForge. | 1 |
@@ -606,6 +605,7 @@ People also ask for these. SAM answers from this table, and doesn't have the exa
 | Locker | There are lockers all around campus, but I don't keep a list of exactly where they are. |
 | Clinic | SUTD doesn't have a clinic or a nursing room. |
 | Prayer Room | SUTD doesn't have a prayer room or a quiet room. |
+| 3D Printing | The 3D printers are in the Fab Lab. Students need training first, then reserve a machine on SUTD's intranet. |
 | Rock Climbing Wall | The rock climbing wall is in Sports Hall 2. |
 | Running Track | The running track is in the Stadium. |
 | Soccer Field | The soccer field is in the Stadium. |
@@ -671,7 +671,7 @@ They are kept in `data/descriptions.json`, not copied word for word, and were ch
 | <https://www.sutd.edu.sg/research/healthcare/> | SUTD-CGH Joint Lab (2.402) |
 | <https://www.sutd.edu.sg/istd/about/academic-facilities/> | Digital Systems Lab (2.412) |
 | <https://www.sutd.edu.sg/asi/> | Aviation Studies Institute (2.417) |
-| <https://www.sutd.edu.sg/innovation/fabrication-lab> | Fablab Satellite 4 (2.502), FabLab Satellite 5 (2.602); Fab Lab; Makerspace 1 (5.101); 3D Prototyping Section (5.101-08); Makerspace 2 / Electronic Lab / Laser Cutting Section (5.201); Woodwork Section (5.101-06); Metalworks (5.103); Assembly space (5.101-07) |
+| <https://www.sutd.edu.sg/innovation/fabrication-lab> | Fablab Satellite 4 (2.502), FabLab Satellite 5 (2.602); Fab Lab; Makerspace 1 (5.101); Makerspace 2 / Electronic Lab / Laser Cutting Section (5.201); Woodwork Section (5.101-06); Metalworks (5.103); Assembly space (5.101-07) |
 | <https://www.sutd.edu.sg/lkycic/> | Lee Kuan Yew Centre for Innovative Cities (3.202) |
 | <https://www.sutd.edu.sg/lkycic/research/urban-psychology-lab> | LKYCIC Urban Psychology Lab (3.309) |
 | <https://www.sutd.edu.sg/news-listing/book-on-digital-gastronomy-to-be-launched/> | Digital Gastronomy Lab (3.509) |

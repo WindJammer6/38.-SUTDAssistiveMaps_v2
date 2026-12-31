@@ -1,5 +1,5 @@
 {
-  "remove": ["Hostel", "Antique House", "2.405-01", "2.506-01"],
+  "remove": ["Hostel", "Antique House", "2.405-01", "2.506-01", "5.101-08"],
   "rename": {
     "5.301": "Alumni Office / Lounge",
     "2.702": "TL/iTrust Lab 1",
@@ -9,7 +9,6 @@
     "2.715": "TL/iTrust Lab 10 (EPIC Lab)",
     "3.302": "Office of International Relations / SUTD-ZJU Collaboration Office",
     "3.309": "LKYCIC Urban Psychology Lab",
-    "5.101-08": "3D Prototyping Section",
     "5.101": "Makerspace 1",
     "5.201": "Makerspace 2 / Electronic Lab / Laser Cutting Section"
   },

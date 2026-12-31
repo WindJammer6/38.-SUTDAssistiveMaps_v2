@@ -11,6 +11,7 @@
   {"asks": ["Locker", "Bag Storage", "Leave Bag", "Store Bag", "Keep Bag"], "answer": "There are lockers all around campus, but I don't keep a list of exactly where they are."},
   {"asks": ["Clinic", "Sick Bay", "Nursing Room", "Lactation Room", "Breastfeeding Room"], "answer": "SUTD doesn't have a clinic or a nursing room."},
   {"asks": ["Prayer Room", "Prayer", "Pray", "Surau", "Musholla", "Quiet Room", "Meditation Room"], "answer": "SUTD doesn't have a prayer room or a quiet room."},
+  {"asks": ["3D Printing", "3D Printer", "3D Printers", "3D Print"], "answer": "The 3D printers are in the Fab Lab. Students need training first, then reserve a machine on SUTD's intranet.", "place": "Fab Lab"},
   {"asks": ["Rock Climbing Wall", "Rock Climbing", "Climbing Wall"], "answer": "The rock climbing wall is in Sports Hall 2.", "place": "61.106"},
   {"asks": ["Running Track", "Athletics Track"], "answer": "The running track is in the Stadium.", "place": "Stadium"},
   {"asks": ["Soccer Field", "Football Field", "Soccer Pitch", "Football Pitch"], "answer": "The soccer field is in the Stadium.", "place": "Stadium"},

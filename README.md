@@ -295,7 +295,7 @@ Bus times, train disruptions and the weather are fetched live when someone asks.
 | Hostel blocks 51, 53, 55, 57 and 59 | © OpenStreetMap contributors (ODbL). They replace modSUTD's single "Hostel" | `data/hostel_blocks.json` |
 | Music rooms, squash courts, outdoor basketball court and street soccer (futsal) court | © OpenStreetMap contributors (ODbL), copied on 25 December 2026. SUTD's [sports centre page](https://www.sutd.edu.sg/Campus-Life/Sports-and-Recreation-Centre) confirms that it has them. The music rooms' numbers are from their doors. OpenStreetMap doesn't name the soccer court's sport, so that was checked against photos | `data/sports_and_music.json` |
 | Food, printing and the cash machine | [SUTD's website](https://www.sutd.edu.sg/campus-life/fnb-and-services), with a source link and checked date for each. The Pi Lab, the hostel printers and most halal details are from the author. SUTD gives opening hours only for the canteen. Gomgom's, Luckin Coffee's and Hafu's are from their doors, and the others are from [Cheers](https://cheers.com.sg/store/cheers-sutd/) and Google Maps ([which is which](data/README.md#food-printing-and-cash)). Positions © OpenStreetMap contributors (ODbL) | `data/services.json` |
-| Photos | 321 photos from the author, made smaller, without location data, and with faces and number plates blurred or people cropped out. Four more are from [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Singapore_University_of_Technology_and_Design), by Smuconlaw and zhenkang ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), two of the bus stops are from [KartaView](https://kartaview.org), taken in 2023 ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), and 16 were found online, so their owners aren't known. [Photo credits](data/README.md#photo-credits) lists them. A place without its own photo gets one of its building, and the caption says so | `data/photos/`, listed in `data/photos.json` |
+| Photos | 320 photos from the author, made smaller, without location data, and with faces and number plates blurred or people cropped out. Four more are from [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Singapore_University_of_Technology_and_Design), by Smuconlaw and zhenkang ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), two of the bus stops are from [KartaView](https://kartaview.org), taken in 2023 ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), and 16 were found online, so their owners aren't known. [Photo credits](data/README.md#photo-credits) lists them. A place without its own photo gets one of its building, and the caption says so | `data/photos/`, listed in `data/photos.json` |
 | Campus map | Drawn by `scripts/draw_map.py`, after the directory board on campus. It is a sketch, not to scale | `data/photos/campus_map.png` |
 | Bus stops and headings | [SUTD's website](https://www.sutd.edu.sg/contact-us/directions-to-sutd/), [BusRouter SG](https://busrouter.sg) and LTA DataMall | `data/bus_stops.json` |
 | Bus times | [LTA DataMall](https://datamall.lta.gov.sg), live, reused for up to 20 seconds | Not saved |
@@ -310,7 +310,7 @@ A room's name often doesn't say what it is for. "Fab Lab" doesn't mention laser 
 
 | Place | Description |
 |---|---|
-| 3D Prototyping Section (5.101-08) | The part of the Fab Lab with the 3D printers, for 3D printing models and prototypes. Students need training first, then reserve a machine on SUTD's intranet |
+| Fab Lab | The SUTD Fab Lab is a prototyping facility equipped with laser cutters, 3D printers, CNC machines, and waterjet cutters that supports interdisciplinary design teaching and helps users turn ideas into tangible products |
 | Fab Lab Satellites 4 and 5 (2.502 and 2.602) | A small branch of the Fab Lab for project work. It isn't known to offer 3D printing |
 | Think Tanks 1 to 29 | A small classroom, mainly for lessons and tutorials. Also used for group discussions, project work, meetings and seminars |
 
@@ -334,6 +334,7 @@ SAM has a short answer ready for these, with or without Gemini:
 | A clinic or nursing room | SUTD doesn't have one |
 | A prayer room or quiet room | SUTD doesn't have one |
 | The rock climbing wall | It is in Sports Hall 2 |
+| The 3D printers | They are in the Fab Lab |
 | The running track, soccer field or sports field | It is in the Stadium |
 | The taxi stand | It is the drop-off point at the library |
 | Bicycle parking | There is some beside Lecture Theatre 1, and around the hostels |
@@ -604,13 +605,13 @@ At first SAM only knew the names of places, and names say very little. After eve
 | Question | What SAM finds | Why the name isn't enough |
 |---|---|---|
 | "I feel stressed and want to talk to someone" | Wellbeing Services | The name doesn't mention counselling |
-| "Where can I 3D print my model?" | 3D Prototyping Section, in the Fab Lab | The name doesn't mention 3D printing |
+| "Where can I 3D print my model?" | Fab Lab | The name doesn't mention 3D printing |
 | "Where do I practise hacking for security class?" | Leet Lab | The name doesn't mention security |
 
 Giving an LLM your own facts to answer from is called **grounding**. Looking them up first and adding them to the prompt is the idea behind **RAG** (retrieval-augmented generation). SAM does it with a word search, not a vector database, which is enough for a few hundred places.
 
 ### 6. Making the photo dataset is exhausting lol
-There are no online pictures for most places in SUTD, so I had to walk around campus and take them myself. I basically made the photo dataset from scratch: 321 photos, all sorted, named, made smaller, and with faces blurred or cropped out. Respect to everyone who collects data for a living.
+There are no online pictures for most places in SUTD, so I had to walk around campus and take them myself. I basically made the photo dataset from scratch: 320 photos, all sorted, named, made smaller, and with faces blurred or cropped out. Respect to everyone who collects data for a living.
 
 ### 7. Never trust the LLM's answer by default
 An LLM can invent a room that sounds real. Asking it nicely in the prompt helps, but it isn't a guarantee. So plain code checks that every number, link and place name came from a tool, and sends the answer back if not. The rule I follow now: **if something must always be true, put it in code, not in the prompt.** The halal warning is added by code for the same reason.

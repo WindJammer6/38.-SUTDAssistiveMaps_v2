@@ -269,6 +269,8 @@ class CampusSearch:
         service = next((s for s, words in SERVICES.items() if set(words) & set(tokens)), None)
         if service == "printing" and "3d" in tokens:
             service = None  # a lab, not the paper printers
+        if service == "printing":  # "print" alone isn't about the 3D printers
+            tokens = tuple(t for t in tokens if t not in SERVICES["printing"])
         if service == "food":  # "food court" isn't about the sports courts
             tokens = tuple(t for t in tokens if t != "court")
         if service:

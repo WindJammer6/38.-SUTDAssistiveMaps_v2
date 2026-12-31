@@ -3,7 +3,7 @@
   {"group": "reworded", "q": "I want to speak to the uncle who watches the cctv", "all": ["5.109"]},
   {"group": "reworded", "q": "my hostel aircon is leaking and I want to change rooms", "any": ["61.208", "2.501", "5.110"]},
   {"group": "reworded", "q": "how do I drop a module, which office", "any": ["3.201", "5.303"]},
-  {"group": "reworded", "q": "I need to 3D print something for my project", "all": ["5.101-08"]},
+  {"group": "reworded", "q": "I need to 3D print something for my project", "all": ["Fab Lab"]},
   {"group": "reworded", "q": "where can I spray paint my prototype", "all": ["5.101-16"]},
   {"group": "reworded", "q": "somewhere to record a video lecture", "any": ["2.710", "1.519"]},
   {"group": "reworded", "q": "where are the computer science people based", "all": ["1.502"]},
