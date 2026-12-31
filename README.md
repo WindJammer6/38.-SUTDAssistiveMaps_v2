@@ -50,15 +50,15 @@ Links here are only accessible to the author of this project.
 [![CI](https://github.com/WindJammer6/38.-SUTDAssistiveMaps_v2/actions/workflows/ci.yml/badge.svg)](https://github.com/WindJammer6/38.-SUTDAssistiveMaps_v2/actions/workflows/ci.yml)
 
 <!-- usage:start -->
-| December 2026 so far | Used | Out of | |
+| January 2027 so far | Used | Out of | |
 |---|---|---|---|
-| People on the main bot | 1 | 1 ever | |
+| People on the main bot | 1 | 3 ever | |
 | Azure bill | US$0.00 | US$20 alert | `░░░░░░░░░░` 0% |
-| Azure hours awake | 23.1 | 100 free | `██░░░░░░░░` 23% |
-| Questions that needed Gemini | 113 | 721 asked | `██░░░░░░░░` 16% |
-| Gemini tokens | 700,919 in, 9,020 out | Free tier | Would be US$0.2328 if paid |
+| Azure hours awake | 29.4 | 100 free | `███░░░░░░░` 29% |
+| Questions that needed Gemini | 157 | 865 asked | `██░░░░░░░░` 18% |
+| Gemini tokens | 1,088,418 in, 12,955 out | Free tier | Would be US$0.3589 if paid |
 
-*Updated 30 December 2026, 05:54, Singapore time. Except for people, it covers both the main and test bots.*
+*Updated 1 January 2027, 05:30, Singapore time. Except for people, it covers both the main and test bots.*
 <!-- usage:end -->
 
 GitHub Actions updates this table every 2 days, on odd dates (the 1st, 3rd, 5th and so on), at about 11:37 pm, Singapore time, using `scripts/usage_report.py`.
