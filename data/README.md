@@ -6,6 +6,28 @@ SAM knows 289 rooms and places, plus the food outlets and bus stops at the end. 
 
 **What it is for:** a short description, which SAM shows when it finds the place. It also helps Gemini pick the right one: "Fab Lab" alone doesn't say which room has the 3D printers, but its description does. Similar places, such as the think tanks, share one. See [where they come from](#descriptions).
 
+## Table of Contents
++ [Floors in each building](#floors-in-each-building)
++ [Building 1](#building-1)
++ [Building 2](#building-2)
++ [Building 3](#building-3)
++ [Building 5](#building-5)
++ [Block 51](#block-51)
++ [Block 53](#block-53)
++ [Block 55](#block-55)
++ [Block 57](#block-57)
++ [Block 59](#block-59)
++ [Block 61, the Sports and Recreation Centre](#block-61-the-sports-and-recreation-centre)
++ [Design AI Fab Lab](#design-ai-fab-lab)
++ [Off campus](#off-campus)
++ [Food, printing and cash](#food-printing-and-cash)
++ [Bus stops](#bus-stops)
++ [Things that aren't rooms](#things-that-arent-rooms)
++ [Room numbers not seen yet](#room-numbers-not-seen-yet)
++ [Places without their own photo](#places-without-their-own-photo)
++ [Where the descriptions come from](#descriptions)
++ [Photo credits](#photo-credits)
+
 ## Floors in each building
 
 | Building | Floors |
@@ -433,13 +455,13 @@ There is no Building 4. It isn't clear whether one is planned, or whether the nu
 | Room | Name | Type | What it is for | Photos |
 | --- | --- | --- | --- | --- |
 |  | Housing Block 53 | Hostel | On-campus housing. The hostels also have meeting rooms, shared laundry areas, shared kitchens and bicycle parking. For the sake of privacy, SAM doesn't have exact information on the facilities inside, and only knows roughly what they have. | 3 |
+|  | Hostel Drop-off Point at Block 53 | Facility | Where cars and taxis drop off and pick up passengers. | 1 |
 |  | Small Wonder Preschool | Facility | An outside preschool tucked into SUTD, at hostel Block 53. It offers childcare and isn't affiliated with SUTD. | 1 |
 
 ### Outdoors or on its own
 
 | Room | Name | Type | What it is for | Photos |
 | --- | --- | --- | --- | --- |
-|  | Hostel Drop-off Point at Block 53 | Facility | Where cars and taxis drop off and pick up passengers. | 1 |
 |  | Playground | Facility | A children's playground. | 1 |
 
 ## Block 55
@@ -471,6 +493,7 @@ There is no Building 4. It isn't clear whether one is planned, or whether the nu
 | --- | --- | --- | --- | --- |
 | 57.151, 57.251 | Hostel Lounge | Facility | A common room for people who live in the hostels. | 2 |
 |  | Hostel Block 57 | Hostel | On-campus housing. The hostels also have meeting rooms, shared laundry areas, shared kitchens and bicycle parking. For the sake of privacy, SAM doesn't have exact information on the facilities inside, and only knows roughly what they have. | 3 |
+|  | Hostel Drop-off Point between Block 57 and 59 | Facility | Where cars and taxis drop off and pick up passengers. | 1 |
 
 ## Block 59
 
@@ -480,6 +503,7 @@ There is no Building 4. It isn't clear whether one is planned, or whether the nu
 | --- | --- | --- | --- | --- |
 | 59.191 | Office of Housing | Facility | The office for hostel applications, rooms and housing problems. | 1 |
 |  | Hostel Block 59 | Hostel | On-campus housing. The hostels also have meeting rooms, shared laundry areas, shared kitchens and bicycle parking. For the sake of privacy, SAM doesn't have exact information on the facilities inside, and only knows roughly what they have. | 3 |
+|  | Hostel Drop-off Point between Block 57 and 59 | Facility | Where cars and taxis drop off and pick up passengers. | 1 |
 
 ### Level 2
 
@@ -493,7 +517,6 @@ There is no Building 4. It isn't clear whether one is planned, or whether the nu
 | --- | --- | --- | --- | --- |
 |  | Antique Opera Stage | Facility | An old Chinese opera stage donated by the actor Jackie Chan, used for performances and recreation. | 1 |
 |  | Antique Pavilion | Facility | An old Chinese pavilion donated by the actor Jackie Chan, used for performances and recreation. | 1 |
-|  | Hostel Drop-off Point between Block 57 and 59 | Facility | Where cars and taxis drop off and pick up passengers. | 1 |
 
 ## Block 61, the Sports and Recreation Centre
 
@@ -509,6 +532,7 @@ There is no Building 4. It isn't clear whether one is planned, or whether the nu
 |  | Squash Courts | Facility | Two indoor courts for squash. | 1 |
 |  | Stadium | Facility | The sports field, with the soccer field and the running track. | 1 |
 |  | Swimming Pool | Facility | An Olympic-size pool and a training pool. | 2 |
+|  | Block 61 Drop-off Point | Facility | Where cars and taxis drop off and pick up passengers. | 1 |
 
 ### Level 2
 
@@ -529,7 +553,6 @@ There is no Building 4. It isn't clear whether one is planned, or whether the nu
 
 | Room | Name | Type | What it is for | Photos |
 | --- | --- | --- | --- | --- |
-|  | Block 61 Drop-off Point | Facility | Where cars and taxis drop off and pick up passengers. | 1 |
 |  | Outdoor Basketball Court | Facility | An outdoor court for basketball. | 1 |
 |  | Street Soccer Court | Facility | An outdoor court for street soccer (futsal). | 1 |
 
@@ -574,7 +597,7 @@ There is no Building 4. It isn't clear whether one is planned, or whether the nu
 | Cayenne's by Daa.Gengs | Building 2, Level 1 (#01-204), beside the MRT entrance | Western and Asian fusion, build-your-own salads, kueh for dessert; Muslim-owned and halal | Mon-Fri 9am-10pm, Sat 12pm-10pm. From Google Maps, 29 Dec 2026 | 2 |
 | Cheers | Building 2, Level 1 (#01-201) | Unmanned convenience store with snacks and drinks (enter with the FairPrice app) | 24 hours, every day. From Cheers' website, 29 Dec 2026 | 1 |
 | Library | Building 1 | Printing on paper. The library also has discussion rooms to book and cubicles for self-study |  | 4 |
-| Pi Lab | Building 1, Level 5 (1.505) | Used only for printing on paper. It isn't a laboratory |  | Building only |
+| Pi Lab | Building 1, Level 5 (1.505) | Used only for printing on paper. It isn't a laboratory |  | 1 |
 | Hostel meeting rooms | Some meeting rooms in the hostel blocks have a printer | For residents' privacy, I don't have much information about the inside of the hostels. Printing on paper |  | None |
 | DBS Digital Branch | Building 1, Level 1, outside Lobby C | Cash machine, for withdrawing and depositing cash and coins |  | 1 |
 

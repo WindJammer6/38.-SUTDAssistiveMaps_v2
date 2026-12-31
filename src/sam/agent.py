@@ -213,7 +213,7 @@ def make_tools(dialog: Dialog, search: CampusSearch) -> list:
                 for p in places
                 # By name too: the Auditorium is filed under Lecture Theatre.
                 if (not type or type.lower() in (p.type.lower(), p.name.lower()))
-                and (not building or p.building == building)
+                and (not building or building in p.buildings)
                 and (level is None or level in p.floors)
             ]
 

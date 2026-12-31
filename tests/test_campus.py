@@ -44,6 +44,8 @@ def test_no_place_is_above_the_top_floor():
 
 def test_the_list_of_places_is_up_to_date():
     assert README.read_text(encoding="utf-8") == build(), "Run scripts/list_places.py"
+    pi_lab = next(line for line in build().splitlines() if line.startswith("| Pi Lab |"))
+    assert pi_lab.endswith("| 1 |")  # its photo is filed under its room code
     page = MAIN_README.read_text(encoding="utf-8")
     assert page == with_missing_numbers(page), "Run scripts/list_places.py"
 
@@ -103,7 +105,8 @@ def test_places_with_several_spots_offer_a_choice(message, count):
     choices = dialog.answer(1, message).choices
     assert len(choices) == count
     for choice in choices:
-        assert "Outdoors" in (text := dialog.pick(1, choice.data).text) or "pond" in text
+        reply = dialog.pick(1, choice.data)
+        assert reply.place.note and reply.place.note in reply.text  # not just "Building 59"
 
 
 @pytest.mark.parametrize(
@@ -147,6 +150,31 @@ def test_the_tennis_courts_are_on_the_roof():
 def test_printing_covers_the_pi_lab_and_the_hostels():
     text = make_dialog().answer(1, "printing").text
     assert "Library" in text and "Pi Lab" in text and "privacy" in text
+
+
+def test_a_hostel_drop_off_point_is_found_at_its_block():
+    between = "Hostel Drop-off Point between Block 57 and 59"
+    for block, name in (
+        ("53", "Hostel Drop-off Point at Block 53"),
+        ("57", between),
+        ("59", between),
+        ("61", "Block 61 Drop-off Point"),
+    ):
+        reply = make_dialog().answer(1, f"block {block} drop off")
+        assert reply.place.name == name and "Level 1" in reply.place.where
+        listed = make_dialog().answer(1, f"block {block} level 1").choices
+        assert name in [c.label for c in listed]
+        section = build().split(f"## Block {block}")[1].split("\n## ")[0]
+        assert name in section.split("### Level 1")[1].split("###")[0]
+
+
+def test_the_list_of_places_links_to_its_sections():
+    page = build()
+    links = re.findall(r"^\+ \[(.+)\]\(#(.+)\)$", page, re.M)
+    assert len(links) == page.count("\n## ") - 1  # all but the contents themselves
+    assert ("Building 1", "building-1") in links
+    assert ("Things that aren't rooms", "things-that-arent-rooms") in links
+    assert ("Where the descriptions come from", "descriptions") in links
 
 
 def test_the_library_and_hostel_are_not_mistaken_for_their_drop_off_points():

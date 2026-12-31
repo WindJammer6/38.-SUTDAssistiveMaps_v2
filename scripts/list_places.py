@@ -12,7 +12,14 @@ from collections import defaultdict
 from pathlib import Path
 
 from sam.campus import load_buildings, load_whole_buildings
-from sam.directory import DESCRIPTIONS_FILE, Place, describes, load_answers, load_places
+from sam.directory import (
+    DESCRIPTIONS_FILE,
+    ROOM_CODE,
+    Place,
+    describes,
+    load_answers,
+    load_places,
+)
 from sam.photos import Photos
 from sam.services import load_bus_stops, load_services
 
@@ -47,6 +54,21 @@ def table(headings: list[str], rows: list[list[str]]) -> list[str]:
 def floor_title(place: Place) -> str:
     alone = place.note and "Level" not in place.note
     return "Outdoors or on its own" if alone else f"Level {place.floor}"
+
+
+def anchor(heading: str) -> str:
+    """The link GitHub gives a heading: "Things that aren't rooms" is things-that-arent-rooms."""
+    if name := re.search(r'<a name="(.+)">', heading):
+        return name[1]
+    return re.sub(r"[^\w\- ]", "", heading.lower()).replace(" ", "-")
+
+
+def with_contents(lines: list[str]) -> list[str]:
+    """The page, with links to its sections before the first one."""
+    headings = [line.removeprefix("## ") for line in lines if line.startswith("## ")]
+    links = [f"+ [{re.sub(' <a .*', '', h)}](#{anchor(h)})" for h in headings]
+    first = lines.index(f"## {headings[0]}")
+    return [*lines[:first], "## Table of Contents", *links, "", *lines[first:]]
 
 
 def missing_numbers(places: list[Place]) -> list[list[str]]:
@@ -158,7 +180,8 @@ def build() -> str:
     ]
     by_building = defaultdict(lambda: defaultdict(list))
     for place in sorted(places, key=lambda p: (bool(p.note), p.floor, not p.has_room_code, p.code)):
-        by_building[place.building][floor_title(place)].append(place)
+        for building in place.buildings:
+            by_building[building][floor_title(place)].append(place)
     for number in sorted(by_building, key=lambda n: (not n.isdigit() or n == "0", n.zfill(3))):
         lines += [f"## {TITLES.get(number, f'Building {number}')}", ""]
         for title, found in by_building[number].items():
@@ -185,7 +208,8 @@ def build() -> str:
                 if t
             ),
             f"{s.hours}. From {s.hours_from}" if s.hours else "",
-            photo_count(photos, s.location, s.name),
+            # By room code too: Pi Lab's photo is filed under 1.505.
+            photo_count(photos, s.location, s.name, *ROOM_CODE.findall(s.location)),
         ]
         for s in load_services()
     ]
@@ -233,7 +257,7 @@ def build() -> str:
         "",
         *table(["File", "Shows", "Year", "By"], credits(photos)),
     ]
-    return "\n".join(lines).rstrip() + "\n"
+    return "\n".join(with_contents(lines)).rstrip() + "\n"
 
 
 if __name__ == "__main__":

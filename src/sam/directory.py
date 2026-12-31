@@ -58,12 +58,17 @@ class Place:
     note: str | None = None  # where it is, if a building and level would mislead
     more_codes: tuple[str, ...] = ()  # its other rooms, such as the upper door of an auditorium
     more_floors: tuple[int, ...] = ()  # and the other levels it is on
+    also_in: tuple[str, ...] = ()  # the other building, if it is between two
     about: str = ""  # what it is for
     group: str = ""  # the similar places it is one of, such as "Think tanks"
 
     @property
     def codes(self) -> tuple[str, ...]:
         return (self.code, *self.more_codes)
+
+    @property
+    def buildings(self) -> tuple[str, ...]:
+        return (self.building, *self.also_in)
 
     @property
     def floors(self) -> tuple[int, ...]:
@@ -153,6 +158,7 @@ def load_places(path: Path = DATA_FILE, hostel_path: Path = HOSTEL_FILE) -> list
                 ),
                 extra_codes=tuple(c for c in map_codes if c.lower() not in known_codes),
                 note=row.get("note"),
+                also_in=tuple(row.get("alsoIn", ())),
             )
         )
     known = {p.code: p for p in places}

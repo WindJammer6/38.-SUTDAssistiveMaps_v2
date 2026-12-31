@@ -350,7 +350,7 @@ class CampusSearch:
         matches = [
             p
             for p in self.places
-            if wanted.get("building", p.building) == p.building
+            if wanted.get("building", p.building) in p.buildings
             and ("level" not in wanted or int(wanted["level"]) in p.floors)
             and set(rest) <= self._words[p.code]
         ]
