@@ -54,11 +54,11 @@ Links here are only accessible to the author of this project.
 |---|---|---|---|
 | People on the main bot | 1 | 3 ever | |
 | Azure bill | US$0.00 | US$20 alert | `░░░░░░░░░░` 0% |
-| Azure hours awake | 29.4 | 100 free | `███░░░░░░░` 29% |
-| Questions that needed Gemini | 157 | 865 asked | `██░░░░░░░░` 18% |
-| Gemini tokens | 1,088,418 in, 12,955 out | Free tier | Would be US$0.3589 if paid |
+| Azure hours awake | 0.6 | 100 free | `░░░░░░░░░░` under 1% |
+| Questions that needed Gemini | 24 | 27 asked | `█████████░` 89% |
+| Gemini tokens | 191,781 in, 2,235 out | Free tier | Would be US$0.0631 if paid |
 
-*Updated 1 January 2027, 05:30, Singapore time. Except for people, it covers both the main and test bots.*
+*Updated 2 January 2027, 05:49, Singapore time. Except for people, it covers both the main and test bots.*
 <!-- usage:end -->
 
 GitHub Actions updates this table every 2 days, on odd dates (the 1st, 3rd, 5th and so on), at about 11:37 pm, Singapore time, using `scripts/usage_report.py`.
